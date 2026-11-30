@@ -36,4 +36,13 @@ async function listProperties(query) {
   };
 }
 
-module.exports = { listProperties };
+async function getFilterOptions({ source }) {
+  const [cities, localities] = await Promise.all([
+    manageRepository.findCities(source),
+    manageRepository.findLocalities(source),
+  ]);
+
+  return { cities, localities };
+}
+
+module.exports = { listProperties, getFilterOptions };

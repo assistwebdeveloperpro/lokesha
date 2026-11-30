@@ -9,4 +9,12 @@ async function listProperties(req, res) {
   }
 }
 
-module.exports = { listProperties };
+async function getFilterOptions(req, res) {
+  try {
+    return res.status(200).json(await service.getFilterOptions(req.validatedQuery));
+  } catch (error) {
+    return handleError(res, error);
+  }
+}
+
+module.exports = { listProperties, getFilterOptions };

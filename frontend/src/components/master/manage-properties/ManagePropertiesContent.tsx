@@ -42,6 +42,7 @@ type ManagePropertiesContentProps = {
   showOwnerDetails?: boolean;
   allowListingActions?: boolean;
   showPropertyCount?: boolean;
+  showPostButton?: boolean;
   icon?: keyof typeof HEADER_ICONS;
 };
 
@@ -65,6 +66,7 @@ export default function ManagePropertiesContent({
   showOwnerDetails = true,
   allowListingActions = true,
   showPropertyCount = true,
+  showPostButton = true,
   icon = "properties",
 }: ManagePropertiesContentProps) {
   const Icon = HEADER_ICONS[icon];
@@ -89,7 +91,7 @@ export default function ManagePropertiesContent({
     [pathname, router, searchParams],
   );
   const { status, filters, properties, total, page, pageSize, isLoading, isPageLoading, error, busyId } = manage;
-  const listReplayKey = `${status}-${filters.projectName}-${filters.role}-${properties[0]?.id ?? "none"}`;
+  const listReplayKey = `${status}-${filters.projectName}-${filters.role}-${filters.city}-${filters.locality}-${properties[0]?.id ?? "none"}`;
   const resultsRef = useRef<HTMLElement>(null);
   const previousPage = useRef(page);
 
@@ -137,18 +139,21 @@ export default function ManagePropertiesContent({
             ) : null}
           </div>
         </div>
-        <Link
-          href={POST_PROPERTY_PATH}
-          className="bg-linear-to-r-navy-blue inline-flex min-h-10 items-center justify-center gap-2 rounded-xl px-5 text-sm font-semibold text-white shadow-md transition hover:shadow-lg"
-        >
-          <Plus className="h-4 w-4" aria-hidden />
-          Post New Property
-        </Link>
+        {showPostButton ? (
+          <Link
+            href={POST_PROPERTY_PATH}
+            className="bg-linear-to-r-navy-blue inline-flex min-h-10 items-center justify-center gap-2 rounded-xl px-5 text-sm font-semibold text-white shadow-md transition hover:shadow-lg"
+          >
+            <Plus className="h-4 w-4" aria-hidden />
+            Post New Property
+          </Link>
+        ) : null}
       </header>
 
       {filterLayout === "panel" ? (
         <ManagePropertiesFilterPanel
           applied={filters}
+          filterOptions={manage.filterOptions}
           onApply={manage.applyFilters}
           isLoading={isLoading}
         />

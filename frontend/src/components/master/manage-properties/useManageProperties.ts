@@ -6,7 +6,9 @@ import { useToast } from "@/components/shared/ui/ToastProvider";
 import { PAGE_SIZE, type ManageListStatus } from "@/components/user/dashboard/manage-properties/managePropertiesShared";
 import { clearAdminSession, getAdminToken } from "@/services/adminSession";
 import {
+  getManageFilterOptions,
   getManageProperties,
+  type ManageFilterOptions,
   type ManageListedBy,
   type ManageListItem,
   type ManageListQuery,
@@ -22,6 +24,8 @@ export type ManagePropertyFilters = {
   projectName: string;
   role: ListedByRoleFilter;
   status: ListingStatusFilter;
+  city: string;
+  locality: string;
 };
 
 type UseManagePropertiesOptions = {
@@ -49,6 +53,8 @@ function toListQuery(
     ...(source ? { source } : {}),
     ...(projectName ? { projectName } : {}),
     ...(filters.role ? { role: filters.role } : {}),
+    ...(filters.city ? { city: filters.city } : {}),
+    ...(filters.locality ? { locality: filters.locality } : {}),
   };
 }
 
@@ -59,7 +65,10 @@ export function useManageProperties({ source, initialStatus = "published" }: Use
     projectName: "",
     role: "",
     status: initialStatus,
+    city: "",
+    locality: "",
   });
+  const [filterOptions, setFilterOptions] = useState<ManageFilterOptions>({ cities: [], localities: [] });
   const [reloadToken, setReloadToken] = useState(0);
   const [properties, setProperties] = useState<ManageListItem[]>([]);
   const [total, setTotal] = useState(0);
@@ -130,6 +139,22 @@ export function useManageProperties({ source, initialStatus = "published" }: Use
     };
   }, [filters, source, page, reloadToken, expireSession, router]);
 
+  useEffect(() => {
+    const token = getAdminToken();
+    if (!token) return;
+
+    let cancelled = false;
+    getManageFilterOptions(token, source)
+      .then((options) => {
+        if (!cancelled) setFilterOptions(options);
+      })
+      .catch(() => undefined);
+
+    return () => {
+      cancelled = true;
+    };
+  }, [source, reloadToken]);
+
   const changeStatus = (next: ListingStatusFilter) => {
     if (next === filters.status) return;
     setIsLoading(true);
@@ -143,7 +168,9 @@ export function useManageProperties({ source, initialStatus = "published" }: Use
     if (
       normalized.projectName === filters.projectName &&
       normalized.role === filters.role &&
-      normalized.status === filters.status
+      normalized.status === filters.status &&
+      normalized.city === filters.city &&
+      normalized.locality === filters.locality
     ) {
       return;
     }
@@ -243,6 +270,7 @@ export function useManageProperties({ source, initialStatus = "published" }: Use
   return {
     status: filters.status,
     filters,
+    filterOptions,
     properties,
     total,
     page,

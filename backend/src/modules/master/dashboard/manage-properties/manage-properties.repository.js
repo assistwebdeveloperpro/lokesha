@@ -11,7 +11,7 @@ function escapeIlikePattern(value) {
   return value.replace(/[\\%_]/g, (char) => `\\${char}`);
 }
 
-function applyFilters(query, { status, listingType, propertyType, source, projectName, role }) {
+function applyFilters(query, { status, listingType, propertyType, source, projectName, role, city, locality }) {
   if (status) query.where("p.status", status);
   else if (source !== "admin") query.whereIn("p.status", MANAGE_STATUSES);
   if (listingType) query.where("p.listing_type", listingType);
@@ -21,6 +21,8 @@ function applyFilters(query, { status, listingType, propertyType, source, projec
     query.where("p.project_name", "ilike", `%${escapeIlikePattern(projectName)}%`);
   }
   if (role) query.where("p.listed_by", role);
+  if (city) query.where("p.city", city);
+  if (locality) query.where("p.locality", locality);
   return query;
 }
 
@@ -46,4 +48,17 @@ async function countListings(filters) {
   return readRepository.countGroupedListings(applyFilters(db("properties as p"), filters));
 }
 
-module.exports = { findListings, countListings };
+async function findDistinctValues(column, source) {
+  const rows = await applyFilters(db("properties as p"), { source })
+    .whereNotNull(column)
+    .where(column, "<>", "")
+    .distinct(`${column} as value`)
+    .orderBy("value");
+
+  return rows.map((row) => row.value);
+}
+
+const findCities = (source) => findDistinctValues("p.city", source);
+const findLocalities = (source) => findDistinctValues("p.locality", source);
+
+module.exports = { findListings, countListings, findCities, findLocalities };

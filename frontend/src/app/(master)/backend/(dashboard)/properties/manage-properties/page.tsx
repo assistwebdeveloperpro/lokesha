@@ -2,6 +2,6 @@ import ManagePropertiesContent from "@/components/master/manage-properties/Manag
 
 export default function MasterManagePropertiesPage() {
   return (
-    <ManagePropertiesContent filterLayout="panel" initialStatus="all" allowListingActions={false} />
+    <ManagePropertiesContent filterLayout="panel" initialStatus="all" allowListingActions={false} showPostButton={false} />
   );
 }

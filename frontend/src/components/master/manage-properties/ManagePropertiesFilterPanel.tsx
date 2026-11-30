@@ -2,20 +2,26 @@
 
 import { Filter, Search } from "lucide-react";
 import CustomDropdown from "@/components/shared/CustomDropdown";
-import { getDropdownFilterStyle } from "@/components/shared/ui/filterWidth";
 import { useResetState } from "@/hooks/useResetState";
 import {
   MANAGE_ROLE_FILTER_OPTIONS,
   MANAGE_STATUS_FILTER_OPTIONS,
   type ListedByRoleFilter,
 } from "./managePropertiesFilterOptions";
+import type { ManageFilterOptions } from "@/services/adminManageProperties.service";
 import type { ManagePropertyFilters } from "./useManageProperties";
 
 type ManagePropertiesFilterPanelProps = {
   applied: ManagePropertyFilters;
   onApply: (filters: ManagePropertyFilters) => void;
+  filterOptions: ManageFilterOptions;
   isLoading?: boolean;
 };
+
+const toDropdownOptions = (values: string[], allLabel: string) => [
+  { value: "", label: allLabel },
+  ...values.map((value) => ({ value, label: value })),
+];
 
 const fieldClassName =
   "w-full min-h-11 appearance-none rounded-xl border border-slate-200/90 bg-white px-3.5 py-2.5 text-sm font-medium text-slate-900 shadow-sm transition focus:border-sky-500 focus:outline-none focus:ring-2 focus:ring-sky-500/20";
@@ -23,15 +29,18 @@ const fieldClassName =
 export default function ManagePropertiesFilterPanel({
   applied,
   onApply,
+  filterOptions,
   isLoading = false,
 }: ManagePropertiesFilterPanelProps) {
   const [projectName, setProjectName] = useResetState(() => applied.projectName, [applied]);
   const [role, setRole] = useResetState<ListedByRoleFilter>(() => applied.role, [applied]);
   const [status, setStatus] = useResetState(() => applied.status, [applied]);
+  const [city, setCity] = useResetState(() => applied.city, [applied]);
+  const [locality, setLocality] = useResetState(() => applied.locality, [applied]);
 
   const handleSubmit = (event: React.FormEvent) => {
     event.preventDefault();
-    onApply({ projectName: projectName.trim(), role, status });
+    onApply({ projectName: projectName.trim(), role, status, city, locality });
   };
 
   return (
@@ -45,12 +54,12 @@ export default function ManagePropertiesFilterPanel({
         </span>
         <div>
           <h2 className="font-display text-base font-bold text-slate-900 sm:text-lg">Filters</h2>
-          <p className="text-xs text-slate-500 sm:text-sm">Narrow listings by project, role, or status</p>
+          <p className="text-xs text-slate-500 sm:text-sm">Narrow listings by project, city, locality, role, or status</p>
         </div>
       </div>
 
-      <div className="flex flex-wrap items-end gap-4">
-        <div className="min-w-0 w-full sm:w-auto sm:min-w-72 sm:flex-1">
+      <div className="flex flex-wrap items-end gap-4 lg:flex-nowrap">
+        <div className="min-w-0 w-full sm:w-64 lg:w-auto lg:flex-[1.6]">
           <label htmlFor="manage-filter-project" className="mb-1.5 block text-sm font-medium text-slate-700">
             Project name
           </label>
@@ -64,14 +73,42 @@ export default function ManagePropertiesFilterPanel({
               type="search"
               value={projectName}
               onChange={(event) => setProjectName(event.target.value)}
-              placeholder="Search society, building, or project"
+              placeholder="Search project"
               className={`${fieldClassName} pl-10 focus:border-slate-200/90! focus:ring-0!`}
               autoComplete="off"
             />
           </div>
         </div>
 
-        <div className="min-w-0" style={getDropdownFilterStyle("Role", MANAGE_ROLE_FILTER_OPTIONS)}>
+        <div className="min-w-0 w-full sm:w-44 lg:w-auto lg:flex-1">
+          <CustomDropdown
+            id="manage-filter-city"
+            label="City"
+            staticLabel
+            variant="boxed"
+            searchable
+            searchPlaceholder="Search city"
+            value={city}
+            options={toDropdownOptions(filterOptions.cities, "All cities")}
+            onChange={setCity}
+          />
+        </div>
+
+        <div className="min-w-0 w-full sm:w-44 lg:w-auto lg:flex-1">
+          <CustomDropdown
+            id="manage-filter-locality"
+            label="Locality"
+            staticLabel
+            variant="boxed"
+            searchable
+            searchPlaceholder="Search locality"
+            value={locality}
+            options={toDropdownOptions(filterOptions.localities, "All localities")}
+            onChange={setLocality}
+          />
+        </div>
+
+        <div className="min-w-0 w-full sm:w-44 lg:w-auto lg:flex-1">
           <CustomDropdown
             id="manage-filter-role"
             label="Role"
@@ -83,7 +120,7 @@ export default function ManagePropertiesFilterPanel({
           />
         </div>
 
-        <div className="min-w-0" style={getDropdownFilterStyle("Status", MANAGE_STATUS_FILTER_OPTIONS)}>
+        <div className="min-w-0 w-full sm:w-44 lg:w-auto lg:flex-1">
           <CustomDropdown
             id="manage-filter-status"
             label="Status"
@@ -95,7 +132,7 @@ export default function ManagePropertiesFilterPanel({
           />
         </div>
 
-        <div className="w-full sm:w-auto">
+        <div className="w-full sm:w-auto lg:shrink-0">
           <button
             type="submit"
             disabled={isLoading}

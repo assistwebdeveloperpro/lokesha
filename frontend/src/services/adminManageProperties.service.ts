@@ -14,7 +14,11 @@ export type ManageListQuery = {
   source?: "admin" | "user";
   projectName?: string;
   role?: string;
+  city?: string;
+  locality?: string;
 };
+
+export type ManageFilterOptions = { cities: string[]; localities: string[] };
 
 export type ManageListResponse = {
   items: ManageListItem[];
@@ -24,6 +28,13 @@ export type ManageListResponse = {
 };
 
 const BASE_PATH = "/master/manage-properties";
+
+export function getManageFilterOptions(token: string, source?: ManageListedBy["source"]) {
+  return apiFetch<ManageFilterOptions>(`${BASE_PATH}/filter-options${source ? `?source=${source}` : ""}`, {
+    method: "GET",
+    headers: { Authorization: `Bearer ${token}` },
+  });
+}
 
 export function getManageProperties(query: ManageListQuery, token: string) {
   const params = new URLSearchParams();

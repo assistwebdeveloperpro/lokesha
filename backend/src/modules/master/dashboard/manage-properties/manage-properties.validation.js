@@ -18,6 +18,12 @@ const manageListQuerySchema = Joi.object({
   source: Joi.string().valid("admin", "user"),
   projectName: Joi.string().trim().max(150).allow(""),
   role: Joi.string().valid(...LISTED_BY_ROLES),
+  city: Joi.string().trim().max(100).allow(""),
+  locality: Joi.string().trim().max(150).allow(""),
 });
 
-module.exports = { manageListQuerySchema, MANAGE_STATUSES };
+const filterOptionsQuerySchema = Joi.object({
+  source: Joi.string().valid("admin", "user"),
+});
+
+module.exports = { manageListQuerySchema, filterOptionsQuerySchema, MANAGE_STATUSES };
