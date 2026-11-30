@@ -1,5 +1,6 @@
 import { buildSearchUrl } from "@/lib/property-search-url/buildSearchUrl";
 import type { PropertySearchCriteria } from "@/lib/property-search-url/searchUrl.types";
+import { findActiveCategories } from "@/components/landing/home/residential-properties/residentialCategories";
 import {
   buildSearchHeading,
   buildSearchLocation,
@@ -103,7 +104,9 @@ export function buildSearchListBreadcrumbs(
 export function buildResultsCountLine(total: number, criteria: PropertySearchCriteria): string {
   const listingHeading = buildListingTypeHeading(criteria);
   const location = buildSearchLocation(criteria);
-  return `${total.toLocaleString("en-IN")} Results | ${listingHeading} in ${location}`;
+  const categories = findActiveCategories(criteria).map((category) => category.title);
+  const suffix = categories.length > 0 ? ` | ${categories.join(", ")}` : "";
+  return `${total.toLocaleString("en-IN")} Results | ${listingHeading} in ${location}${suffix}`;
 }
 
 export function buildShowingRange(page: number, pageSize: number, total: number): string {
