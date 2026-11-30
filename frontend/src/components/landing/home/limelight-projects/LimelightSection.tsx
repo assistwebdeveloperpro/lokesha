@@ -55,7 +55,7 @@ export function LimelightSection() {
 
   return (
     <section aria-label={SECTION_TITLE} className="w-full">
-      <div className="mx-auto w-full max-w-360 px-4 pt-8 pb-6 sm:px-6 sm:pt-8 sm:pb-6 lg:px-8">
+      <div className="mx-auto w-full max-w-360 px-4 pt-10 pb-6 sm:px-6 lg:px-8">
         <LimelightHeader filters={filters} />
 
         <div className="mt-3" aria-busy={isLoading}>

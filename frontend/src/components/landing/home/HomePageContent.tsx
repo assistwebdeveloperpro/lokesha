@@ -2,6 +2,7 @@ import Header from "@/components/shared/layout/Header";
 import LocationAutoDetect from "@/components/shared/layout/city-selector/LocationAutoDetect";
 import HeroBanner from "./hero-banner/HeroBanner";
 import type { HeroBannerInitialSelection } from "./hero-banner/useHeroBannerFilters";
+import { CitySnapshotSection } from "./city-snapshot/CitySnapshotSection";
 import { FeaturedSection } from "./featured-projects/FeaturedSection";
 import { IconicSection } from "./iconic-projects/IconicSection";
 import { LimelightSection } from "./limelight-projects/LimelightSection";
@@ -24,7 +25,8 @@ export function HomePageContent(initialSelection: HeroBannerInitialSelection) {
         <TopLocalitiesSection />
         <PopularSection />
         <WhyChooseSection />
-        <NewlyLaunchedSection />  
+        <NewlyLaunchedSection />
+        <CitySnapshotSection />
       </main>
       <LocationAutoDetect />
     </div>

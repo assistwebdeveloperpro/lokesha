@@ -32,6 +32,8 @@ import { SEARCH_ERROR_MESSAGE } from "@/lib/property-search-url/searchUrl.config
 import {
   AREA_RANGE,
   CATEGORIES,
+  DEFAULT_HERO_DESCRIPTION,
+  DEFAULT_HERO_TITLE,
   COMMERCIAL_TRANSACTION_OPTIONS,
   DEFAULT_TRANSACTION_OPTIONS,
   DEFAULT_BUDGET,
@@ -115,9 +117,10 @@ export function useHeroBannerFilters({
   const [areaMin, setAreaMin] = useState(AREA_RANGE.min);
   const [areaMax, setAreaMax] = useState(AREA_RANGE.max);
 
-  const heroTitle =
-    CATEGORIES.find((c) => c.id === activeCategory)?.title ??
-    "Right Property, Right Now";
+  const activeCategoryContent = CATEGORIES.find((c) => c.id === activeCategory);
+  const heroTitle = activeCategoryContent?.title ?? DEFAULT_HERO_TITLE;
+  const heroDescription =
+    activeCategoryContent?.description ?? DEFAULT_HERO_DESCRIPTION;
 
   const hasPropertyChips =
     activeCategory !== "pg-co-living" && activeCategory !== "new-projects";
@@ -432,6 +435,7 @@ export function useHeroBannerFilters({
     areaMax,
     setAreaMax,
     heroTitle,
+    heroDescription,
     hasPropertyChips,
     propertyTypeOptions,
     filterSections,

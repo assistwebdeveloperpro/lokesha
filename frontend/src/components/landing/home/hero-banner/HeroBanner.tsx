@@ -4,7 +4,6 @@ import { RecentSearchesStrip } from "@/components/landing/recent-searches/Recent
 import { HeroCategoryTabs } from "./HeroCategoryTabs";
 import { HeroSearchFilterRow } from "./HeroSearchFilterRow";
 import { HeroTrustList } from "./HeroTrustList";
-import { HERO_DESCRIPTION } from "./heroBanner.shared";
 import {
   useHeroBannerFilters,
   type HeroBannerInitialSelection,
@@ -12,7 +11,13 @@ import {
 
 export default function HeroBanner(initialSelection: HeroBannerInitialSelection) {
   const filters = useHeroBannerFilters(initialSelection);
-  const { panelRef, activeCategory, heroTitle, handleCategorySelect } = filters;
+  const {
+    panelRef,
+    activeCategory,
+    heroTitle,
+    heroDescription,
+    handleCategorySelect,
+  } = filters;
 
   return (
     <section
@@ -28,7 +33,7 @@ export default function HeroBanner(initialSelection: HeroBannerInitialSelection)
           </h1>
           {activeCategory !== "new-projects" && (
             <p className="mx-auto mt-2 max-w-2xl text-xs md:text-sm font-semibold text-white sm:text-sm">
-              {HERO_DESCRIPTION}
+              {heroDescription}
             </p>
           )}
         </div>

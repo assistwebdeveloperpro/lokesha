@@ -45,6 +45,7 @@ const adminIconicProjectsRoutes = require("./modules/master/dashboard/iconic-pro
 const popularProjectsRoutes = require("./modules/landing/popular-projects/popular-projects.routes");
 const adminPopularProjectsRoutes = require("./modules/master/dashboard/popular-projects/popular-projects.routes");
 const topLocalitiesRoutes = require("./modules/landing/top-localities/top-localities.routes");
+const citySnapshotRoutes = require("./modules/landing/city-snapshot/city-snapshot.routes");
 const newlyLaunchedProjectsRoutes = require("./modules/landing/newly-launched-projects/newly-launched-projects.routes");
 const adminNewlyLaunchedProjectsRoutes = require("./modules/master/dashboard/newly-launched-projects/newly-launched-projects.routes");
 const razorpayWebhookRoutes =require("./modules/landing/razorpay-webhook/razorpay-webhook.routes");
@@ -97,6 +98,7 @@ app.use("/api/iconic-projects", iconicProjectsRoutes);
 app.use("/api/popular-projects", popularProjectsRoutes);
 app.use("/api/newly-launched-projects", newlyLaunchedProjectsRoutes);
 app.use("/api/top-localities", topLocalitiesRoutes);
+app.use("/api/city-snapshot", citySnapshotRoutes);
 
 app.use("/api/master/auth", adminAuthRoutes);
 app.use("/api/master/post-property", adminPostPropertyRoutes);

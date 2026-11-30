@@ -1,5 +1,7 @@
-export const HERO_DESCRIPTION =
-  "A new home, a new office or any other property you need, its all here. Get started.";
+export const DEFAULT_HERO_TITLE = "Your Next Address Starts Here";
+
+export const DEFAULT_HERO_DESCRIPTION =
+  "Explore verified homes, workspaces and land across the city, all in one place.";
 
 export const NEW_PROJECTS_HREF = "/new-projects";
 
@@ -92,38 +94,51 @@ export const CATEGORIES: {
   id: PropertyCategory;
   label: string;
   title: string;
+  description: string;
   navigatesAway?: boolean;
 }[] = [
   {
     id: "residential",
     label: "Residential",
-    title: "Right Property, Right Now",
+    title: "Find a Home That Feels Like Yours",
+    description:
+      "Discover apartments, independent houses, and villas that match your lifestyle, preferences.",
   },
   {
     id: "commercial",
     label: "Commercial",
-    title: "Find space for every business need.",
+    title: "Find the Perfect Space for Your Business",
+    description:
+      "Explore shops, offices, and showrooms in prime locations.",
   },
   {
     id: "new-projects",
     label: "New Projects",
-    title: "New Projects",
+    title: "Be First to Discover New Launches",
+    description:
+      "Explore the latest launches from trusted builders before they sell out.",
     navigatesAway: true,
   },
   {
     id: "pg-co-living",
     label: "PG/Co-living",
-    title: "Affordable PG Homes for Everyone.",
+    title: "Find Your Perfect Place to Stay",
+    description:
+      "Explore comfortable PGs and co-living spaces near work and college.",
   },
   {
     id: "plot",
     label: "Plot",
-    title: "Find Plot to Build Your Dream.",
+    title: "Build Your Future on the Right Plot",  
+    description:
+      "Explore residential and commercial plots in promising locations.",
   },
   {
     id: "land",
     label: "Land",
-    title: "Find Land for Investment and Development.",
+    title: "Explore Land with Endless Possibilities",
+    description:
+      "Find the perfect land for agriculture, industry, or investment.",
   },
 ];
 
