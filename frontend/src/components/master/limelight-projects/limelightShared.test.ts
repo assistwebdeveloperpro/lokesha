@@ -35,6 +35,7 @@ describe("toSearchQuery", () => {
       possessionStatus: undefined,
       listedBy: undefined,
       launchPeriod: undefined,
+      propertyType: undefined,
     });
   });
 

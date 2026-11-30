@@ -1,7 +1,7 @@
 // Staff post a project on behalf of a builder, so both count as builder projects
 const BUILDER_LISTED_BY = ["builder", "lokesha_staff", "admin"];
 
-const NEWLY_LAUNCHED_PROPERTY_TYPE = "residential";
+const NEWLY_LAUNCHED_PROPERTY_TYPES = ["residential", "commercial"];
 
 const LISTED_BY_FILTERS = {
   builder: ["builder"],
@@ -28,7 +28,7 @@ const MAX_PROJECTS_PER_REQUEST = 100;
 
 module.exports = {
   BUILDER_LISTED_BY,
-  NEWLY_LAUNCHED_PROPERTY_TYPE,
+  NEWLY_LAUNCHED_PROPERTY_TYPES,
   LISTED_BY_FILTERS,
   LAUNCH_PERIOD_FILTERS,
   POSSESSION_STATUSES,

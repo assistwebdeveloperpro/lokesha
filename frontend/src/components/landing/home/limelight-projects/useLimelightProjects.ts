@@ -6,6 +6,7 @@ import {
   type LimelightProject,
   type LimelightProjectsFilters,
 } from "@/services/limelightProjects.service";
+import type { LandingCategory } from "@/lib/property-search-url/landingUrl.config";
 import { useLandingUrlCriteria } from "./useLandingUrlCriteria";
 
 type LimelightResult = {
@@ -13,9 +14,12 @@ type LimelightResult = {
   projects: LimelightProject[];
 };
 
-// Limelight is only shown for residential properties on sale
+// Selected projects are only shown for residential and commercial properties on sale
 const LIMELIGHT_LISTING_TYPE = "sale";
-const LIMELIGHT_CATEGORY = "residential";
+const CATEGORY_BY_SLUG: Record<string, LandingCategory> = {
+  "residential-real-estate": "residential",
+  "commercial-real-estate": "commercial",
+};
 
 type FetchAllProjects = (
   filters: LimelightProjectsFilters,
@@ -27,18 +31,17 @@ export const useLimelightProjects = () => useSelectedProjects(fetchAllLimelightP
 // Failures only hide the section, so the rest of the landing page is never affected
 export function useSelectedProjects(fetchAll: FetchAllProjects) {
   const criteria = useLandingUrlCriteria();
-  const isVisible =
-    criteria?.category === "residential-real-estate" &&
-    criteria.transaction === "property-for-sale";
+  const category = criteria ? CATEGORY_BY_SLUG[criteria.category] : undefined;
+  const isVisible = Boolean(category) && criteria?.transaction === "property-for-sale";
   const city = criteria?.cityName;
-  const requestKey = `${LIMELIGHT_LISTING_TYPE}:${LIMELIGHT_CATEGORY}:${city ?? ""}`;
+  const requestKey = `${LIMELIGHT_LISTING_TYPE}:${category ?? ""}:${city ?? ""}`;
   const [result, setResult] = useState<LimelightResult | null>(null);
 
   useEffect(() => {
     if (!isVisible) return;
     const controller = new AbortController();
 
-    fetchAll({ listingType: LIMELIGHT_LISTING_TYPE, category: LIMELIGHT_CATEGORY, city }, controller.signal)
+    fetchAll({ listingType: LIMELIGHT_LISTING_TYPE, category, city }, controller.signal)
       .then((projects) => setResult({ key: requestKey, projects }))
       .catch((error: unknown) => {
         if (controller.signal.aborted) return;
@@ -47,12 +50,12 @@ export function useSelectedProjects(fetchAll: FetchAllProjects) {
       });
 
     return () => controller.abort();
-  }, [fetchAll, isVisible, city, requestKey]);
+  }, [fetchAll, isVisible, category, city, requestKey]);
 
   const isCurrent = result?.key === requestKey;
   const filters: LimelightProjectsFilters = {
     listingType: LIMELIGHT_LISTING_TYPE,
-    category: LIMELIGHT_CATEGORY,
+    category,
     city,
   };
 

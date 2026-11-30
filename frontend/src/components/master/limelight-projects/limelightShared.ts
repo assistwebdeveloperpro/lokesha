@@ -13,6 +13,7 @@ export type LimelightFilters = {
   city: string;
   locality: string;
   builder: string;
+  propertyType: string;
   bhk: string;
   priceMin: string;
   priceMax: string;
@@ -26,6 +27,7 @@ export const DEFAULT_LIMELIGHT_FILTERS: LimelightFilters = {
   city: "",
   locality: "",
   builder: "",
+  propertyType: ALL,
   bhk: ALL,
   priceMin: "",
   priceMax: "",
@@ -33,6 +35,12 @@ export const DEFAULT_LIMELIGHT_FILTERS: LimelightFilters = {
   listedBy: ALL,
   launchPeriod: ALL,
 };
+
+export const PROPERTY_TYPE_OPTIONS: DropdownOption[] = [
+  { value: ALL, label: "All" },
+  { value: "residential", label: "Residential" },
+  { value: "commercial", label: "Commercial" },
+];
 
 export const BHK_OPTIONS: DropdownOption[] = [
   { value: ALL, label: "All" },
@@ -74,6 +82,7 @@ export function toSearchQuery(filters: LimelightFilters, page: number): Limeligh
     city: emptyToUndefined(filters.city),
     locality: emptyToUndefined(filters.locality),
     builder: emptyToUndefined(filters.builder),
+    propertyType: allToUndefined(filters.propertyType),
     bhk: allToUndefined(filters.bhk),
     priceMin: toLacRupees(filters.priceMin),
     priceMax: toLacRupees(filters.priceMax),

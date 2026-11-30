@@ -8,6 +8,7 @@ import {
   LAUNCH_PERIOD_OPTIONS,
   LISTED_BY_OPTIONS,
   POSSESSION_OPTIONS,
+  PROPERTY_TYPE_OPTIONS,
   type LimelightFilters,
 } from "./limelightShared";
 import type { ProjectSelectionConfig } from "./projectSelectionConfig";
@@ -22,7 +23,7 @@ type LimelightFilterPanelProps = {
 };
 
 type TextKey = "keyword" | "city" | "locality";
-type SelectKey = "possessionStatus" | "listedBy" | "launchPeriod";
+type SelectKey = "propertyType" | "possessionStatus" | "listedBy" | "launchPeriod";
 
 const inputClassName =
   "w-full min-h-11 rounded-xl border border-slate-200/90 bg-white px-3.5 py-2.5 text-sm font-medium text-slate-900 shadow-sm transition placeholder:font-normal placeholder:text-slate-400 focus:border-sky-500 focus:outline-none focus:ring-2 focus:ring-sky-500/20";
@@ -34,6 +35,7 @@ const TEXT_FIELDS: { key: TextKey; label: string; placeholder: string }[] = [
 ];
 
 const SELECT_FIELDS: { key: SelectKey; label: string; options: DropdownOption[] }[] = [
+  { key: "propertyType", label: "Property type", options: PROPERTY_TYPE_OPTIONS },
   { key: "possessionStatus", label: "Possession status", options: POSSESSION_OPTIONS },
   { key: "listedBy", label: "Property listed by", options: LISTED_BY_OPTIONS },
   { key: "launchPeriod", label: "Launched within", options: LAUNCH_PERIOD_OPTIONS },

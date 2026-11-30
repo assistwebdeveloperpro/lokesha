@@ -1,6 +1,6 @@
 const { db } = require("../../../../config/db");
 const { PRICE_MIN_SQL, PRICE_MAX_SQL } = require("../../../landing/property-search/property-search.filters");
-const { BUILDER_LISTED_BY, FEATURED_PROPERTY_TYPE } = require("./featured-projects.constants");
+const { BUILDER_LISTED_BY, FEATURED_PROPERTY_TYPES } = require("./featured-projects.constants");
 const { havingAllConditions } = require("./featured-projects.filters");
 
 const TABLE = "featured_projects";
@@ -13,7 +13,7 @@ function eligibleQuery() {
     .join("builder_projects as bp", "bp.id", "p.builder_project_id")
     .leftJoin("builder_listing_details as bld", "bld.property_id", "p.id")
     .where("p.status", "published")
-    .where("p.property_type", FEATURED_PROPERTY_TYPE)
+    .whereIn("p.property_type", FEATURED_PROPERTY_TYPES)
     .whereIn("p.listed_by", BUILDER_LISTED_BY);
 }
 

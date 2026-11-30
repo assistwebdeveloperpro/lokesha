@@ -56,7 +56,7 @@ export function ProjectSlider({ label, children, slideClassName }: ProjectSlider
     const observer = new ResizeObserver(syncPosition);
     observer.observe(track);
     return () => observer.disconnect();
-  }, [syncPosition]);
+  }, [syncPosition, slides.length]);
 
   const scrollByDirection = useCallback(
     (direction: 1 | -1) => {

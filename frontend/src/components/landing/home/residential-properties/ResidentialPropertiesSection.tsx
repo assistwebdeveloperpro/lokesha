@@ -8,6 +8,7 @@ import { buildSearchUrl } from "@/lib/property-search-url/buildSearchUrl";
 import { toSearchApiQuery } from "@/lib/property-search-url/toSearchApiQuery";
 import { searchProperties } from "@/services/propertySearch.service";
 import { ProjectSlider } from "@/components/shared/ui/ProjectSlider";
+import { useLandingUrlCriteria } from "../limelight-projects/useLandingUrlCriteria";
 import { ResidentialCategoryCard } from "./ResidentialCategoryCard";
 import {
   RESIDENTIAL_CATEGORIES,
@@ -16,6 +17,8 @@ import {
 } from "./residentialCategories";
 
 const SECTION_TITLE = "Residential Properties";
+const RESIDENTIAL_URL_CATEGORY = "residential-real-estate";
+const SALE_TRANSACTION = "property-for-sale";
 
 const SLIDE_CLASS_NAME =
   "w-[72%] sm:w-[calc((100%-1rem)/2.2)] md:w-[calc((100%-2rem)/3.2)] lg:w-[calc((100%-3rem)/4)]";
@@ -23,6 +26,7 @@ const SLIDE_CLASS_NAME =
 export function ResidentialPropertiesSection() {
   const router = useRouter();
   const city = useHeaderCity();
+  const criteria = useLandingUrlCriteria();
   const [checkingId, setCheckingId] = useState<string | null>(null);
   const [unavailableMessage, setUnavailableMessage] = useState<string | null>(null);
 
@@ -54,6 +58,10 @@ export function ResidentialPropertiesSection() {
 
       router.push(href);
     };
+
+  if (criteria?.category !== RESIDENTIAL_URL_CATEGORY || criteria.transaction !== SALE_TRANSACTION) {
+    return null;
+  }
 
   return (
     <section aria-label={SECTION_TITLE} className="w-full">
