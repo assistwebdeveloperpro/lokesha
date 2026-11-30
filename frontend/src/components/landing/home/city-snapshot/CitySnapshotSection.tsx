@@ -40,7 +40,7 @@ export function CitySnapshotSection() {
           </h2>
         </header>
 
-        <div className="mt-3 px-2 pb-3">
+        <div className="mt-7 px-2 pb-3">
           {isLoading ? (
             <div className={GRID_CLASS_NAME} aria-busy>
               {Array.from({ length: STAT_SKELETON_COUNT }, (_, index) => (
