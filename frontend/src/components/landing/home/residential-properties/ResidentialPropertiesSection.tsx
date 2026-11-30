@@ -17,7 +17,6 @@ import {
 
 const SECTION_TITLE = "Residential Properties";
 
-// Four cards fit on desktop, fewer and wider cards scroll below that
 const SLIDE_CLASS_NAME =
   "w-[72%] sm:w-[calc((100%-1rem)/2.2)] md:w-[calc((100%-2rem)/3.2)] lg:w-[calc((100%-3rem)/4)]";
 
