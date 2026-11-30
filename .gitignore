@@ -3,3 +3,7 @@ CLAUDE.md
 .claude
 
 node_modules/
+
+.env
+
+*.dump
