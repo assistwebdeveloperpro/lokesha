@@ -1,14 +1,21 @@
 import { apiFetch } from "./apiClient";
 
+export type CitySnapshotCategory = "residential" | "commercial";
+
 export type CitySnapshot = {
   totalProperties: number;
-  underFiftyLakhs: number;
+  underBudget: number;
   readyToMove: number;
   underConstruction: number;
 };
 
-export async function fetchCitySnapshot(city?: string, signal?: AbortSignal) {
-  const queryString = city ? `?${new URLSearchParams({ city })}` : "";
+export async function fetchCitySnapshot(
+  category: CitySnapshotCategory,
+  city?: string,
+  signal?: AbortSignal,
+) {
+  const params = new URLSearchParams({ category });
+  if (city) params.set("city", city);
 
-  return apiFetch<CitySnapshot>(`/city-snapshot${queryString}`, { method: "GET", signal });
+  return apiFetch<CitySnapshot>(`/city-snapshot?${params}`, { method: "GET", signal });
 }

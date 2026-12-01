@@ -3,9 +3,9 @@ const { whereCity } = require("../property-search/property-search.filters");
 
 const GROUP_KEY = "coalesce(p.listing_group_id, p.builder_project_id, p.id)";
 
-async function findSnapshotCounts({ city, budgetLimit }) {
+async function findSnapshotCounts({ city, propertyType, budgetLimit }) {
   const query = db("properties as p")
-    .where({ "p.status": "published", "p.listing_type": "sale", "p.property_type": "residential" })
+    .where({ "p.status": "published", "p.listing_type": "sale", "p.property_type": propertyType })
     .select(
       db.raw(`count(distinct ${GROUP_KEY}) as total`),
       db.raw(`count(distinct ${GROUP_KEY}) filter (where p.price <= ?) as under_budget`, [budgetLimit]),

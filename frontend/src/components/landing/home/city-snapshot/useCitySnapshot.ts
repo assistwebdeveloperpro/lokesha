@@ -2,35 +2,46 @@
 
 import { useEffect, useState } from "react";
 import { ALL_INDIA_LABEL } from "@/components/shared/layout/city-selector/citySelector.shared";
-import { fetchCitySnapshot, type CitySnapshot } from "@/services/citySnapshot.service";
+import {
+  fetchCitySnapshot,
+  type CitySnapshot,
+  type CitySnapshotCategory,
+} from "@/services/citySnapshot.service";
+import { useLandingUrlCriteria } from "../limelight-projects/useLandingUrlCriteria";
 
 type SnapshotResult = {
-  city: string;
+  key: string;
   snapshot: CitySnapshot | null;
 };
 
-// A failed request only hides the numbers, the description stays visible
+// Any category other than commercial keeps the residential snapshot
 export function useCitySnapshot(city: string) {
+  const criteria = useLandingUrlCriteria();
+  const category: CitySnapshotCategory =
+    criteria?.category === "commercial-real-estate" ? "commercial" : "residential";
+  const requestKey = `${category}:${city}`;
   const [result, setResult] = useState<SnapshotResult | null>(null);
 
+  // A failed request only hides the numbers, the description stays visible
   useEffect(() => {
     const controller = new AbortController();
     const cityFilter = city === ALL_INDIA_LABEL ? undefined : city;
 
-    fetchCitySnapshot(cityFilter, controller.signal)
-      .then((snapshot) => setResult({ city, snapshot }))
+    fetchCitySnapshot(category, cityFilter, controller.signal)
+      .then((snapshot) => setResult({ key: requestKey, snapshot }))
       .catch((error: unknown) => {
         if (controller.signal.aborted) return;
         console.error("Unable to load city snapshot", error);
-        setResult({ city, snapshot: null });
+        setResult({ key: requestKey, snapshot: null });
       });
 
     return () => controller.abort();
-  }, [city]);
+  }, [category, city, requestKey]);
 
-  const isCurrent = result?.city === city;
+  const isCurrent = result?.key === requestKey;
 
   return {
+    category,
     snapshot: isCurrent ? result.snapshot : null,
     isLoading: !isCurrent,
   };

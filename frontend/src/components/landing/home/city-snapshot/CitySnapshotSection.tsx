@@ -7,22 +7,30 @@ import { CitySnapshotStatCard } from "./CitySnapshotStatCard";
 import { CitySnapshotStatCardSkeleton } from "./CitySnapshotStatCardSkeleton";
 import { getCityDescription, getSnapshotTitle } from "./citySnapshotContent";
 import { useCitySnapshot } from "./useCitySnapshot";
-import type { CitySnapshot } from "@/services/citySnapshot.service";
+import type { CitySnapshot, CitySnapshotCategory } from "@/services/citySnapshot.service";
 
 const STAT_SKELETON_COUNT = 4;
 
-const STATS: { key: keyof CitySnapshot; label: string }[] = [
-  { key: "totalProperties", label: "Residential Properties Available" },
-  { key: "underFiftyLakhs", label: "Flats Under ₹50 Lakhs" },
-  { key: "readyToMove", label: "Ready-to-Move-in Homes" },
-  { key: "underConstruction", label: "Under-Construction Projects" },
-];
+const STATS_BY_CATEGORY: Record<CitySnapshotCategory, { key: keyof CitySnapshot; label: string }[]> = {
+  residential: [
+    { key: "totalProperties", label: "Residential Properties Available" },
+    { key: "underBudget", label: "Flats Under ₹50 Lakhs" },
+    { key: "readyToMove", label: "Ready-to-Move-in Homes" },
+    { key: "underConstruction", label: "Under-Construction Projects" },
+  ],
+  commercial: [
+    { key: "totalProperties", label: "Commercial Properties Available" },
+    { key: "underBudget", label: "Properties Under ₹1 Crore" },
+    { key: "readyToMove", label: "Ready-to-Move Properties" },
+    { key: "underConstruction", label: "Under-Construction Projects" },
+  ],
+};
 
 const GRID_CLASS_NAME = "grid grid-cols-1 md:grid-cols-2 gap-3 sm:gap-4 lg:grid-cols-4";
 
 export function CitySnapshotSection() {
   const city = useHeaderCity();
-  const { snapshot, isLoading } = useCitySnapshot(city);
+  const { category, snapshot, isLoading } = useCitySnapshot(city);
   const title = getSnapshotTitle(city);
 
   return (
@@ -50,7 +58,7 @@ export function CitySnapshotSection() {
           ) : (
             snapshot && (
               <div className={GRID_CLASS_NAME}>
-                {STATS.map(({ key, label }) => (
+                {STATS_BY_CATEGORY[category].map(({ key, label }) => (
                   <CitySnapshotStatCard key={key} value={snapshot[key]} label={label} />
                 ))}
               </div>
