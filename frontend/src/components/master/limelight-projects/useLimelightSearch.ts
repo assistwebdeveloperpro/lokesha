@@ -2,7 +2,7 @@
 
 import { useCallback, useEffect, useState } from "react";
 import { useToast } from "@/components/shared/ui/ToastProvider";
-import type { LimelightSearchResult } from "@/services/adminLimelightProjects.service";
+import type { LimelightPropertyCategory, LimelightSearchResult } from "@/services/adminLimelightProjects.service";
 import { ApiError } from "@/services/apiClient";
 import { DEFAULT_LIMELIGHT_FILTERS, pluralizeProjects, toSearchQuery, type LimelightFilters } from "./limelightShared";
 import type { ProjectSelectionConfig } from "./projectSelectionConfig";
@@ -16,7 +16,12 @@ type SearchState = { items: LimelightSearchResult[]; total: number };
 const errorMessage = (failure: unknown, fallback: string) =>
   failure instanceof ApiError ? failure.message : fallback;
 
-export function useLimelightSearch(config: ProjectSelectionConfig, refreshKey: number, onAdded: () => void) {
+export function useLimelightSearch(
+  config: ProjectSelectionConfig,
+  refreshKey: number,
+  onAdded: () => void,
+  category?: LimelightPropertyCategory
+) {
   const { name, api } = config;
   const { showToast } = useToast();
   const runRequest = useAdminRequest();
@@ -34,7 +39,8 @@ export function useLimelightSearch(config: ProjectSelectionConfig, refreshKey: n
   useEffect(() => {
     let cancelled = false;
 
-    runRequest((token) => api.search(toSearchQuery(applied, page), token))
+    const query = toSearchQuery(applied, page);
+    runRequest((token) => api.search(category ? { ...query, propertyType: category } : query, token))
       .then((response) => {
         if (cancelled || !response) return;
         setResult({ items: response.items, total: response.total });
@@ -50,7 +56,7 @@ export function useLimelightSearch(config: ProjectSelectionConfig, refreshKey: n
     return () => {
       cancelled = true;
     };
-  }, [api, applied, page, reloadToken, refreshKey, runRequest]);
+  }, [api, applied, category, page, reloadToken, refreshKey, runRequest]);
 
   const reload = useCallback(() => {
     setIsLoading(true);

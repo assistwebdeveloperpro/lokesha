@@ -11,7 +11,7 @@ async function searchProjects(req, res) {
 
 async function listEntries(req, res) {
   try {
-    return res.status(200).json(await service.listEntries());
+    return res.status(200).json(await service.listEntries(req.validatedQuery));
   } catch (error) {
     return handleError(res, error);
   }

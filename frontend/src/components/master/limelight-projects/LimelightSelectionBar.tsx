@@ -21,27 +21,29 @@ export default function LimelightSelectionBar({
     <div
       role="region"
       aria-label="Selected projects"
-      className="sticky bottom-4 z-20 mt-5 flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-slate-200 bg-white px-4 py-3 shadow-xl"
+      className="sticky bottom-3 z-20 mt-5 flex flex-col gap-3 rounded-2xl border border-slate-200 bg-white p-3 shadow-xl sm:bottom-4 sm:flex-row sm:flex-wrap sm:items-center sm:justify-between sm:px-4 sm:py-3"
     >
-      <p className="text-sm font-semibold text-slate-800" aria-live="polite">
+      <p className="px-1 text-sm font-semibold text-slate-800" aria-live="polite">
         {pluralizeProjects(count)} selected
       </p>
-      <div className="flex gap-3">
+      <div className="grid grid-cols-2 gap-2.5 sm:flex sm:gap-3">
         <button
           type="button"
           onClick={onClear}
           disabled={isAdding}
-          className="min-h-10 cursor-pointer rounded-xl border border-slate-200 px-4 text-sm font-semibold text-slate-700 transition hover:bg-slate-50 disabled:cursor-not-allowed disabled:opacity-60"
+          className="min-h-11 cursor-pointer rounded-xl border border-slate-200 px-4 text-sm font-semibold text-slate-700 transition hover:bg-slate-50 disabled:cursor-not-allowed disabled:opacity-60 sm:min-h-10"
         >
-          Clear Selection
+          <span className="sm:hidden">Clear</span>
+          <span className="hidden sm:inline">Clear Selection</span>
         </button>
         <button
           type="button"
           onClick={onAdd}
           disabled={isAdding}
-          className="bg-linear-to-r-navy-blue min-h-10 cursor-pointer rounded-xl px-5 text-sm font-semibold text-white shadow-md transition hover:opacity-90 disabled:cursor-not-allowed disabled:opacity-60"
+          className="bg-linear-to-r-navy-blue min-h-11 cursor-pointer rounded-xl px-5 text-sm font-semibold text-white shadow-md transition hover:opacity-90 disabled:cursor-not-allowed disabled:opacity-60 sm:min-h-10"
         >
-          {addLabel}
+          <span className="sm:hidden">Add Selected</span>
+          <span className="hidden sm:inline">{addLabel}</span>
         </button>
       </div>
     </div>

@@ -4,6 +4,7 @@ const adminAuthMiddleware = require("../../../../middlewares/admin-auth.middlewa
 const controller = require("./featured-projects.controller");
 const {
   searchQuerySchema,
+  entriesQuerySchema,
   addProjectsSchema,
   reorderSchema,
   projectIdParamSchema,
@@ -14,7 +15,7 @@ const router = express.Router();
 router.use(adminAuthMiddleware);
 
 router.get("/search", validate.validateQuery(searchQuerySchema), controller.searchProjects);
-router.get("/", controller.listEntries);
+router.get("/", validate.validateQuery(entriesQuerySchema), controller.listEntries);
 router.post("/", validate(addProjectsSchema), controller.addProjects);
 router.put("/order", validate(reorderSchema), controller.saveOrder);
 router.delete("/:projectId", validate.validateParams(projectIdParamSchema), controller.removeProject);

@@ -48,8 +48,8 @@ async function countEligibleProjects(filters) {
   return Number(count);
 }
 
-async function findEntries() {
-  return db(`${TABLE} as sp`)
+async function findEntries({ propertyType } = {}) {
+  const query = db(`${TABLE} as sp`)
     .join("builder_projects as bp", "bp.id", "sp.builder_project_id")
     .leftJoin("properties as p", "p.builder_project_id", "bp.id")
     .leftJoin("builder_listing_details as bld", function joinDetails() {
@@ -70,6 +70,10 @@ async function findEntries() {
     )
     .orderBy("sp.sort_order", "asc")
     .orderBy("sp.created_at", "asc");
+
+  if (propertyType) query.havingRaw("bool_or(p.property_type = ?)", [propertyType]);
+
+  return query;
 }
 
 async function findEligibleProjectIds(projectIds) {

@@ -1,6 +1,6 @@
 "use client";
 
-import { ArrowUpRight, Building2, LayoutGrid, MapPin, Ruler, Trees, type LucideIcon } from "lucide-react";
+import { ArrowUpRight, Building2, HardHat, LayoutGrid, MapPin, Ruler, Trees, type LucideIcon } from "lucide-react";
 import Image from "next/image";
 import Link from "next/link";
 import { useState } from "react";
@@ -22,6 +22,7 @@ const DETAIL_ICONS: Record<string, LucideIcon> = {
   "Project Size": Building2,
   Size: Ruler,
   "Project Area": Trees,
+  "Project Status": HardHat,
 };
 
 export function LimelightCard({ project, isPriority = false }: LimelightCardProps) {
@@ -108,7 +109,7 @@ export function LimelightCard({ project, isPriority = false }: LimelightCardProp
                 <Building2 className="h-5 w-5" />
               </span>
               <div className="min-w-0 flex flex-col gap-1">
-                <p className="truncate text-sm font-semibold text-slate-900">{project.builderName ?? "Lokesha"}</p>
+                <p className="truncate text-medium font-semibold text-slate-900">{project.builderName ?? "Lokesha"}</p>
                 <p className="text-xs text-slate-500 font-medium">Developer</p>
               </div>
             </div>

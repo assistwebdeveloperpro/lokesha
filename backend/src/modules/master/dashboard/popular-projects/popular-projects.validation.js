@@ -23,6 +23,10 @@ const searchQuerySchema = Joi.object({
   listedBy: Joi.string().valid(...Object.keys(c.LISTED_BY_FILTERS)),
 });
 
+const entriesQuerySchema = Joi.object({
+  propertyType: Joi.string().valid(...c.POPULAR_PROPERTY_TYPES),
+});
+
 const projectIdList = Joi.array()
   .items(Joi.string().guid().required())
   .min(1)
@@ -35,4 +39,4 @@ const reorderSchema = Joi.object({ projectIds: projectIdList });
 
 const projectIdParamSchema = Joi.object({ projectId: Joi.string().guid().required() });
 
-module.exports = { searchQuerySchema, addProjectsSchema, reorderSchema, projectIdParamSchema };
+module.exports = { searchQuerySchema, entriesQuerySchema, addProjectsSchema, reorderSchema, projectIdParamSchema };

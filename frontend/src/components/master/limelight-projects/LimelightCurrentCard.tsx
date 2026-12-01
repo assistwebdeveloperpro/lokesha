@@ -15,7 +15,7 @@ type LimelightCurrentCardProps = {
 };
 
 const iconButtonClassName =
-  "inline-flex h-9 w-9 cursor-pointer items-center justify-center rounded-lg border border-slate-200 bg-white text-slate-600 transition hover:bg-slate-50 disabled:cursor-not-allowed disabled:opacity-40";
+  "inline-flex h-10 w-10 cursor-pointer sm:h-9 sm:w-9 items-center justify-center rounded-lg border border-slate-200 bg-white text-slate-600 transition hover:bg-slate-50 disabled:cursor-not-allowed disabled:opacity-40";
 
 export default function LimelightCurrentCard({
   entry,
@@ -26,14 +26,14 @@ export default function LimelightCurrentCard({
   onRemove,
 }: LimelightCurrentCardProps) {
   return (
-    <li className="group flex flex-col overflow-hidden rounded-2xl border border-slate-200/90 bg-white shadow-sm transition duration-200 hover:shadow-lg">
+    <li className="group flex flex-col overflow-hidden rounded-2xl border border-slate-200/90 bg-white shadow-sm transition duration-200 hover:-translate-y-0.5 hover:shadow-lg">
       <div className="relative">
         <LimelightProjectThumb src={entry.mainImage} alt={entry.projectName} className="aspect-16/10 w-full" />
         <span className="absolute left-3 top-3 inline-flex h-7 min-w-7 items-center justify-center rounded-full bg-navy-blue px-2 text-xs font-bold text-white shadow-sm">
           {position}
         </span>
         {!entry.isVisible ? (
-          <span className="absolute right-3 top-3 rounded-full bg-red-600 px-2.5 py-0.5 text-[11px] font-bold text-white shadow-sm">
+          <span className="absolute right-3 top-3 max-w-[60%] truncate rounded-full bg-red-600 px-2.5 py-0.5 text-[11px] font-bold text-white shadow-sm">
             Not Visible - Inactive
           </span>
         ) : null}
@@ -72,7 +72,7 @@ export default function LimelightCurrentCard({
           <button
             type="button"
             onClick={() => onRemove(entry)}
-            className="inline-flex min-h-9 cursor-pointer items-center gap-1.5 rounded-lg border border-red-200 px-3 text-sm font-semibold text-red-600 transition hover:bg-red-50"
+            className="inline-flex min-h-10 cursor-pointer items-center gap-1.5 rounded-lg border border-red-200 px-3.5 sm:min-h-9 sm:px-3 text-sm font-semibold text-red-600 transition hover:bg-red-50"
           >
             <Trash2 className="h-4 w-4" aria-hidden />
             Remove

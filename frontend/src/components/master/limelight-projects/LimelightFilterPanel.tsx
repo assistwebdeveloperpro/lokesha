@@ -1,7 +1,7 @@
 "use client";
 
 import { Filter, RotateCcw, Search } from "lucide-react";
-import type { FormEvent } from "react";
+import type { CSSProperties, FormEvent } from "react";
 import CustomDropdown, { type DropdownOption } from "@/components/shared/CustomDropdown";
 import { getDropdownFilterStyle } from "@/components/shared/ui/filterWidth";
 import {
@@ -42,6 +42,7 @@ const SELECT_FIELDS: { key: SelectKey; label: string; options: DropdownOption[] 
 ];
 
 const isFieldEnabled = (key: SelectKey, config: ProjectSelectionConfig) => {
+  if (key === "propertyType") return !config.showCategoryTabs;
   if (key === "listedBy") return config.showListedByFilter;
   if (key === "launchPeriod") return Boolean(config.showLaunchPeriodFilter);
   return true;
@@ -60,26 +61,31 @@ export default function LimelightFilterPanel({
     onSearch();
   };
 
+  const selectFields = SELECT_FIELDS.filter(({ key }) => isFieldEnabled(key, config));
+  const hasOddSelects = selectFields.length % 2 === 1;
+
   return (
     <form
       onSubmit={handleSubmit}
-      className="overflow-hidden rounded-2xl border border-slate-200/80 bg-linear-to-br from-white via-slate-50/80 to-sky-50/40 p-5 shadow-[0_1px_3px_rgba(15,23,42,.06),0_8px_24px_rgba(15,23,42,.04)]"
+      className="overflow-hidden rounded-2xl border border-slate-200/80 bg-linear-to-br from-white via-slate-50/80 to-sky-50/40 p-4 shadow-[0_1px_3px_rgba(15,23,42,.06),0_8px_24px_rgba(15,23,42,.04)] sm:p-6"
     >
-      <div className="mb-4 flex items-center gap-2.5">
-        <span className="bg-linear-to-r-navy-blue flex h-9 w-9 shrink-0 items-center justify-center rounded-xl text-white shadow-md">
+      <div className="mb-4 flex items-center gap-3 border-b border-slate-200/70 pb-4 sm:mb-5 sm:border-b-0 sm:pb-0">
+        <span className="bg-linear-to-r-navy-blue flex h-10 w-10 shrink-0 items-center justify-center rounded-xl text-white shadow-md sm:h-9 sm:w-9">
           <Filter className="h-4 w-4" aria-hidden />
         </span>
-        <div>
-          <h2 className="font-display text-lg font-bold text-slate-900">Find Projects</h2>
-          <p className="text-sm text-slate-500">Only published projects can be added to {config.name}</p>
+        <div className="min-w-0">
+          <h2 className="font-display text-base font-bold text-slate-900 sm:text-lg">Find Projects</h2>
+          <p className="text-xs leading-snug text-slate-500 sm:text-sm">
+            Only published projects can be added to {config.name}
+          </p>
         </div>
       </div>
 
-      <div className="flex flex-wrap items-start gap-4">
+      <div className="grid grid-cols-2 gap-3 sm:flex sm:flex-wrap sm:items-start sm:gap-4">
         {TEXT_FIELDS.map(({ key, label, placeholder }) => (
           <div
             key={key}
-            className={`min-w-0 w-full sm:w-auto ${key === "keyword" ? "sm:min-w-96 sm:flex-2" : "sm:min-w-52 sm:flex-1"}`}
+            className={`min-w-0 ${key === "keyword" ? "col-span-2 sm:min-w-96 sm:flex-2" : "col-span-1 sm:w-auto sm:min-w-52 sm:flex-1"}`}
           >
             <label htmlFor={`limelight-filter-${key}`} className="mb-1.5 block text-sm font-medium text-slate-700">
               {label}
@@ -97,8 +103,12 @@ export default function LimelightFilterPanel({
           </div>
         ))}
 
-        {SELECT_FIELDS.filter(({ key }) => isFieldEnabled(key, config)).map(({ key, label, options }) => (
-          <div key={key} className="min-w-0" style={getDropdownFilterStyle(label, options)}>
+        {selectFields.map(({ key, label, options }, index) => (
+          <div
+            key={key}
+            className={`min-w-0 sm:w-(--filter-width) sm:max-w-full ${hasOddSelects && index === selectFields.length - 1 ? "col-span-2" : "col-span-1"}`}
+            style={{ "--filter-width": getDropdownFilterStyle(label, options).width } as CSSProperties}
+          >
             <CustomDropdown
               id={`limelight-filter-${key}`}
               label={label}
@@ -112,12 +122,12 @@ export default function LimelightFilterPanel({
         ))}
       </div>
 
-      <div className="mt-5 flex flex-wrap justify-end gap-3">
+      <div className="mt-5 grid grid-cols-2 gap-3 sm:flex sm:flex-wrap sm:justify-end">
         <button
           type="button"
           onClick={onReset}
           disabled={isLoading}
-          className="inline-flex min-h-10 cursor-pointer items-center gap-1.5 rounded-xl border border-slate-200 bg-white px-4 text-sm font-semibold text-slate-600 transition hover:bg-slate-50 disabled:cursor-not-allowed disabled:opacity-60"
+          className="inline-flex min-h-11 cursor-pointer items-center justify-center gap-1.5 rounded-xl border border-slate-200 bg-white px-4 sm:min-h-10 text-sm font-semibold text-slate-600 transition hover:bg-slate-50 disabled:cursor-not-allowed disabled:opacity-60"
         >
           <RotateCcw className="h-4 w-4" aria-hidden />
           Reset Filters
@@ -125,7 +135,7 @@ export default function LimelightFilterPanel({
         <button
           type="submit"
           disabled={isLoading}
-          className="bg-linear-to-r-navy-blue inline-flex min-h-10 cursor-pointer items-center gap-1.5 rounded-xl px-5 text-sm font-semibold text-white shadow-md transition hover:opacity-90 disabled:cursor-not-allowed disabled:opacity-60"
+          className="bg-linear-to-r-navy-blue inline-flex min-h-11 cursor-pointer items-center justify-center gap-1.5 rounded-xl px-5 sm:min-h-10 text-sm font-semibold text-white shadow-md transition hover:opacity-90 disabled:cursor-not-allowed disabled:opacity-60"
         >
           <Search className="h-4 w-4" aria-hidden />
           Search

@@ -80,8 +80,10 @@ async function searchProjects({ page, limit, ...query }) {
   };
 }
 
-async function listEntries() {
-  const rows = await repository.findEntries();
+async function listEntries({ propertyType } = {}) {
+  const rows = await repository.findEntries({
+    propertyType: propertyType ? PROPERTY_TYPE_TO_DB[propertyType] : undefined,
+  });
   const mainImage = await findMainImages(rows);
 
   return {

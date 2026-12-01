@@ -1,6 +1,8 @@
 import { apiFetch, getAssetUrl } from "./apiClient";
 import type { PropertyDetailsSource } from "@/lib/property-search-url/propertyDetailsUrl";
 
+export type LimelightPropertyCategory = "residential" | "commercial";
+
 export type LimelightProjectSummary = {
   projectId: string;
   projectName: string;
@@ -77,8 +79,9 @@ function createProjectSelectionApi(basePath: string) {
       return { ...response, items: response.items.map(withImage) };
     },
 
-    async fetchEntries(token: string) {
-      const response = await apiFetch<LimelightEntriesResponse>(basePath, {
+    async fetchEntries(token: string, propertyType?: LimelightPropertyCategory) {
+      const query = propertyType ? `?propertyType=${propertyType}` : "";
+      const response = await apiFetch<LimelightEntriesResponse>(`${basePath}${query}`, {
         method: "GET",
         headers: authHeaders(token),
       });

@@ -17,6 +17,7 @@ export type ProjectSelectionConfig = {
   icon: LucideIcon;
   showListedByFilter: boolean;
   showLaunchPeriodFilter?: boolean;
+  showCategoryTabs?: boolean;
   api: ProjectSelectionApi;
 };
 
@@ -27,6 +28,7 @@ export const LIMELIGHT_SELECTION: ProjectSelectionConfig = {
   currentTitle: "Currently In Limelight",
   icon: Sparkles,
   showListedByFilter: false,
+  showCategoryTabs: true,
   api: limelightProjectsApi,
 };
 
@@ -34,10 +36,11 @@ export const FEATURED_SELECTION: ProjectSelectionConfig = {
   name: "Featured Projects",
   pageTitle: "Featured Projects",
   pageSubtitle:
-    "Manage and organize residential projects featured on the homepage.",
+    "Manage and organize residential and commercial projects featured on the homepage.",
   currentTitle: "Selected Featured Projects",
   icon: Star,
   showListedByFilter: true,
+  showCategoryTabs: true,
   api: featuredProjectsApi,
 };
 
@@ -45,10 +48,11 @@ export const ICONIC_SELECTION: ProjectSelectionConfig = {
   name: "Iconic Projects",
   pageTitle: "Iconic Projects",
   pageSubtitle:
-    "Manage and organize residential projects shown as iconic on the homepage.",
+    "Manage and organize residential and commercial projects shown as iconic on the homepage.",
   currentTitle: "Selected Iconic Projects",
   icon: Gem,
   showListedByFilter: true,
+  showCategoryTabs: true,
   api: iconicProjectsApi,
 };
 
@@ -56,10 +60,11 @@ export const POPULAR_SELECTION: ProjectSelectionConfig = {
   name: "Popular Projects",
   pageTitle: "Popular Projects",
   pageSubtitle:
-    "Manage and organize residential projects shown as popular on the homepage.",
+    "Manage and organize residential and commercial projects shown as popular on the homepage.",
   currentTitle: "Selected Popular Projects",
   icon: Flame,
   showListedByFilter: true,
+  showCategoryTabs: true,
   api: popularProjectsApi,
 };
 
@@ -67,10 +72,11 @@ export const NEWLY_LAUNCHED_SELECTION: ProjectSelectionConfig = {
   name: "Newly Launched Projects",
   pageTitle: "Newly Launched Projects",
   pageSubtitle:
-    "Manage and organize residential projects shown as newly launched on the homepage.",
+    "Manage and organize residential and commercial projects shown as newly launched on the homepage.",
   currentTitle: "Selected Newly Launched Projects",
   icon: Rocket,
   showListedByFilter: true,
   showLaunchPeriodFilter: true,
+  showCategoryTabs: true,
   api: newlyLaunchedProjectsApi,
 };

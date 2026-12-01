@@ -24,29 +24,35 @@ export default function LimelightCurrentGrid({ config, entriesState, onRequestRe
       className="overflow-hidden rounded-2xl border border-slate-200 bg-slate-50/70 shadow-sm"
     >
       <header className="flex flex-wrap items-center justify-between gap-3 border-b border-slate-200 border-l-4 border-l-sky-500 bg-white px-4 py-4 sm:px-6">
-        <div className="flex items-center gap-3">
+        <div className="flex min-w-0 items-center gap-3">
           <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-sky-50 text-sky-600 ring-1 ring-sky-100">
             <Icon className="h-5 w-5" strokeWidth={1.75} aria-hidden />
           </span>
           <div className="min-w-0">
-            <h2 id="limelight-current-heading" className="font-display text-base font-bold text-slate-800 lg:text-lg">
+            <h2
+              id="limelight-current-heading"
+              className="font-display text-base font-bold leading-tight text-slate-800 lg:text-lg"
+            >
               {currentTitle}
             </h2>
-            <p className="text-sm text-slate-500">Use the arrows on each card to set the display order</p>
+            <p className="mt-0.5 text-xs leading-snug text-slate-500 sm:text-sm">
+              Use the arrows on each card to set the display order
+            </p>
           </div>
         </div>
 
-        <div className="flex items-center gap-3">
+        <div className="flex w-full items-center justify-between gap-3 border-t border-slate-100 pt-3 sm:w-auto sm:justify-end sm:border-t-0 sm:pt-0">
           {!isLoading && !error ? (
-            <span className="inline-flex items-center rounded-full bg-sky-50 px-3.5 py-1.5 text-sm font-semibold text-sky-700 ring-1 ring-sky-200">
-              {pluralizeProjects(entries.length)} in {name}
+            <span className="inline-flex min-w-0 items-center truncate rounded-full bg-sky-50 px-3 py-1.5 text-xs font-semibold text-sky-700 ring-1 ring-sky-200 sm:px-3.5 sm:text-sm">
+              {pluralizeProjects(entries.length)}
+              <span className="hidden sm:inline">&nbsp;in {name}</span>
             </span>
           ) : null}
           <button
             type="button"
             onClick={saveOrder}
             disabled={!isOrderChanged || isSaving}
-            className="bg-linear-to-r-navy-blue inline-flex min-h-10 cursor-pointer items-center gap-1.5 rounded-xl px-5 text-sm font-semibold text-white shadow-md transition hover:opacity-90 disabled:cursor-not-allowed disabled:opacity-50"
+            className="bg-linear-to-r-navy-blue ml-auto inline-flex min-h-11 shrink-0 cursor-pointer items-center gap-1.5 rounded-xl px-5 text-sm font-semibold text-white shadow-md transition hover:opacity-90 disabled:cursor-not-allowed disabled:opacity-50 sm:ml-0 sm:min-h-10"
           >
             <Save className="h-4 w-4" aria-hidden />
             {isSaving ? "Saving..." : "Save Order"}
@@ -54,7 +60,7 @@ export default function LimelightCurrentGrid({ config, entriesState, onRequestRe
         </div>
       </header>
 
-      <div className="p-4 sm:p-6" aria-live="polite">
+      <div className="p-3 sm:p-6" aria-live="polite">
         {isLoading ? (
           <LimelightEntriesSkeleton />
         ) : error ? (

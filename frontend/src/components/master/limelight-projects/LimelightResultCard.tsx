@@ -70,7 +70,7 @@ export default function LimelightResultCard({ project, isSelected, onToggle }: L
           </p>
           <div className="mt-auto flex items-center justify-between gap-3 pt-2">
             <p className="text-sm font-semibold text-slate-900">{formatProjectPrice(project)}</p>
-            <span className="h-5 w-5 shrink-0" aria-hidden />
+            <span className="h-6 w-6 shrink-0 sm:h-5 sm:w-5" aria-hidden />
           </div>
         </div>
       </CardLink>
@@ -78,7 +78,7 @@ export default function LimelightResultCard({ project, isSelected, onToggle }: L
       {alreadyAdded ? null : (
         <label
           className={cn(
-            "absolute bottom-4 right-4 flex h-5 w-5 cursor-pointer items-center justify-center rounded-md border",
+            "absolute bottom-3.5 right-3.5 flex h-6 w-6 cursor-pointer items-center justify-center rounded-md border-2 sm:bottom-4 sm:right-4 sm:h-5 sm:w-5 sm:border",
             isSelected ? "border-sky-600 bg-sky-600 text-white" : "border-slate-300 bg-white",
             "focus-within:ring-2 focus-within:ring-sky-500",
           )}

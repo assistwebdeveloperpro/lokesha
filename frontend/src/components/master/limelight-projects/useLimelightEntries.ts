@@ -2,7 +2,7 @@
 
 import { useCallback, useEffect, useState } from "react";
 import { useToast } from "@/components/shared/ui/ToastProvider";
-import type { LimelightEntry } from "@/services/adminLimelightProjects.service";
+import type { LimelightEntry, LimelightPropertyCategory } from "@/services/adminLimelightProjects.service";
 import { ApiError } from "@/services/apiClient";
 import { moveItem } from "./limelightShared";
 import type { ProjectSelectionConfig } from "./projectSelectionConfig";
@@ -16,7 +16,12 @@ const errorMessage = (failure: unknown, fallback: string) =>
 
 const toIds = (entries: LimelightEntry[]) => entries.map((entry) => entry.projectId);
 
-export function useLimelightEntries(config: ProjectSelectionConfig, refreshKey: number, onRemoved: () => void) {
+export function useLimelightEntries(
+  config: ProjectSelectionConfig,
+  refreshKey: number,
+  onRemoved: () => void,
+  category?: LimelightPropertyCategory
+) {
   const { name, api } = config;
   const { showToast } = useToast();
   const runRequest = useAdminRequest();
@@ -31,7 +36,7 @@ export function useLimelightEntries(config: ProjectSelectionConfig, refreshKey: 
   useEffect(() => {
     let cancelled = false;
 
-    runRequest((token) => api.fetchEntries(token))
+    runRequest((token) => api.fetchEntries(token, category))
       .then((response) => {
         if (cancelled || !response) return;
         setSaved(response.items);
@@ -48,7 +53,7 @@ export function useLimelightEntries(config: ProjectSelectionConfig, refreshKey: 
     return () => {
       cancelled = true;
     };
-  }, [api, name, reloadToken, refreshKey, runRequest]);
+  }, [api, name, category, reloadToken, refreshKey, runRequest]);
 
   const reload = useCallback(() => setReloadToken((current) => current + 1), []);
 

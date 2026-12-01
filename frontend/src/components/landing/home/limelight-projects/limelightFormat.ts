@@ -21,7 +21,24 @@ function formatProjectArea({ projectAreaAcres }: LimelightProject): string {
   return `${projectAreaAcres.toLocaleString("en-IN")} ${projectAreaAcres === 1 ? "Acre" : "Acres"}`;
 }
 
+function formatProjectStatus({ constructionStatus }: LimelightProject): string {
+  if (!constructionStatus) return EMPTY_VALUE;
+  return constructionStatus
+    .split("-")
+    .map((word) => word.charAt(0).toUpperCase() + word.slice(1))
+    .join(" ");
+}
+
 export function buildLimelightDetails(project: LimelightProject): LimelightCardDetail[] {
+  if (project.propertyType === "commercial") {
+    return [
+      { label: "Configuration", value: project.categoryLabel || EMPTY_VALUE },
+      { label: "Project Size", value: formatProjectSize(project) },
+      { label: "Project Area", value: formatProjectArea(project) },
+      { label: "Project Status", value: formatProjectStatus(project) },
+    ];
+  }
+
   return [
     { label: "Configuration", value: project.categoryLabel || EMPTY_VALUE },
     { label: "Project Size", value: formatProjectSize(project) },
