@@ -70,7 +70,7 @@ export function NewlyLaunchedCard({ project, isPriority = false }: NewlyLaunched
       </div>
 
       {/* Pulls the content up over the bottom of the 16:9 image */}
-      <div className="relative z-10 mx-4 mt-[-10%] rounded-2xl bg-white p-4 border border-gray-200 shadow-sm">
+      <div className="relative z-10 mx-4 mt-[-10%] rounded-2xl bg-white p-4 border border-gray-200 transition duration-300 group-hover:shadow-card-hover">
         <h3 className="font-display truncate text-lg font-bold leading-snug text-slate-900">{project.title}</h3>
         <p className="mt-0.5 truncate text-xs font-medium text-slate-500 sm:text-sm">
           {project.builderName ?? "Lokesha"}

@@ -1,5 +1,9 @@
 @import "tailwindcss";
 
+@theme {
+  --shadow-card-hover: 0 2px 4px -1px rgb(15 23 42 / 0.08), 0 6px 11px -2px rgb(15 23 42 / 0.25);
+}
+
 :root {
   --background: #ffffff;
   --foreground: #171717;

@@ -49,8 +49,9 @@ async function decide(admin, propertyId, { to, reason }) {
       throw new AppError("Property not found", 404);
     }
 
-    // Every sub type of the post is decided together; only a listing waiting for review can be decided, else 409
-    for (const member of [property, ...siblings]) {
+    // Sub types of the post are decided together; untouched siblings (e.g. still published) are skipped
+    const members = [property, ...siblings.filter((sibling) => sibling.status === "pending")];
+    for (const member of members) {
       await changeStatus(trx, {
         propertyId: member.id,
         from: member.status,

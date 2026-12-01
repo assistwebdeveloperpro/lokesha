@@ -25,7 +25,7 @@ export function IconicCard({ project, isPriority = false }: IconicCardProps) {
     <Link
       href={buildLimelightDetailsHref(project)}
       aria-label={`View details of ${project.title}`}
-      className="group relative block h-80 overflow-hidden rounded-3xl bg-slate-900 transition duration-300 hover:-translate-y-0.5 hover:shadow-lg focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-navy-blue motion-reduce:transition-none motion-reduce:hover:translate-y-0 md:h-104"
+      className="group relative block h-80 overflow-hidden rounded-3xl bg-slate-900 transition duration-300 hover:-translate-y-0.5 hover:shadow-card-hover focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-navy-blue motion-reduce:transition-none motion-reduce:hover:translate-y-0 md:h-104"
     >
       {showImage ? (
         <Image

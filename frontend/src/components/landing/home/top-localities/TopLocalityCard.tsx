@@ -13,7 +13,7 @@ export function TopLocalityCard({ locality, href }: TopLocalityCardProps) {
   return (
     <Link
       href={href}
-      className="group flex h-full flex-col items-start gap-2 rounded-2xl bg-white p-4 shadow-md ring-1 ring-slate-200 transition duration-300 hover:shadow-lg hover:ring-sky-200 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-navy-blue motion-reduce:transition-none"
+      className="group flex h-full flex-col items-start gap-2 rounded-2xl bg-white p-4 ring-1 ring-slate-200 transition duration-300 hover:shadow-card-hover hover:ring-sky-200 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-navy-blue motion-reduce:transition-none"
     >
       <span
         className="text-sky-500"
@@ -24,7 +24,7 @@ export function TopLocalityCard({ locality, href }: TopLocalityCardProps) {
       <span className="w-full min-w-0 truncate text-sm font-semibold text-slate-800 group-hover:text-sky-600 sm:text-base">
         {locality.locality}
       </span>
-      <span className="w-full truncate text-xs text-slate-600 sm:text-sm">
+      <span className="w-full truncate text-xs font-semibold text-slate-600 sm:text-sm">
         {propertyCount} {propertyCount === 1 ? "property" : "properties"}
       </span>
     </Link>

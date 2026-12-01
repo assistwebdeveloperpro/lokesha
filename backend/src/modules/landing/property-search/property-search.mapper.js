@@ -85,10 +85,13 @@ const toListerName = (row) =>
     ? trimOrNull(row.owner_contact_name)
     : trimOrNull(row.poster_name);
 
+// A post with several sub types lists all of them, e.g. "Shop, Office Space"
+const toSubTypeLabel = (row) => (row.sub_type_names?.length ? row.sub_type_names.join(", ") : row.sub_type_name);
+
 function buildSubtitle(row, bedrooms) {
   const configuration = bedrooms.length ? `${bedrooms.join(", ")} BHK ` : "";
   const transaction = row.listing_type === "sale" ? "sale" : "rent";
-  return `${configuration}${row.sub_type_name} for ${transaction} in ${row.locality}, ${row.city}`;
+  return `${configuration}${toSubTypeLabel(row)} for ${transaction} in ${row.locality}, ${row.city}`;
 }
 
 // row is one posted property, extras hold the files and units of all its sub types
@@ -109,7 +112,7 @@ function toListing(row, extras) {
     shortCode: encodeShortCode(row.listing_number),
     title: row.project_name ?? row.society_name ?? row.title,
     subtitle: buildSubtitle(row, bedrooms),
-    categoryLabel: bedrooms.length ? `${bedrooms.join(", ")} BHK ${row.sub_type_name}` : row.sub_type_name,
+    categoryLabel: bedrooms.length ? `${bedrooms.join(", ")} BHK ${toSubTypeLabel(row)}` : toSubTypeLabel(row),
     imageUrl: pickMainImage(media.filter(({ category }) => category !== BROCHURE_CATEGORY)),
     listingType: row.listing_type,
     price: priceMin,

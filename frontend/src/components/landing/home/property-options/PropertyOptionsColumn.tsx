@@ -13,7 +13,7 @@ const SLIDE_CLASS_NAME = "w-full";
 export function PropertyOptionsColumn({ title, options, isSlide = false }: PropertyOptionsColumnProps) {
   return (
     <div className={isSlide ? SLIDE_CLASS_NAME : FIT_CLASS_NAME}>
-      <h3 className="text-sm font-semibold text-sky-500 sm:text-base">{title}</h3>
+      <h3 className="text-sm font-semibold text-sky-500 sm:text-sm">{title}</h3>
       <ul className="mt-3 flex flex-col gap-2">
         {options.map((option) => (
           <li key={option.label}>

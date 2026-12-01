@@ -111,13 +111,23 @@ async function deleteEntry(projectId) {
 // Locks the rows so two admins cannot save an order at the same moment
 async function replaceOrder(projectIds) {
   return db.transaction(async (trx) => {
-    const current = await trx(TABLE).forUpdate().select("builder_project_id");
-    const currentIds = new Set(current.map(({ builder_project_id: id }) => id));
-    const isSameSet = currentIds.size === projectIds.length && projectIds.every((id) => currentIds.has(id));
-    if (!isSameSet) return false;
+    const current = await trx(TABLE)
+      .forUpdate()
+      .select("builder_project_id")
+      .orderBy("sort_order", "asc")
+      .orderBy("created_at", "asc");
+    const currentIds = current.map(({ builder_project_id: id }) => id);
+    const known = new Set(currentIds);
+    const submitted = new Set(projectIds);
+    const isValidSubset = submitted.size === projectIds.length && projectIds.every((id) => known.has(id));
+    if (!isValidSubset) return false;
+
+    // A filtered tab sends only its own projects, so they are re-ordered within their existing slots
+    const queue = [...projectIds];
+    const fullOrder = currentIds.map((id) => (submitted.has(id) ? queue.shift() : id));
 
     await Promise.all(
-      projectIds.map((projectId, index) =>
+      fullOrder.map((projectId, index) =>
         trx(TABLE)
           .where({ builder_project_id: projectId })
           .update({ sort_order: index + 1, updated_at: trx.fn.now() })

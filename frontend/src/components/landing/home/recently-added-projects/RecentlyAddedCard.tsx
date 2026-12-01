@@ -25,7 +25,7 @@ export function RecentlyAddedCard({ project, isPriority = false }: RecentlyAdded
     <Link
       href={buildLimelightDetailsHref(project)}
       aria-label={`View details of ${project.title}`}
-      className="group flex h-full flex-col overflow-hidden rounded-3xl border border-slate-200 bg-white shadow-sm transition duration-300 hover:-translate-y-0.5 hover:shadow-lg focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-navy-blue motion-reduce:transition-none motion-reduce:hover:translate-y-0"
+      className="group flex h-full flex-col overflow-hidden rounded-3xl border border-slate-200 bg-white transition duration-300 hover:-translate-y-0.5 hover:shadow-card-hover focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-navy-blue motion-reduce:transition-none motion-reduce:hover:translate-y-0"
     >
       <div className="relative aspect-4/3 w-full shrink-0 overflow-hidden bg-slate-100 sm:aspect-video">
         {showImage ? (

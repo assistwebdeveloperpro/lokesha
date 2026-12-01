@@ -5,6 +5,7 @@ import { useHeaderCity } from "@/components/shared/layout/city-selector/useHeade
 import { CitySnapshotDescription } from "./CitySnapshotDescription";
 import { CitySnapshotStatCard } from "./CitySnapshotStatCard";
 import { CitySnapshotStatCardSkeleton } from "./CitySnapshotStatCardSkeleton";
+import { buildSnapshotSearchUrl } from "./citySnapshotUrl";
 import { getCityDescription, getSnapshotTitle } from "./citySnapshotContent";
 import { useCitySnapshot } from "./useCitySnapshot";
 import type { CitySnapshot, CitySnapshotCategory } from "@/services/citySnapshot.service";
@@ -59,7 +60,12 @@ export function CitySnapshotSection() {
             snapshot && (
               <div className={GRID_CLASS_NAME}>
                 {STATS_BY_CATEGORY[category].map(({ key, label }) => (
-                  <CitySnapshotStatCard key={key} value={snapshot[key]} label={label} />
+                  <CitySnapshotStatCard
+                    key={key}
+                    value={snapshot[key]}
+                    label={label}
+                    href={buildSnapshotSearchUrl(key, category, city)}
+                  />
                 ))}
               </div>
             )

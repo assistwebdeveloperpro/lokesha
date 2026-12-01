@@ -24,7 +24,7 @@ export function ResidentialCategoryCard({
       href={href}
       onClick={onSelect}
       aria-busy={isChecking}
-      className="group block overflow-hidden rounded-3xl bg-white shadow-sm ring-1 ring-slate-200 transition duration-300 hover:shadow-lg focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-navy-blue motion-reduce:transition-none"
+      className="group block overflow-hidden rounded-3xl bg-white ring-1 ring-slate-200 transition duration-300 hover:shadow-card-hover focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-navy-blue motion-reduce:transition-none"
     >
       <div className="relative aspect-4/3 w-full animate-pulse overflow-hidden bg-slate-200 has-[img]:animate-none">
         <Image

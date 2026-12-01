@@ -167,7 +167,7 @@ export function ProjectOverviewField({
           <div className="grid gap-4 md:grid-cols-2 md:gap-6">
             <PostPropertyInput
               id="projectArea"
-              label="Project Area (SqYd)"
+              label="Project Area (acers)"
               type="number"
               variant="underline"
               prominentLabel
