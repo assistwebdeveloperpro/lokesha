@@ -9,6 +9,7 @@ import { LimelightSection } from "./limelight-projects/LimelightSection";
 import { NewlyLaunchedSection } from "./newly-launched-projects/NewlyLaunchedSection";
 import { PopularSection } from "./popular-projects/PopularSection";
 import { PropertyOptionsSection } from "./property-options/PropertyOptionsSection";
+import { RecentlyAddedSection } from "./recently-added-projects/RecentlyAddedSection";
 import { ResidentialPropertiesSection } from "./residential-properties/ResidentialPropertiesSection";
 import { TopLocalitiesSection } from "./top-localities/TopLocalitiesSection";
 import { WhyChooseSection } from "./why-choose-us/WhyChooseSection";
@@ -22,6 +23,7 @@ export function HomePageContent(initialSelection: HeroBannerInitialSelection) {
         <LimelightSection />
         <FeaturedSection />
         <IconicSection />
+        <RecentlyAddedSection />
         <ResidentialPropertiesSection />
         <TopLocalitiesSection />
         <PopularSection />

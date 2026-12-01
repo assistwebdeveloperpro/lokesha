@@ -2,6 +2,7 @@
 
 import { ArrowRight, Rocket } from "lucide-react";
 import Link from "next/link";
+import { useState } from "react";
 import { fetchAllNewlyLaunchedProjects } from "@/services/newlyLaunchedProjects.service";
 import type { LimelightProjectsFilters } from "@/services/limelightProjects.service";
 import { ProjectSlider } from "@/components/shared/ui/ProjectSlider";
@@ -28,6 +29,7 @@ function buildViewAllHref({ listingType, category, city }: LimelightProjectsFilt
 
 export function NewlyLaunchedSection() {
   const { isVisible, projects, isLoading, filters } = useSelectedProjects(fetchAllNewlyLaunchedProjects);
+  const [hasOverflow, setHasOverflow] = useState(false);
 
   if (!isVisible || (!isLoading && projects.length === 0)) return null;
 
@@ -44,13 +46,15 @@ export function NewlyLaunchedSection() {
             </span>
             {SECTION_TITLE}
           </h2>
-          <Link
-            href={buildViewAllHref(filters)}
-            className="inline-flex shrink-0 items-center gap-1.5 rounded-lg text-sm font-semibold text-sky-600 transition hover:text-sky-700 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-sky-500 sm:text-[16px]"
-          >
-            View All
-            <ArrowRight className="h-4 w-4" aria-hidden />
-          </Link>
+          {!isLoading && hasOverflow && (
+            <Link
+              href={buildViewAllHref(filters)}
+              className="inline-flex shrink-0 items-center gap-1.5 rounded-lg text-sm font-semibold text-sky-600 transition hover:text-sky-700 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-sky-500 sm:text-[16px]"
+            >
+              View All
+              <ArrowRight className="h-4 w-4" aria-hidden />
+            </Link>
+          )}
         </header>
 
         <div className="mt-3" aria-busy={isLoading}>
@@ -61,7 +65,11 @@ export function NewlyLaunchedSection() {
               ))}
             </ProjectSlider>
           ) : (
-            <ProjectSlider label={`${SECTION_TITLE} projects`} slideClassName={SLIDE_CLASS_NAME}>
+            <ProjectSlider
+              label={`${SECTION_TITLE} projects`}
+              slideClassName={SLIDE_CLASS_NAME}
+              onOverflowChange={setHasOverflow}
+            >
               {projects.map((project, index) => (
                 <NewlyLaunchedCard key={project.id} project={project} isPriority={index === 0} />
               ))}

@@ -1,10 +1,12 @@
-import { Flame, Gem, Rocket, Sparkles, Star, type LucideIcon } from "lucide-react";
+import { Clock, Flame, Gem, Rocket, Sparkles, Star, type LucideIcon } from "lucide-react";
 import {
   featuredProjectsApi,
   iconicProjectsApi,
   limelightProjectsApi,
   newlyLaunchedProjectsApi,
   popularProjectsApi,
+  recentlyAddedProjectsApi,
+  type LimelightPropertyCategory,
   type ProjectSelectionApi,
 } from "@/services/adminLimelightProjects.service";
 
@@ -18,6 +20,8 @@ export type ProjectSelectionConfig = {
   showListedByFilter: boolean;
   showLaunchPeriodFilter?: boolean;
   showCategoryTabs?: boolean;
+  // A section that only ever holds one category, so there are no tabs and no property type filter
+  fixedCategory?: LimelightPropertyCategory;
   api: ProjectSelectionApi;
 };
 
@@ -47,12 +51,11 @@ export const FEATURED_SELECTION: ProjectSelectionConfig = {
 export const ICONIC_SELECTION: ProjectSelectionConfig = {
   name: "Iconic Projects",
   pageTitle: "Iconic Projects",
-  pageSubtitle:
-    "Manage and organize residential and commercial projects shown as iconic on the homepage.",
+  pageSubtitle: "Manage and organize residential projects shown as iconic on the homepage.",
   currentTitle: "Selected Iconic Projects",
   icon: Gem,
   showListedByFilter: true,
-  showCategoryTabs: true,
+  fixedCategory: "residential",
   api: iconicProjectsApi,
 };
 
@@ -79,4 +82,16 @@ export const NEWLY_LAUNCHED_SELECTION: ProjectSelectionConfig = {
   showLaunchPeriodFilter: true,
   showCategoryTabs: true,
   api: newlyLaunchedProjectsApi,
+};
+
+export const RECENTLY_ADDED_SELECTION: ProjectSelectionConfig = {
+  name: "Recently Added",
+  pageTitle: "Recently Added Projects",
+  pageSubtitle:
+    "Manage and organize commercial projects shown as recently added on the homepage.",
+  currentTitle: "Selected Recently Added Projects",
+  icon: Clock,
+  showListedByFilter: true,
+  fixedCategory: "commercial",
+  api: recentlyAddedProjectsApi,
 };

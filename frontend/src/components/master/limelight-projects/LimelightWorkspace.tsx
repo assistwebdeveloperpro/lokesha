@@ -46,8 +46,8 @@ export default function LimelightWorkspace({ config, category }: LimelightWorksp
   return (
     <div
       id="limelight-category-panel"
-      role={category ? "tabpanel" : undefined}
-      aria-labelledby={category ? `limelight-tab-${category}` : undefined}
+      role={config.showCategoryTabs && category ? "tabpanel" : undefined}
+      aria-labelledby={config.showCategoryTabs && category ? `limelight-tab-${category}` : undefined}
       className="space-y-6 sm:space-y-8"
     >
       <LimelightFindProjects config={config} search={search} onRequestAdd={() => setIsAddConfirmOpen(true)} />

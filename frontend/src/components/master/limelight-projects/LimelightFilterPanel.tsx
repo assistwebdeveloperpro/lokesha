@@ -42,7 +42,7 @@ const SELECT_FIELDS: { key: SelectKey; label: string; options: DropdownOption[] 
 ];
 
 const isFieldEnabled = (key: SelectKey, config: ProjectSelectionConfig) => {
-  if (key === "propertyType") return !config.showCategoryTabs;
+  if (key === "propertyType") return !config.showCategoryTabs && !config.fixedCategory;
   if (key === "listedBy") return config.showListedByFilter;
   if (key === "launchPeriod") return Boolean(config.showLaunchPeriodFilter);
   return true;

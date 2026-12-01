@@ -39,6 +39,7 @@ export const masterDashboardNavItems: MasterDashboardNavItem[] = [
       { label: "Iconic Projects", href: "/backend/landing-page-sections/iconic-projects" },
       { label: "Popular Projects", href: "/backend/landing-page-sections/popular-projects" },
       { label: "Newly Launched", href: "/backend/landing-page-sections/newly-launched-projects" },
+      { label: "Recently Added", href: "/backend/landing-page-sections/recently-added-projects" },
     ],
   },
   {

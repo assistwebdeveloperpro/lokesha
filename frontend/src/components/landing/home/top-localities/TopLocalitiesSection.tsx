@@ -2,10 +2,13 @@
 
 import { ArrowRight, MapPin } from "lucide-react";
 import Link from "next/link";
-import { useHeaderCity } from "@/components/shared/layout/city-selector/useHeaderCity";
+import { useMemo, useState } from "react";
+import { ALL_INDIA_LABEL } from "@/components/shared/layout/city-selector/citySelector.shared";
 import { ProjectSlider } from "@/components/shared/ui/ProjectSlider";
+import { useLandingUrlCriteria } from "../limelight-projects/useLandingUrlCriteria";
 import { TopLocalityCard } from "./TopLocalityCard";
 import { TopLocalityCardSkeleton } from "./TopLocalityCardSkeleton";
+import { resolveTopLocalitiesScope } from "./topLocalitiesScope";
 import { buildLocalitySearchUrl, buildTopLocalitiesHref } from "./topLocalitiesUrl";
 import { useTopLocalities } from "./useTopLocalities";
 
@@ -18,10 +21,13 @@ const SLIDE_CLASS_NAME =
   "w-[72%] sm:w-[calc((100%-1rem)/2.2)] md:w-[calc((100%-2rem)/3.2)] lg:w-[calc((100%-4rem)/4.2)]";
 
 export function TopLocalitiesSection() {
-  const city = useHeaderCity();
-  const { localities, isLoading } = useTopLocalities(city, SLIDER_LIMIT);
+  const criteria = useLandingUrlCriteria();
+  const city = criteria?.cityName ?? ALL_INDIA_LABEL;
+  const scope = useMemo(() => (criteria ? resolveTopLocalitiesScope(criteria) : null), [criteria]);
+  const { localities, isLoading } = useTopLocalities(city, SLIDER_LIMIT, scope);
+  const [hasOverflow, setHasOverflow] = useState(false);
 
-  if (!isLoading && localities.length === 0) return null;
+  if (!scope || (!isLoading && localities.length === 0)) return null;
 
   return (
     <section aria-label={SECTION_TITLE} className="w-full">
@@ -36,13 +42,15 @@ export function TopLocalitiesSection() {
             </span>
             {SECTION_TITLE}
           </h2>
-          <Link
-            href={buildTopLocalitiesHref(city)}
-            className="inline-flex shrink-0 items-center gap-1.5 rounded-lg text-sm font-semibold text-sky-600 transition hover:text-sky-700 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-sky-500 sm:text-[16px]"
-          >
-            View All
-            <ArrowRight className="h-4 w-4" aria-hidden />
-          </Link>
+          {!isLoading && hasOverflow && (
+            <Link
+              href={buildTopLocalitiesHref(city, scope)}
+              className="inline-flex shrink-0 items-center gap-1.5 rounded-lg text-sm font-semibold text-sky-600 transition hover:text-sky-700 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-sky-500 sm:text-[16px]"
+            >
+              View All
+              <ArrowRight className="h-4 w-4" aria-hidden />
+            </Link>
+          )}
         </header>
 
         <div className="mt-3" aria-busy={isLoading}>
@@ -53,12 +61,16 @@ export function TopLocalitiesSection() {
               ))}
             </ProjectSlider>
           ) : (
-            <ProjectSlider label={SECTION_TITLE} slideClassName={SLIDE_CLASS_NAME}>
+            <ProjectSlider
+              label={SECTION_TITLE}
+              slideClassName={SLIDE_CLASS_NAME}
+              onOverflowChange={setHasOverflow}
+            >
               {localities.map((locality) => (
                 <TopLocalityCard
                   key={locality.locality}
                   locality={locality}
-                  href={buildLocalitySearchUrl(locality.locality, city)}
+                  href={buildLocalitySearchUrl(locality.locality, city, scope)}
                 />
               ))}
             </ProjectSlider>

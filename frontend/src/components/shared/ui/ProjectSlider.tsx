@@ -17,6 +17,7 @@ type ProjectSliderProps = {
   label: string;
   children: ReactNode;
   slideClassName?: string;
+  onOverflowChange?: (hasOverflow: boolean) => void;
 };
 
 const arrowClassName =
@@ -26,7 +27,7 @@ const DRAG_THRESHOLD = 5;
 
 const prefersReducedMotion = () => window.matchMedia("(prefers-reduced-motion: reduce)").matches;
 
-export function ProjectSlider({ label, children, slideClassName }: ProjectSliderProps) {
+export function ProjectSlider({ label, children, slideClassName, onOverflowChange }: ProjectSliderProps) {
   const trackRef = useRef<HTMLUListElement>(null);
   const [canScrollPrev, setCanScrollPrev] = useState(false);
   const [canScrollNext, setCanScrollNext] = useState(false);
@@ -46,7 +47,8 @@ export function ProjectSlider({ label, children, slideClassName }: ProjectSlider
     const maxScroll = track.scrollWidth - track.clientWidth;
     setCanScrollPrev(track.scrollLeft > 1);
     setCanScrollNext(track.scrollLeft < maxScroll - 1);
-  }, []);
+    onOverflowChange?.(maxScroll > 1);
+  }, [onOverflowChange]);
 
   useEffect(() => {
     const track = trackRef.current;

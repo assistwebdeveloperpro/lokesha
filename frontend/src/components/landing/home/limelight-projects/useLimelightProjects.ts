@@ -29,10 +29,12 @@ type FetchAllProjects = (
 export const useLimelightProjects = () => useSelectedProjects(fetchAllLimelightProjects);
 
 // Failures only hide the section, so the rest of the landing page is never affected
-export function useSelectedProjects(fetchAll: FetchAllProjects) {
+// A section limited to one category stays hidden, and never requests anything, for the other one
+export function useSelectedProjects(fetchAll: FetchAllProjects, onlyCategory?: LandingCategory) {
   const criteria = useLandingUrlCriteria();
   const category = criteria ? CATEGORY_BY_SLUG[criteria.category] : undefined;
-  const isVisible = Boolean(category) && criteria?.transaction === "property-for-sale";
+  const isCategoryShown = Boolean(category) && (!onlyCategory || category === onlyCategory);
+  const isVisible = isCategoryShown && criteria?.transaction === "property-for-sale";
   const city = criteria?.cityName;
   const requestKey = `${LIMELIGHT_LISTING_TYPE}:${category ?? ""}:${city ?? ""}`;
   const [result, setResult] = useState<LimelightResult | null>(null);

@@ -12,11 +12,13 @@ import {
 import { useHeaderCity } from "@/components/shared/layout/city-selector/useHeaderCity";
 import { TopLocalityCard } from "../home/top-localities/TopLocalityCard";
 import { TopLocalityCardSkeleton } from "../home/top-localities/TopLocalityCardSkeleton";
+import { DEFAULT_TOP_LOCALITIES_SCOPE } from "../home/top-localities/topLocalitiesScope";
 import {
-  TOP_LOCALITIES_PATH,
   buildLocalitySearchUrl,
+  buildTopLocalitiesHref,
 } from "../home/top-localities/topLocalitiesUrl";
 import { useTopLocalities } from "../home/top-localities/useTopLocalities";
+import type { TopLocalitiesScope } from "@/services/topLocalities.service";
 import { getSameStateCityOptions, resolveCityName } from "../limelight-projects/limelightCities";
 
 const TITLE = "Top Localities";
@@ -61,12 +63,14 @@ function TopLocalitiesEmptyState({ city }: { city: string }) {
 
 function TopLocalitiesResults({
   city,
+  scope,
   onCityChange,
 }: {
   city: string;
+  scope: TopLocalitiesScope;
   onCityChange: (city: string) => void;
 }) {
-  const { localities, isLoading } = useTopLocalities(city);
+  const { localities, isLoading } = useTopLocalities(city, undefined, scope);
   const cityOptions = useMemo(() => getSameStateCityOptions(city), [city]);
 
   return (
@@ -117,7 +121,7 @@ function TopLocalitiesResults({
                 <li key={locality.locality}>
                   <TopLocalityCard
                     locality={locality}
-                    href={buildLocalitySearchUrl(locality.locality, city)}
+                    href={buildLocalitySearchUrl(locality.locality, city, scope)}
                   />
                 </li>
               ))}
@@ -129,18 +133,28 @@ function TopLocalitiesResults({
   );
 }
 
-export function TopLocalitiesContent({ city: selectedCity }: { city?: string }) {
+type TopLocalitiesContentProps = {
+  city?: string;
+  scope?: TopLocalitiesScope;
+};
+
+export function TopLocalitiesContent({ city: selectedCity, scope }: TopLocalitiesContentProps) {
   const router = useRouter();
   const headerCity = useHeaderCity();
   const fallbackCity = headerCity === ALL_INDIA_LABEL ? DEFAULT_SELECTED_CITY : headerCity;
   const city = resolveCityName(selectedCity ?? fallbackCity);
 
   const handleCityChange = (nextCity: string) => {
-    router.replace(`${TOP_LOCALITIES_PATH}?${new URLSearchParams({ city: nextCity })}`, {
-      scroll: false,
-    });
+    router.replace(buildTopLocalitiesHref(nextCity, scope), { scroll: false });
   };
 
   // Keyed by city so a new city never shows the previous city's localities
-  return <TopLocalitiesResults key={city} city={city} onCityChange={handleCityChange} />;
+  return (
+    <TopLocalitiesResults
+      key={city}
+      city={city}
+      scope={scope ?? DEFAULT_TOP_LOCALITIES_SCOPE}
+      onCityChange={handleCityChange}
+    />
+  );
 }

@@ -1,7 +1,8 @@
 // Staff post a project on behalf of a builder, so both count as builder projects
 const BUILDER_LISTED_BY = ["builder", "lokesha_staff", "admin"];
 
-const ICONIC_PROPERTY_TYPES = ["residential", "commercial"];
+// Commercial projects are shown in the Recently Added section instead
+const ICONIC_PROPERTY_TYPES = ["residential"];
 
 const LISTED_BY_FILTERS = {
   builder: ["builder"],

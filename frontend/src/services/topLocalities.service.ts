@@ -5,7 +5,14 @@ export type TopLocality = {
   propertyCount: number;
 };
 
-export type TopLocalitiesQuery = {
+export type TopLocalitiesListingType = "sale" | "rent-lease";
+
+export type TopLocalitiesScope = {
+  category: "residential" | "commercial" | "pg-co-living" | "plot" | "land";
+  listingType: TopLocalitiesListingType;
+};
+
+export type TopLocalitiesQuery = Partial<TopLocalitiesScope> & {
   city?: string;
   limit?: number;
 };
@@ -13,6 +20,8 @@ export type TopLocalitiesQuery = {
 export async function fetchTopLocalities(query: TopLocalitiesQuery = {}, signal?: AbortSignal) {
   const params = new URLSearchParams();
   if (query.city) params.set("city", query.city);
+  if (query.category) params.set("category", query.category);
+  if (query.listingType) params.set("listingType", query.listingType);
   if (query.limit) params.set("limit", String(query.limit));
   const queryString = params.toString();
 

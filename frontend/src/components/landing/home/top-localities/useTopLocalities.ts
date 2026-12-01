@@ -2,7 +2,11 @@
 
 import { useEffect, useState } from "react";
 import { ALL_INDIA_LABEL } from "@/components/shared/layout/city-selector/citySelector.shared";
-import { fetchTopLocalities, type TopLocality } from "@/services/topLocalities.service";
+import {
+  fetchTopLocalities,
+  type TopLocalitiesScope,
+  type TopLocality,
+} from "@/services/topLocalities.service";
 
 type TopLocalitiesResult = {
   key: string;
@@ -10,15 +14,20 @@ type TopLocalitiesResult = {
 };
 
 // Failures only hide the localities, so the rest of the page is never affected
-export function useTopLocalities(city: string, limit?: number) {
-  const requestKey = `${city}:${limit ?? ""}`;
+// Without a scope the backend counts residential properties on sale
+export function useTopLocalities(city: string, limit?: number, scope?: TopLocalitiesScope | null) {
+  const category = scope?.category;
+  const listingType = scope?.listingType;
+  const isSkipped = scope === null;
+  const requestKey = `${city}:${limit ?? ""}:${category ?? ""}:${listingType ?? ""}`;
   const [result, setResult] = useState<TopLocalitiesResult | null>(null);
 
   useEffect(() => {
+    if (isSkipped) return;
     const controller = new AbortController();
     const cityFilter = city === ALL_INDIA_LABEL ? undefined : city;
 
-    fetchTopLocalities({ city: cityFilter, limit }, controller.signal)
+    fetchTopLocalities({ city: cityFilter, limit, category, listingType }, controller.signal)
       .then((localities) => setResult({ key: requestKey, localities }))
       .catch((error: unknown) => {
         if (controller.signal.aborted) return;
@@ -27,12 +36,12 @@ export function useTopLocalities(city: string, limit?: number) {
       });
 
     return () => controller.abort();
-  }, [city, limit, requestKey]);
+  }, [city, limit, category, listingType, requestKey, isSkipped]);
 
   const isCurrent = result?.key === requestKey;
 
   return {
     localities: isCurrent ? result.localities : [],
-    isLoading: !isCurrent,
+    isLoading: !isSkipped && !isCurrent,
   };
 }

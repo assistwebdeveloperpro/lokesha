@@ -121,3 +121,4 @@ export const featuredProjectsApi = createProjectSelectionApi("/master/featured-p
 export const iconicProjectsApi = createProjectSelectionApi("/master/iconic-projects");
 export const popularProjectsApi = createProjectSelectionApi("/master/popular-projects");
 export const newlyLaunchedProjectsApi = createProjectSelectionApi("/master/newly-launched-projects");
+export const recentlyAddedProjectsApi = createProjectSelectionApi("/master/recently-added-projects");

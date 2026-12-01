@@ -18,6 +18,23 @@ describe("listTopLocalities", () => {
     ]);
   });
 
+  it("passes the category, listing type and city to the repository", async () => {
+    repository.findLocalityCounts.mockResolvedValue([]);
+    const filters = { listingType: "rent-lease", category: "commercial", city: "Ahmedabad", limit: 6 };
+
+    await listTopLocalities(filters);
+
+    expect(repository.findLocalityCounts).toHaveBeenCalledWith(filters);
+  });
+
+  it("returns no items when a category has no listed localities", async () => {
+    repository.findLocalityCounts.mockResolvedValue([]);
+
+    const result = await listTopLocalities({ listingType: "sale", category: "commercial" });
+
+    expect(result.items).toEqual([]);
+  });
+
   it("drops localities without listed properties", async () => {
     repository.findLocalityCounts.mockResolvedValue([
       { locality: "Bopal", property_count: "2" },

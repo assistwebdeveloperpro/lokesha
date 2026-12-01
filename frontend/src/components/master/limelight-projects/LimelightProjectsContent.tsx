@@ -11,7 +11,7 @@ type LimelightProjectsContentProps = {
 };
 
 export default function LimelightProjectsContent({ config = LIMELIGHT_SELECTION }: LimelightProjectsContentProps) {
-  const { pageTitle, pageSubtitle, icon: Icon, showCategoryTabs } = config;
+  const { pageTitle, pageSubtitle, icon: Icon, showCategoryTabs, fixedCategory } = config;
   const [category, setCategory] = useState<LimelightPropertyCategory>("residential");
 
   return (
@@ -30,7 +30,11 @@ export default function LimelightProjectsContent({ config = LIMELIGHT_SELECTION 
 
       {showCategoryTabs ? <LimelightCategoryTabs value={category} onChange={setCategory} /> : null}
 
-      <LimelightWorkspace key={showCategoryTabs ? category : "all"} config={config} category={showCategoryTabs ? category : undefined} />
+      <LimelightWorkspace
+        key={showCategoryTabs ? category : "all"}
+        config={config}
+        category={showCategoryTabs ? category : fixedCategory}
+      />
     </div>
   );
 }

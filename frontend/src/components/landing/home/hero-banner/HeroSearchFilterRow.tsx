@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useState, type MouseEvent } from "react";
-import { ChevronDown, MapPin, Search, Sparkles, X } from "lucide-react";
+import { ChevronDown, MapPin, Search, X } from "lucide-react";
 import { HeroSearchHintsDropdown } from "./HeroSearchHintsDropdown";
 import {
   BAR_CONTROL,
@@ -239,19 +239,6 @@ export function HeroSearchFilterRow(filters: HeroSearchFilterRowProps) {
       {segmentDivider}
 
       <div className={`flex shrink-0 items-stretch self-stretch ${BAR_HEIGHT}`}>
-        <button
-          type="button"
-          aria-label="AI assisted search"
-          className={`inline-flex ${BAR_HEIGHT} items-center justify-center gap-1 bg-sky-50/90 px-3 text-navy-blue transition hover:bg-sky-100 lg:px-4 ${FOCUS_RING}`}
-        >
-          <Sparkles className="h-4 w-4 text-sky-600 lg:h-3.5 lg:w-3.5" aria-hidden />
-          <span className="hidden text-xs font-bold leading-none lg:inline">
-            AI
-          </span>
-        </button>
-
-        <div className="w-px shrink-0 self-stretch bg-slate-300" aria-hidden />
-
         <button
           type="button"
           aria-label="Search"

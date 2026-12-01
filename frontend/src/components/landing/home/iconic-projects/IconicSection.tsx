@@ -2,6 +2,7 @@
 
 import { ArrowRight, Gem } from "lucide-react";
 import Link from "next/link";
+import { useState } from "react";
 import { fetchAllIconicProjects } from "@/services/iconicProjects.service";
 import type { LimelightProjectsFilters } from "@/services/limelightProjects.service";
 import { ProjectSlider } from "@/components/shared/ui/ProjectSlider";
@@ -26,7 +27,11 @@ function buildViewAllHref({ listingType, category, city }: LimelightProjectsFilt
 }
 
 export function IconicSection() {
-  const { isVisible, projects, isLoading, filters } = useSelectedProjects(fetchAllIconicProjects);
+  const { isVisible, projects, isLoading, filters } = useSelectedProjects(
+    fetchAllIconicProjects,
+    "residential",
+  );
+  const [hasOverflow, setHasOverflow] = useState(false);
 
   if (!isVisible || (!isLoading && projects.length === 0)) return null;
 
@@ -43,13 +48,15 @@ export function IconicSection() {
             </span>
             {SECTION_TITLE}
           </h2>
-          <Link
-            href={buildViewAllHref(filters)}
-            className="inline-flex shrink-0 items-center gap-1.5 rounded-lg text-sm sm:text-[16px] font-semibold text-sky-600 transition hover:text-sky-700 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-sky-500"
-          >
-            View All
-            <ArrowRight className="h-4 w-4" aria-hidden />
-          </Link>
+          {!isLoading && hasOverflow && (
+            <Link
+              href={buildViewAllHref(filters)}
+              className="inline-flex shrink-0 items-center gap-1.5 rounded-lg text-sm sm:text-[16px] font-semibold text-sky-600 transition hover:text-sky-700 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-sky-500"
+            >
+              View All
+              <ArrowRight className="h-4 w-4" aria-hidden />
+            </Link>
+          )}
         </header>
 
         <div className="mt-3" aria-busy={isLoading}>
@@ -60,7 +67,11 @@ export function IconicSection() {
               ))}
             </ProjectSlider>
           ) : (
-            <ProjectSlider label={`${SECTION_TITLE} projects`} slideClassName={SLIDE_CLASS_NAME}>
+            <ProjectSlider
+              label={`${SECTION_TITLE} projects`}
+              slideClassName={SLIDE_CLASS_NAME}
+              onOverflowChange={setHasOverflow}
+            >
               {projects.map((project, index) => (
                 <IconicCard key={project.id} project={project} isPriority={index === 0} />
               ))}
