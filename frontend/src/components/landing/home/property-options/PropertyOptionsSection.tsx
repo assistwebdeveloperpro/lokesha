@@ -3,20 +3,62 @@
 import { ChevronDown, ChevronUp, ListChecks } from "lucide-react";
 import { useMemo, useState } from "react";
 import { useHeaderCity } from "@/components/shared/layout/city-selector/useHeaderCity";
+import { ProjectSlider } from "@/components/shared/ui/ProjectSlider";
+import type { TopLocalitiesScope } from "@/services/topLocalities.service";
+import { useLandingUrlCriteria } from "../limelight-projects/useLandingUrlCriteria";
 import { useTopLocalities } from "../top-localities/useTopLocalities";
 import { PropertyOptionsColumn } from "./PropertyOptionsColumn";
 import { PropertyOptionsSkeleton } from "./PropertyOptionsSkeleton";
-import { buildPropertyOptionsColumns, getOptionsTitle } from "./propertyOptionsContent";
+import { SLIDE_COLUMN_CLASS_NAME } from "./propertyOptionsSlider.shared";
+import {
+  buildCommercialOptionsColumns,
+  buildPropertyOptionsColumns,
+  getOptionsTitle,
+} from "./propertyOptionsContent";
 
 const COLLAPSED_LIMIT = 5;
 
+const COMMERCIAL_SCOPE: TopLocalitiesScope = { category: "commercial", listingType: "sale" };
+const OFFICE_SCOPE: TopLocalitiesScope = { ...COMMERCIAL_SCOPE, subType: "office" };
+const SHOP_SCOPE: TopLocalitiesScope = { ...COMMERCIAL_SCOPE, subType: "shop" };
+const SHOWROOM_SCOPE: TopLocalitiesScope = { ...COMMERCIAL_SCOPE, subType: "showroom" };
+
 export function PropertyOptionsSection() {
   const city = useHeaderCity();
-  const { localities, isLoading } = useTopLocalities(city);
+  const criteria = useLandingUrlCriteria();
+  const isCommercial = criteria?.category === "commercial-real-estate";
+  const residential = useTopLocalities(city, undefined, isCommercial ? null : undefined);
+  const commercial = useTopLocalities(city, undefined, isCommercial ? COMMERCIAL_SCOPE : null);
+  const office = useTopLocalities(city, undefined, isCommercial ? OFFICE_SCOPE : null);
+  const shop = useTopLocalities(city, undefined, isCommercial ? SHOP_SCOPE : null);
+  const showroom = useTopLocalities(city, undefined, isCommercial ? SHOWROOM_SCOPE : null);
   const [expandedCity, setExpandedCity] = useState<string | null>(null);
   const title = getOptionsTitle(city);
 
-  const columns = useMemo(() => buildPropertyOptionsColumns(city, localities), [city, localities]);
+  const isLoading = isCommercial
+    ? commercial.isLoading || office.isLoading || shop.isLoading || showroom.isLoading
+    : residential.isLoading;
+
+  const columns = useMemo(
+    () =>
+      isCommercial
+        ? buildCommercialOptionsColumns(city, {
+            all: commercial.localities,
+            office: office.localities,
+            shop: shop.localities,
+            showroom: showroom.localities,
+          })
+        : buildPropertyOptionsColumns(city, residential.localities),
+    [
+      city,
+      isCommercial,
+      residential.localities,
+      commercial.localities,
+      office.localities,
+      shop.localities,
+      showroom.localities,
+    ],
+  );
   const isExpanded = expandedCity === city;
   const hasMore = columns.some((column) => column.options.length > COLLAPSED_LIMIT);
   const visibleColumns = columns
@@ -29,7 +71,7 @@ export function PropertyOptionsSection() {
   const ToggleIcon = isExpanded ? ChevronUp : ChevronDown;
 
   return (
-    <section aria-label={title} className="w-full">
+    <section aria-label={title} className="group/options w-full">
       <div className="mx-auto w-full max-w-360 px-4 py-6 sm:px-6 lg:px-8">
         <header className="px-2">
           <h2 className="section-title flex min-w-0 items-center gap-3">
@@ -45,7 +87,13 @@ export function PropertyOptionsSection() {
 
         <div className="mt-5 px-2 pb-3" aria-busy={isLoading}>
           {isLoading ? (
-            <PropertyOptionsSkeleton />
+            <PropertyOptionsSkeleton isSlide={isCommercial} />
+          ) : isCommercial ? (
+            <ProjectSlider label={title} slideClassName={SLIDE_COLUMN_CLASS_NAME}>
+              {visibleColumns.map(({ id, title: columnTitle, options }) => (
+                <PropertyOptionsColumn key={id} title={columnTitle} options={options} isSlide />
+              ))}
+            </ProjectSlider>
           ) : (
             <div className="flex gap-8 overflow-x-auto overscroll-x-contain scrollbar-none [&::-webkit-scrollbar]:hidden">
               {visibleColumns.map(({ id, title: columnTitle, options }) => (

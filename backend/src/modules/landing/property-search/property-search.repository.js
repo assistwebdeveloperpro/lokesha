@@ -89,6 +89,7 @@ function selectCards(query, dbType) {
     .groupByRaw(GROUP_KEY)
     .select(
       firstOfGroup("p.id", "id"),
+      firstOfGroup(GROUP_KEY, "group_id"),
       firstOfGroup("p.listing_number", "listing_number"),
       firstOfGroup("p.title", "title"),
       firstOfGroup("p.listing_type", "listing_type"),
@@ -184,12 +185,18 @@ async function findCardExtras(memberIds) {
   if (!memberIds.length) return { media: [], variants: [], reraRows: [] };
 
   const [media, variants, reraRows] = await Promise.all([
-    db("property_media")
-      .whereIn("property_id", memberIds)
-      .andWhere((builder) => builder.where({ media_type: "image" }).orWhere({ category: "brochure" }))
-      .select("property_id", "category", "file_path")
-      .orderBy("sort_order", "asc")
-      .orderBy("created_at", "asc"),
+    // Photos live on one sub type of a posted property, so every published member of the group is read
+    db("property_media as m")
+      .join("properties as p", "p.id", "m.property_id")
+      .where("p.status", "published")
+      .whereRaw(
+        `${GROUP_KEY} in (select coalesce(g.listing_group_id, g.builder_project_id, g.id) from properties g where g.id = any(?))`,
+        [memberIds]
+      )
+      .andWhere((builder) => builder.where({ "m.media_type": "image" }).orWhere({ "m.category": "brochure" }))
+      .select(db.raw(`${GROUP_KEY} as group_id`), "m.property_id", "m.category", "m.file_path")
+      .orderBy("m.sort_order", "asc")
+      .orderBy("m.created_at", "asc"),
     db("property_variants as v")
       .join("residential_property_variants as rv", "rv.variant_id", "v.id")
       .leftJoin("property_variant_charges as vc", "vc.variant_id", "v.id")

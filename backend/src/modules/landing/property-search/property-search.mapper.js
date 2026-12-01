@@ -94,7 +94,7 @@ function buildSubtitle(row, bedrooms) {
 // row is one posted property, extras hold the files and units of all its sub types
 function toListing(row, extras) {
   const inGroup = (item) => row.member_ids.includes(item.property_id);
-  const media = extras.media.filter(inGroup);
+  const media = extras.media.filter(({ group_id: groupId }) => groupId === row.group_id);
   const variants = extras.variants.filter(inGroup);
   const bedrooms = uniqueSorted([...row.bedrooms, ...variants.map(({ bhk }) => bhk)].map(Number));
   const variantAreas = variants.flatMap((variant) => [variant.carpet_area, variant.carpet_area_max]).map(toNumberOrNull);

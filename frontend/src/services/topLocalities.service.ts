@@ -10,6 +10,7 @@ export type TopLocalitiesListingType = "sale" | "rent-lease";
 export type TopLocalitiesScope = {
   category: "residential" | "commercial" | "pg-co-living" | "plot" | "land";
   listingType: TopLocalitiesListingType;
+  subType?: string;
 };
 
 export type TopLocalitiesQuery = Partial<TopLocalitiesScope> & {
@@ -22,6 +23,7 @@ export async function fetchTopLocalities(query: TopLocalitiesQuery = {}, signal?
   if (query.city) params.set("city", query.city);
   if (query.category) params.set("category", query.category);
   if (query.listingType) params.set("listingType", query.listingType);
+  if (query.subType) params.set("subType", query.subType);
   if (query.limit) params.set("limit", String(query.limit));
   const queryString = params.toString();
 

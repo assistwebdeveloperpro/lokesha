@@ -4,11 +4,15 @@ import type { PropertyOption } from "./propertyOptionsContent";
 type PropertyOptionsColumnProps = {
   title: string;
   options: PropertyOption[];
+  isSlide?: boolean;
 };
 
-export function PropertyOptionsColumn({ title, options }: PropertyOptionsColumnProps) {
+const FIT_CLASS_NAME = "min-w-max flex-1 shrink-0 whitespace-nowrap";
+const SLIDE_CLASS_NAME = "w-full";
+
+export function PropertyOptionsColumn({ title, options, isSlide = false }: PropertyOptionsColumnProps) {
   return (
-    <div className="min-w-max flex-1 shrink-0 whitespace-nowrap">
+    <div className={isSlide ? SLIDE_CLASS_NAME : FIT_CLASS_NAME}>
       <h3 className="text-sm font-semibold text-sky-500 sm:text-base">{title}</h3>
       <ul className="mt-3 flex flex-col gap-2">
         {options.map((option) => (

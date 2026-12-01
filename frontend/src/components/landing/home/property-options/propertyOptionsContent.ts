@@ -33,11 +33,15 @@ const RESIDENTIAL_TYPES = [
 export const getOptionsTitle = (city: string) =>
   `Property Options in ${city === ALL_INDIA_LABEL ? "India" : city}`;
 
-function buildUrl(city: string, criteria: Partial<PropertySearchCriteria>) {
+function buildUrl(
+  city: string,
+  criteria: Partial<PropertySearchCriteria>,
+  category: PropertySearchCriteria["category"] = "residential-real-estate",
+) {
   return buildSearchUrl(
     normalizeSearchCriteria({
       transaction: "property-for-sale",
-      category: "residential-real-estate",
+      category,
       cityName: city === ALL_INDIA_LABEL ? undefined : city,
       page: 1,
       ...criteria,
@@ -117,5 +121,61 @@ export function buildPropertyOptionsColumns(
     buildLocalityColumn(city, localities),
     buildBudgetColumn(city),
     buildResidentialColumn(city, place),
+  ];
+}
+
+export type CommercialLocalities = {
+  all: TopLocality[];
+  office: TopLocality[];
+  shop: TopLocality[];
+  showroom: TopLocality[];
+};
+
+const COMMERCIAL_CATEGORY = "commercial-real-estate";
+
+const COMMERCIAL_SEARCHES = [
+  { label: "Commercial Property", propertyTypes: [] },
+  { label: "Office Space", propertyTypes: ["office"] },
+  { label: "Shops", propertyTypes: ["shop"] },
+  { label: "Showroom", propertyTypes: ["showroom"] },
+];
+
+function buildCommercialLocalityColumn(
+  city: string,
+  id: string,
+  title: string,
+  labelPrefix: string,
+  propertyTypes: string[],
+  localities: TopLocality[],
+): PropertyOptionsColumn {
+  return {
+    id,
+    title,
+    options: localities.map(({ locality }) => ({
+      label: `${labelPrefix} ${locality}`,
+      href: buildUrl(city, { localities: [locality], propertyTypes }, COMMERCIAL_CATEGORY),
+    })),
+  };
+}
+
+export function buildCommercialOptionsColumns(
+  city: string,
+  { all, office, shop, showroom }: CommercialLocalities,
+): PropertyOptionsColumn[] {
+  const place = city === ALL_INDIA_LABEL ? "India" : city;
+
+  return [
+    {
+      id: "commercial-searches",
+      title: "Popular Commercial Searches",
+      options: COMMERCIAL_SEARCHES.map(({ label, propertyTypes }) => ({
+        label: `${label} for Sale in ${place}`,
+        href: buildUrl(city, { propertyTypes }, COMMERCIAL_CATEGORY),
+      })),
+    },
+    buildCommercialLocalityColumn(city, "office-localities", "Explore Office Spaces by Locality", "Office Spaces for Sale in", ["office"], office),
+    buildCommercialLocalityColumn(city, "commercial-localities", "Popular Commercial Locality", "Commercial Property In", [], all),
+    buildCommercialLocalityColumn(city, "shop-localities", "Explore Shops by Locality", "Shops for Sale in", ["shop"], shop),
+    buildCommercialLocalityColumn(city, "showroom-localities", "Explore Showrooms by Locality", "Showrooms for Sale in", ["showroom"], showroom),
   ];
 }

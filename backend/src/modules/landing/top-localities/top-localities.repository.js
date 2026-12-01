@@ -5,7 +5,7 @@ const { whereCity, normalizedSql } = require("../property-search/property-search
 const GROUP_KEY = "coalesce(p.listing_group_id, p.builder_project_id, p.id)";
 const LOCALITY_KEY = normalizedSql("p.locality");
 
-async function findLocalityCounts({ listingType, category, city, limit }) {
+async function findLocalityCounts({ listingType, category, subType, city, limit }) {
   const query = db("properties as p")
     .where({ "p.status": "published", "p.listing_type": listingType, "p.property_type": CATEGORY_TO_DB[category] })
     .whereRaw(`${LOCALITY_KEY} <> ''`)
@@ -17,6 +17,9 @@ async function findLocalityCounts({ listingType, category, city, limit }) {
     .orderBy("property_count", "desc")
     .orderBy("locality", "asc");
 
+  if (subType) {
+    query.join("property_sub_types as st", "st.id", "p.property_sub_type_id").where("st.slug", subType);
+  }
   if (city) whereCity(query, city);
   if (limit) query.limit(limit);
   return query;
