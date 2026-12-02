@@ -87,26 +87,8 @@ export default function TransactionsFilterBar({ applied, isLoading, isExporting,
           </label>
           <input id="transactions-to" type="date" value={form.to} min={form.from || undefined} onChange={(event) => change("to", event.target.value)} className={fieldClassName} />
         </div>
-      </div>
 
-      {rangeError ? (
-        <p className="mt-3 text-xs font-medium text-red-500" role="alert">
-          {rangeError}
-        </p>
-      ) : null}
-
-      <div className="mt-4 flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
-        <button
-          type="button"
-          disabled={isExporting}
-          onClick={onExport}
-          className="inline-flex min-h-11 w-full cursor-pointer items-center justify-center gap-2 rounded-xl sm:w-auto border border-slate-200 bg-white px-5 text-sm font-semibold text-slate-700 shadow-sm transition hover:border-sky-300 hover:bg-sky-50 hover:text-sky-700 disabled:cursor-not-allowed disabled:opacity-60"
-        >
-          {isExporting ? <Loader2 className="h-4 w-4 animate-spin" aria-hidden /> : <Download className="h-4 w-4" aria-hidden />}
-          {isExporting ? "Exporting..." : "Export CSV"}
-        </button>
-
-        <div className="flex flex-col gap-3 sm:flex-row">
+        <div className="flex w-full flex-col gap-3 sm:w-auto sm:flex-row">
           {isFiltered(applied) ? (
             <button
               type="button"
@@ -126,6 +108,24 @@ export default function TransactionsFilterBar({ applied, isLoading, isExporting,
             Apply filters
           </button>
         </div>
+      </div>
+
+      {rangeError ? (
+        <p className="mt-3 text-xs font-medium text-red-500" role="alert">
+          {rangeError}
+        </p>
+      ) : null}
+
+      <div className="mt-4 flex justify-end">
+        <button
+          type="button"
+          disabled={isExporting}
+          onClick={onExport}
+          className="inline-flex min-h-11 w-full cursor-pointer items-center justify-center gap-2 rounded-xl sm:w-auto border border-slate-200 bg-white px-5 text-sm font-semibold text-slate-700 shadow-sm transition hover:border-sky-300 hover:bg-sky-50 hover:text-sky-700 disabled:cursor-not-allowed disabled:opacity-60"
+        >
+          {isExporting ? <Loader2 className="h-4 w-4 animate-spin" aria-hidden /> : <Download className="h-4 w-4" aria-hidden />}
+          {isExporting ? "Exporting..." : "Export CSV"}
+        </button>
       </div>
     </form>
   );

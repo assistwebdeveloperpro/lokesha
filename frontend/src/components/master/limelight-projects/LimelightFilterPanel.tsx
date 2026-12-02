@@ -25,6 +25,10 @@ type LimelightFilterPanelProps = {
 type TextKey = "keyword" | "city" | "locality";
 type SelectKey = "propertyType" | "possessionStatus" | "listedBy" | "launchPeriod";
 
+const COMPACT_CONTROL_CHROME = "3rem";
+// Average glyph is narrower than the "0" the ch unit measures
+const COMPACT_CHAR_WIDTH = 0.75;
+
 const inputClassName =
   "w-full min-h-11 rounded-xl border border-slate-200/90 bg-white px-3.5 py-2.5 text-sm font-medium text-slate-900 shadow-sm transition placeholder:font-normal placeholder:text-slate-400 focus:border-sky-500 focus:outline-none focus:ring-2 focus:ring-sky-500/20";
 
@@ -36,9 +40,9 @@ const TEXT_FIELDS: { key: TextKey; label: string; placeholder: string }[] = [
 
 const SELECT_FIELDS: { key: SelectKey; label: string; options: DropdownOption[] }[] = [
   { key: "propertyType", label: "Property type", options: PROPERTY_TYPE_OPTIONS },
-  { key: "possessionStatus", label: "Possession status", options: POSSESSION_OPTIONS },
-  { key: "listedBy", label: "Property listed by", options: LISTED_BY_OPTIONS },
-  { key: "launchPeriod", label: "Launched within", options: LAUNCH_PERIOD_OPTIONS },
+  { key: "possessionStatus", label: "Possession", options: POSSESSION_OPTIONS },
+  { key: "listedBy", label: "Listed by", options: LISTED_BY_OPTIONS },
+  { key: "launchPeriod", label: "Launched", options: LAUNCH_PERIOD_OPTIONS },
 ];
 
 const isFieldEnabled = (key: SelectKey, config: ProjectSelectionConfig) => {
@@ -81,11 +85,11 @@ export default function LimelightFilterPanel({
         </div>
       </div>
 
-      <div className="grid grid-cols-2 gap-3 sm:flex sm:flex-wrap sm:items-start sm:gap-4">
+      <div className="grid grid-cols-2 gap-3 sm:flex sm:flex-wrap sm:items-start sm:gap-4 xl:flex-nowrap xl:items-end">
         {TEXT_FIELDS.map(({ key, label, placeholder }) => (
           <div
             key={key}
-            className={`min-w-0 ${key === "keyword" ? "col-span-2 sm:min-w-96 sm:flex-2" : "col-span-1 sm:w-auto sm:min-w-52 sm:flex-1"}`}
+            className={`min-w-0 ${key === "keyword" ? "col-span-2 sm:min-w-96 sm:flex-2 xl:min-w-0" : "col-span-1 sm:w-auto sm:min-w-52 sm:flex-1 xl:min-w-0"}`}
           >
             <label htmlFor={`limelight-filter-${key}`} className="mb-1.5 block text-sm font-medium text-slate-700">
               {label}
@@ -107,7 +111,7 @@ export default function LimelightFilterPanel({
           <div
             key={key}
             className={`min-w-0 sm:w-(--filter-width) sm:max-w-full ${hasOddSelects && index === selectFields.length - 1 ? "col-span-2" : "col-span-1"}`}
-            style={{ "--filter-width": getDropdownFilterStyle(label, options).width } as CSSProperties}
+            style={{ "--filter-width": getDropdownFilterStyle(label, options, COMPACT_CONTROL_CHROME, COMPACT_CHAR_WIDTH).width } as CSSProperties}
           >
             <CustomDropdown
               id={`limelight-filter-${key}`}
@@ -120,26 +124,26 @@ export default function LimelightFilterPanel({
             />
           </div>
         ))}
-      </div>
 
-      <div className="mt-5 grid grid-cols-2 gap-3 sm:flex sm:flex-wrap sm:justify-end">
-        <button
-          type="button"
-          onClick={onReset}
-          disabled={isLoading}
-          className="inline-flex min-h-11 cursor-pointer items-center justify-center gap-1.5 rounded-xl border border-slate-200 bg-white px-4 sm:min-h-10 text-sm font-semibold text-slate-600 transition hover:bg-slate-50 disabled:cursor-not-allowed disabled:opacity-60"
-        >
-          <RotateCcw className="h-4 w-4" aria-hidden />
-          Reset Filters
-        </button>
-        <button
-          type="submit"
-          disabled={isLoading}
-          className="bg-linear-to-r-navy-blue inline-flex min-h-11 cursor-pointer items-center justify-center gap-1.5 rounded-xl px-5 sm:min-h-10 text-sm font-semibold text-white shadow-md transition hover:opacity-90 disabled:cursor-not-allowed disabled:opacity-60"
-        >
-          <Search className="h-4 w-4" aria-hidden />
-          Search
-        </button>
+        <div className="col-span-2 mt-2 grid grid-cols-2 gap-3 sm:mt-1 sm:flex sm:w-full sm:justify-end xl:mt-0 xl:w-auto xl:shrink-0">
+          <button
+            type="button"
+            onClick={onReset}
+            disabled={isLoading}
+            className="inline-flex min-h-11 cursor-pointer items-center justify-center gap-1.5 rounded-xl border border-slate-200 bg-white px-4 sm:min-h-11 text-sm font-semibold text-slate-600 transition hover:bg-slate-50 disabled:cursor-not-allowed disabled:opacity-60"
+          >
+            <RotateCcw className="h-4 w-4" aria-hidden />
+            Reset Filters
+          </button>
+          <button
+            type="submit"
+            disabled={isLoading}
+            className="bg-linear-to-r-navy-blue inline-flex min-h-11 cursor-pointer items-center justify-center gap-1.5 rounded-xl px-5 text-sm font-semibold text-white shadow-md transition hover:opacity-90 disabled:cursor-not-allowed disabled:opacity-60"
+          >
+            <Search className="h-4 w-4" aria-hidden />
+            Search
+          </button>
+        </div>
       </div>
     </form>
   );

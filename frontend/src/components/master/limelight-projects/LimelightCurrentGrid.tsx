@@ -3,6 +3,7 @@
 import { Save } from "lucide-react";
 import type { LimelightEntry } from "@/services/adminLimelightProjects.service";
 import LimelightCurrentCard from "./LimelightCurrentCard";
+import LimelightEmptyState from "./LimelightEmptyState";
 import { LIMELIGHT_GRID_CLASS, LimelightEntriesSkeleton } from "./LimelightSkeletons";
 import { pluralizeProjects } from "./limelightShared";
 import type { ProjectSelectionConfig } from "./projectSelectionConfig";
@@ -77,9 +78,12 @@ export default function LimelightCurrentGrid({ config, entriesState, onRequestRe
             </button>
           </div>
         ) : entries.length === 0 ? (
-          <div className="rounded-2xl border border-dashed border-slate-300 bg-white px-6 py-14 text-center text-sm text-slate-500">
-            No projects in {name} yet. Use the filters above to find and add projects.
-          </div>
+          <LimelightEmptyState
+            dashed
+            icon={Icon}
+            title={`Nothing in ${name} yet`}
+            description="Search with the filters above, select projects and add them here to feature them on the landing page."
+          />
         ) : (
           <ul className={LIMELIGHT_GRID_CLASS}>
             {entries.map((entry, index) => (

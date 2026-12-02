@@ -41,7 +41,7 @@ export default function LimelightCurrentCard({
 
       <div className="flex flex-1 flex-col gap-1.5 p-4">
         <h3 className="font-display truncate text-base font-bold text-slate-900">{entry.projectName}</h3>
-        <p className="truncate text-sm text-slate-600">{entry.builderName ?? "Builder not available"}</p>
+        <p className="mb-0.5 truncate border-b border-slate-100 pb-2 text-sm text-slate-600">{entry.builderName ?? "Builder not available"}</p>
         <p className="flex items-center gap-1.5 text-sm text-slate-500">
           <MapPin className="h-4 w-4 shrink-0 text-sky-500" aria-hidden />
           <span className="truncate">{formatProjectLocation(entry)}</span>

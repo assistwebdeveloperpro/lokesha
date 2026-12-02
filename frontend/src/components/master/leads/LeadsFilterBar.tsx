@@ -29,12 +29,15 @@ const fieldClassName =
 
 type SelectFilterKey = "phone" | "verification" | "listedBy" | "propertyType" | "listingType";
 
-const SELECT_FILTERS: { key: SelectFilterKey; label: string; options: DropdownOption[] }[] = [
-  { key: "verification", label: "Lead status", options: LEAD_VERIFICATION_OPTIONS },
-  { key: "phone", label: "Phone status", options: LEAD_PHONE_OPTIONS },
-  { key: "listedBy", label: "Property listed by", options: LEAD_LISTED_BY_OPTIONS },
+const COMPACT_CHROME = "3.5rem";
+const COMPACT_CHAR_WIDTH = 0.8;
+
+const SELECT_FILTERS: { key: SelectFilterKey; label: string; options: DropdownOption[]; compact?: boolean }[] = [
+  { key: "verification", label: "Lead status", options: LEAD_VERIFICATION_OPTIONS, compact: true },
+  { key: "phone", label: "Phone status", options: LEAD_PHONE_OPTIONS, compact: true },
+  { key: "listedBy", label: "Property listed by", options: LEAD_LISTED_BY_OPTIONS, compact: true },
   { key: "propertyType", label: "Property type", options: LEAD_PROPERTY_TYPE_OPTIONS },
-  { key: "listingType", label: "Listing type", options: LEAD_LISTING_TYPE_OPTIONS },
+  { key: "listingType", label: "Listing type", options: LEAD_LISTING_TYPE_OPTIONS, compact: true },
 ];
 
 export default function LeadsFilterBar({ applied, onApply }: LeadsFilterBarProps) {
@@ -72,8 +75,8 @@ export default function LeadsFilterBar({ applied, onApply }: LeadsFilterBarProps
         </div>
       </div>
 
-      <div className="flex flex-wrap items-start gap-4">
-        <div className="min-w-0 w-full sm:w-auto sm:min-w-72 sm:flex-1">
+      <div className="flex flex-wrap items-start gap-4 lg:flex-nowrap">
+        <div className="min-w-0 w-full sm:w-auto sm:min-w-72 sm:flex-1 lg:min-w-40">
           <label htmlFor="leads-filter-search" className="mb-1.5 block text-sm font-medium text-slate-700">
             Search
           </label>
@@ -97,8 +100,16 @@ export default function LeadsFilterBar({ applied, onApply }: LeadsFilterBarProps
           ) : null}
         </div>
 
-        {SELECT_FILTERS.map(({ key, label, options }) => (
-          <div key={key} className="min-w-0" style={getDropdownFilterStyle(label, options)}>
+        {SELECT_FILTERS.map(({ key, label, options, compact }) => (
+          <div
+            key={key}
+            className="min-w-0"
+            style={
+              compact
+                ? getDropdownFilterStyle(label, options, COMPACT_CHROME, COMPACT_CHAR_WIDTH)
+                : getDropdownFilterStyle(label, options)
+            }
+          >
             <CustomDropdown
               id={`leads-filter-${key}`}
               label={label}

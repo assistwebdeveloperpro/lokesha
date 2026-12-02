@@ -98,8 +98,8 @@ export default function AvailableSizesField({
               />
               <PostPropertyInput
                 id={`sizeUnit-${row.id}`}
-                ariaLabel="Size Unit"
-                label="Unit"
+                ariaLabel="Area Unit"
+                label="Area Unit"
                 variant="underline"
                 staticLabel
                 options={sizeUnitOptions}

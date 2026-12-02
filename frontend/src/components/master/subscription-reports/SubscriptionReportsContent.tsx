@@ -51,13 +51,13 @@ function RangeForm({ applied, isLoading, onApply }: { applied: ReportRange; isLo
       </div>
       <div className="grid gap-4 p-5 sm:grid-cols-[1fr_1fr_auto] sm:items-end">
         <div>
-          <label htmlFor="reports-from" className="mb-1.5 block text-xs font-medium text-slate-600">
+          <label htmlFor="reports-from" className="mb-1.5 block text-xs font-semibold text-slate-700 sm:text-sm">
             From
           </label>
           <input id="reports-from" type="date" value={form.from} max={form.to || undefined} onChange={(event) => setForm({ ...form, from: event.target.value })} className={fieldClassName} />
         </div>
         <div>
-          <label htmlFor="reports-to" className="mb-1.5 block text-xs font-medium text-slate-600">
+          <label htmlFor="reports-to" className="mb-1.5 block text-xs font-semibold text-slate-700 sm:text-sm">
             To
           </label>
           <input id="reports-to" type="date" value={form.to} min={form.from || undefined} onChange={(event) => setForm({ ...form, to: event.target.value })} className={fieldClassName} />
@@ -107,12 +107,12 @@ export default function SubscriptionReportsContent() {
             <TrendingUp className="h-5 w-5" strokeWidth={1.75} aria-hidden />
           </span>
           <div>
-            <h1 className="font-display text-lg font-bold text-slate-800 lg:text-xl">Subscription Reports</h1>
-            <p className="text-sm text-slate-500">How the packages are doing</p>
+            <h1 className="font-display text-base font-bold text-slate-800 sm:text-lg lg:text-xl">Subscription Reports</h1>
+            <p className="text-xs text-slate-500 sm:text-sm">How the packages are doing</p>
           </div>
         </div>
         {overview && !isLoading ? (
-          <span className="inline-flex items-center rounded-full bg-sky-50 px-3.5 py-1.5 text-sm font-semibold text-sky-700 ring-1 ring-sky-200">
+          <span className="inline-flex items-center rounded-full bg-sky-50 px-3 py-1 text-xs font-semibold text-sky-700 sm:px-3.5 sm:py-1.5 sm:text-sm ring-1 ring-sky-200">
             {describeRange(overview.range)}
           </span>
         ) : null}
@@ -138,38 +138,54 @@ export default function SubscriptionReportsContent() {
           </div>
         ) : (
           <div className="space-y-5">
-            {groups.map((group) => (
+            {groups.map((group) => {
+              const isTriple = group.tiles.length === 3;
+
+              return (
               <section
                 key={group.title}
                 aria-labelledby={`report-${group.title}`}
                 className="overflow-hidden rounded-2xl border border-slate-200/90 bg-white shadow-sm"
               >
                 <div className="border-b border-slate-100 bg-slate-50/60 px-5 py-3.5">
-                  <h2 id={`report-${group.title}`} className="font-display texe-base font-semibold text-slate-800">
+                  <h2 id={`report-${group.title}`} className="font-display text-sm font-semibold text-slate-800 sm:text-base">
                     {group.title}
                   </h2>
                   <p className="text-xs text-slate-500">{group.text}</p>
                 </div>
-                <dl className={cn("grid divide-y divide-slate-100 sm:divide-x sm:divide-y-0", group.tiles.length === 3 ? "sm:grid-cols-3" : "sm:grid-cols-2")}>
-                  {group.tiles.map((tile) => {
+                <dl
+                  className={cn(
+                    "grid",
+                    isTriple ? "grid-cols-2 xl:grid-cols-3 xl:divide-x xl:divide-slate-100" : "divide-y divide-slate-100 sm:grid-cols-2 sm:divide-x sm:divide-y-0",
+                  )}
+                >
+                  {group.tiles.map((tile, index) => {
                     const Icon = TILE_ICONS[tile.key];
 
                     return (
-                      <div key={tile.key} className="p-5">
+                      <div
+                        key={tile.key}
+                        className={cn(
+                          "border-slate-100 p-4 sm:p-5",
+                          isTriple && index === 0 && "border-b border-r xl:border-b-0 xl:border-r-0",
+                          isTriple && index === 1 && "border-b xl:border-b-0",
+                        )}
+                      >
                         <div className="flex items-center gap-2.5">
                           <span className={cn("flex h-8 w-8 shrink-0 items-center justify-center rounded-lg", TONE_CLASSES[tile.tone])}>
                             <Icon className="h-4 w-4" aria-hidden />
                           </span>
-                          <dt className="text-xs font-medium text-slate-500">{tile.label}</dt>
+                          <dt className="text-xs font-semibold text-slate-600 sm:text-sm">{tile.label}</dt>
                         </div>
-                        <dd className="mt-3 font-display text-xl font-semibold text-slate-800">{tile.value}</dd>
+                        <dd className="mt-2 font-display text-lg font-semibold sm:mt-3 sm:text-xl text-slate-800">{tile.value}</dd>
                         <p className="mt-1 text-xs text-slate-500">{tile.hint}</p>
                       </div>
                     );
                   })}
                 </dl>
               </section>
-            ))}
+              );
+            })}
           </div>
         )}
       </section>

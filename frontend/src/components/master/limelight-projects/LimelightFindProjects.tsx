@@ -2,6 +2,7 @@
 
 import { SearchX } from "lucide-react";
 import ListPagination from "@/components/shared/ui/ListPagination";
+import LimelightEmptyState from "./LimelightEmptyState";
 import LimelightFilterPanel from "./LimelightFilterPanel";
 import LimelightResultCard from "./LimelightResultCard";
 import LimelightSelectionBar from "./LimelightSelectionBar";
@@ -59,11 +60,11 @@ export default function LimelightFindProjects({ config, search, onRequestAdd }: 
             </button>
           </div>
         ) : items.length === 0 ? (
-          <div className="flex flex-col items-center rounded-2xl border border-slate-200/90 bg-white px-6 py-14 text-center shadow-sm">
-            <SearchX className="h-9 w-9 text-slate-400" aria-hidden />
-            <h3 className="font-display mt-4 text-lg font-bold text-slate-800">No projects found</h3>
-            <p className="mt-1.5 text-sm text-slate-500">Try changing the filters to find more builder projects.</p>
-          </div>
+          <LimelightEmptyState
+            icon={SearchX}
+            title="No matching projects found"
+            description="We couldn't find any published projects for these filters. Adjust or reset the filters and search again."
+          />
         ) : (
           <>
             <ul className={LIMELIGHT_GRID_CLASS}>
