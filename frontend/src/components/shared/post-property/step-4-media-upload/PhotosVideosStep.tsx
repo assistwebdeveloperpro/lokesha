@@ -16,6 +16,8 @@ const BUILDER_EXCLUDED_CATEGORY_IDS: PhotoCategoryId[] = [
   "elevation",
 ];
 
+const PG_EXCLUDED_CATEGORY_IDS: PhotoCategoryId[] = ["master-plan"];
+
 export default function PhotosVideosStep({ form }: { form: PostPropertyForm }) {
   const { draft, derived, layout, subForms, handlers, mediaUploader, getMediaUploader, isViewMode } = form;
   const mediaReadOnly = { readOnly: isViewMode };
@@ -126,13 +128,18 @@ export default function PhotosVideosStep({ form }: { form: PostPropertyForm }) {
       );
     }
 
+    const isPg = propertyType === "pg-co-living";
+
     return (
       <PhotosVideosField
         key={`${propertyType}-${derived.propertySubType}`}
+        parts={isPg ? "photos" : "all"}
         propertyType={propertyType}
         listingType={listingType}
         subType={derived.propertySubType}
-        excludedCategoryIds={showBuilderFields ? BUILDER_EXCLUDED_CATEGORY_IDS : undefined}
+        excludedCategoryIds={
+          showBuilderFields ? BUILDER_EXCLUDED_CATEGORY_IDS : isPg ? PG_EXCLUDED_CATEGORY_IDS : undefined
+        }
         extraCategoryIds={builderExtraCategoryIds}
         values={draft.photosVideos}
         onChange={handlers.changePhotos}

@@ -212,6 +212,9 @@ export const FOOD_OPTIONS: ImageTileOption[] = [
   },
 ];
 
+export const DINNER_FOOD_ID = "dinner";
+export const DINNER_ON_SUNDAY_FOOD_ID = "dinner-on-sunday";
+
 export const BUSINESS_OPTIONS: ImageTileOption[] = [
   { id: "bank", label: "Bank", image: "/assets/images/businesses/bank.svg" },
   { id: "bank-atm", label: "Bank ATM", image: "/assets/images/businesses/bank_atm.svg" },

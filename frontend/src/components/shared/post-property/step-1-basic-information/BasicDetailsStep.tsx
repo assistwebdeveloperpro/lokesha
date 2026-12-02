@@ -52,6 +52,9 @@ export default function BasicDetailsStep({ form }: { form: PostPropertyForm }) {
         errors={draft.addressLocationErrors}
         hideUnitFields={showBuilderFields && builderConfig.hideUnitFields}
         projectNameRequired={!derived.addressValidationOptions.projectNameOptional}
+        projectNameLabel={
+          draft.propertyType === "pg-co-living" ? "Name of society / Building" : undefined
+        }
       />
     </PostPropertyStepCard>
   );

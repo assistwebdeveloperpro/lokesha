@@ -12,6 +12,7 @@ const OPTIONS = {
     ["breakfast", "Breakfast", `${IMAGE_DIR}/foods/breakfast.svg`],
     ["lunch", "Lunch", `${IMAGE_DIR}/foods/lunch.svg`],
     ["dinner", "Dinner", `${IMAGE_DIR}/foods/dinner.svg`],
+    ["dinner-on-sunday", "Dinner Available On Sunday", null],
     ["veg", "Veg", `${IMAGE_DIR}/foods/veg.svg`],
     ["non-veg", "Non Veg", `${IMAGE_DIR}/foods/non_veg.svg`],
     ["not-available", "Not Available", `${IMAGE_DIR}/foods/not_available.svg`],

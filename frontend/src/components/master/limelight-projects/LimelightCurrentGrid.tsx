@@ -85,7 +85,7 @@ export default function LimelightCurrentGrid({ config, entriesState, onRequestRe
             description="Search with the filters above, select projects and add them here to feature them on the landing page."
           />
         ) : (
-          <ul className={LIMELIGHT_GRID_CLASS}>
+          <ul className={`${LIMELIGHT_GRID_CLASS} property-filter-list`}>
             {entries.map((entry, index) => (
               <LimelightCurrentCard
                 key={entry.projectId}

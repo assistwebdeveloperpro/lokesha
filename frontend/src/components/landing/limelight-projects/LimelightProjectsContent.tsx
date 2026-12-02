@@ -181,7 +181,10 @@ function LimelightProjectsResults({
             ) : (
               <div className={isLoading ? "opacity-60 transition-opacity" : undefined}>
                 <section aria-label={pageConfig.title}>
-                  <ul className="space-y-4 sm:space-y-5">
+                  <ul
+                    key={`${page}-${items[0]?.id ?? "none"}`}
+                    className="property-filter-list space-y-4 sm:space-y-5"
+                  >
                     {items.map((project, index) => (
                       <li key={project.id}>
                         <PropertySearchListingCard listing={project} featured={index === 0 && page === 1} />

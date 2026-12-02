@@ -25,6 +25,8 @@ import {
   type PropertyDetailsPartProps,
 } from "./PropertyDetailsParts";
 import {
+  DINNER_FOOD_ID,
+  DINNER_ON_SUNDAY_FOOD_ID,
   ENTRY_TILL_OPTIONS,
   FOOD_OPTIONS,
   OCCUPANCY_OPTIONS,
@@ -77,10 +79,17 @@ export function CommercialDetails({
 export function PgDetails(part: PropertyDetailsPartProps) {
   const { values, onChange, errors } = part;
 
+  // Sunday dinner only applies while dinner is selected
+  const handleFoodChange = (next: string[]) =>
+    onChange(
+      "foods",
+      next.includes(DINNER_FOOD_ID)
+        ? next
+        : next.filter((id) => id !== DINNER_ON_SUNDAY_FOOD_ID),
+    );
+
   return (
     <div className="space-y-5 sm:space-y-6">
-      <AreaDetailsSection {...part} allOptional />
-
       <ChipSelectField
         legend="Bedrooms"
         required
@@ -217,9 +226,24 @@ export function PgDetails(part: PropertyDetailsPartProps) {
         legend="Food"
         options={FOOD_OPTIONS}
         value={values.foods}
-        onChange={(next) => onChange("foods", next)}
+        onChange={handleFoodChange}
         visibleCount={FOOD_OPTIONS.length}
       />
+
+      {values.foods.includes(DINNER_FOOD_ID) ? (
+        <CheckboxRow
+          label="Dinner Available On Sunday"
+          checked={values.foods.includes(DINNER_ON_SUNDAY_FOOD_ID)}
+          onChange={(checked) =>
+            onChange(
+              "foods",
+              checked
+                ? [...values.foods, DINNER_ON_SUNDAY_FOOD_ID]
+                : values.foods.filter((id) => id !== DINNER_ON_SUNDAY_FOOD_ID),
+            )
+          }
+        />
+      ) : null}
 
       <ManagedByField {...part} />
     </div>

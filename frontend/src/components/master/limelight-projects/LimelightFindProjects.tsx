@@ -67,7 +67,10 @@ export default function LimelightFindProjects({ config, search, onRequestAdd }: 
           />
         ) : (
           <>
-            <ul className={LIMELIGHT_GRID_CLASS}>
+            <ul
+              key={`${page}-${items[0]?.projectId ?? "none"}`}
+              className={`${LIMELIGHT_GRID_CLASS} property-filter-list`}
+            >
               {items.map((project) => (
                 <LimelightResultCard
                   key={project.projectId}

@@ -19,7 +19,7 @@ describe("property actor", () => {
     ["lokesha_staff", true],
     ["admin", true],
     ["buyer_owner_tenant", false],
-    ["agent", false],
+    ["agent", true],
     ["builder", false],
   ])("lets %s manage the owner contact: %s", (role, expected) => {
     expect(canManageOwnerContact({ id: "user-1", role })).toBe(expected);

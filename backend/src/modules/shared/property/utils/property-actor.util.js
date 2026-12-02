@@ -18,7 +18,8 @@ function toOwnerColumns(caller) {
   return isAdminCaller(caller) ? { admin_id: caller.adminId } : { user_id: caller.id };
 }
 
-// Only Lokesha staff and admins list on behalf of a property owner
-const canManageOwnerContact = (caller) => POSTING_AS_ROLES.includes(caller.role);
+// Staff, admins and agents list on behalf of a property owner
+const OWNER_CONTACT_ROLES = [...POSTING_AS_ROLES, "agent"];
+const canManageOwnerContact = (caller) => OWNER_CONTACT_ROLES.includes(caller.role);
 
 module.exports = { isAdminCaller, canManageOwnerContact, toOwner, toStatusActor, toOwnerColumns };

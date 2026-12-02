@@ -60,7 +60,7 @@ export default function SeenPropertiesContent() {
           <SeenPropertiesEmptyState />
         ) : (
           <>
-            <ul className={SAVED_GRID_CLASS}>
+            <ul className={`${SAVED_GRID_CLASS} property-filter-list`}>
               {items.map((item) => (
                 <PropertyActivityCard
                   key={item.id}

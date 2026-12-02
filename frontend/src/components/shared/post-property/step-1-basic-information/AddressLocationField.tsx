@@ -15,6 +15,8 @@ import type {
 import { usePostPropertyReadOnly } from "../config/postPropertyReadOnly";
 import LocationPickerField from "./LocationPickerField";
 
+const DEFAULT_PROJECT_NAME_LABEL = "Name of Society / Building / Project Name";
+
 const DROPDOWN_PLACEHOLDER_CLASS = "font-medium text-slate-700";
 
 function requiredDropdownPlaceholder(label: string) {
@@ -36,7 +38,9 @@ export default function AddressLocationField({
   errors = {},
   hideUnitFields = false,
   projectNameRequired = true,
+  projectNameLabel = DEFAULT_PROJECT_NAME_LABEL,
 }: {
+  projectNameLabel?: string;
   hideUnitFields?: boolean;
   projectNameRequired?: boolean;
   values: AddressLocationValues;
@@ -121,7 +125,7 @@ export default function AddressLocationField({
         <div className="grid gap-4 md:grid-cols-2 md:gap-6">
           <PostPropertyInput
             id="projectName"
-            label={`Name of Society / Building / Project Name${projectNameRequired ? "*" : ""}`}
+            label={`${projectNameLabel}${projectNameRequired ? "*" : ""}`}
             variant="underline"
             prominentLabel
             compactProminentLabel

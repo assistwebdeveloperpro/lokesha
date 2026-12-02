@@ -95,7 +95,7 @@ export default function SavedPropertiesContent() {
           <SavedPropertiesEmptyState />
         ) : (
           <>
-            <ul className={SAVED_GRID_CLASS}>
+            <ul className={`${SAVED_GRID_CLASS} property-filter-list`}>
               {items.map((item) => {
                 const shareItem = isSelecting ? toShareListItem(item) : null;
 

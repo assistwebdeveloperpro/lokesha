@@ -139,7 +139,8 @@ export function usePostPropertyForm() {
   const isRent = isRentListing(listingType);
   // Staff and admins both choose who they are posting the listing as
   const isStaff = isAuthReady && (isAdmin || role === "lokesha_staff");
-  const showOwnerContact = isStaff && (editDetail ? Boolean(editDetail.payload.ownerContact) : true);
+  const isAgent = isAuthReady && role === "agent";
+  const showOwnerContact = (isStaff || isAgent) && (editDetail ? Boolean(editDetail.payload.ownerContact) : true);
   const showBuilderFields =
     isAuthReady && (role === "builder" || (isStaff && postingAs === "builder"));
   const isBuilderPost =
