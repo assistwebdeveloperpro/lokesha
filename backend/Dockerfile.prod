@@ -1,0 +1,41 @@
+# ==========================================
+  # Stage 1: Install production dependencies
+  # ==========================================
+  FROM node:24-alpine AS deps
+
+  WORKDIR /app
+
+  COPY package*.json ./
+
+  RUN npm ci --omit=dev
+
+
+  # ==========================================
+  # Stage 2: Production runtime
+  # ==========================================
+  FROM node:24-alpine AS runner
+
+  WORKDIR /app
+
+  ENV NODE_ENV=production
+
+  # Copy production dependencies
+  COPY --from=deps --chown=node:node /app/node_modules ./node_modules
+
+  # Copy package files
+  COPY --chown=node:node package*.json ./
+
+  # Copy application source code
+  COPY --chown=node:node . .
+
+  # Writable dirs for volumes
+  RUN mkdir -p uploads storage/temp && chown -R node:node uploads storage
+
+  # Run as non-root user
+  USER node
+
+  # Express backend port
+  EXPOSE 8000
+
+  # Start backend (nodemon is a devDependency)
+  CMD ["node", "src/server.js"]
