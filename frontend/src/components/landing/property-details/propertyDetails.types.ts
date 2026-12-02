@@ -71,6 +71,7 @@ export type PropertyDetailsBase = {
   description: string;
   amenities: PublicAmenityItem[];
   nearbyPlaces: PropertyDetailsNearbyPlace[];
+  projectUsps: string[];
   faqs: PropertyDetailsFaq[];
   similarListings: PublicSearchListing[];
   similarScope: "locality" | "city";
@@ -86,7 +87,6 @@ export type PropertyDetailsProjectView = PropertyDetailsBase & {
   pricingRows: PropertyDetailsSpecRow[];
   floorPlans: PropertyDetailsFloorPlan[];
   bhkConfigurations: string[];
-  projectUsps: string[];
   developer: PropertyDetailsDeveloper;
 };
 

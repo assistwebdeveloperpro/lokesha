@@ -40,9 +40,9 @@ export default function ReviewPropertiesEmptyState({ status }: ReviewPropertiesE
   return (
     <div className="flex flex-col items-center rounded-2xl border border-slate-200/90 bg-white px-6 py-16 text-center sm:py-20">
       <span
-        className={`flex h-[4.5rem] w-[4.5rem] items-center justify-center rounded-2xl shadow-sm ring-1 ring-black/5 ${iconWrap}`}
+        className={`flex h-10 w-10 items-center justify-center rounded-2xl bg-yellow-50 text-sky-600 ring-8 ring-yellow-50/60 ${iconWrap}`}
       >
-        <Icon className={`h-9 w-9 ${iconColor}`} strokeWidth={1.75} aria-hidden />
+        <Icon className={`h-6 w-6 ${iconColor}`} strokeWidth={1.75} aria-hidden />
       </span>
       <h2 className="font-display mt-6 text-lg font-bold tracking-tight text-slate-800 sm:text-xl">
         {title}

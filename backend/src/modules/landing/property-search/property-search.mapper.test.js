@@ -15,6 +15,7 @@ const baseRow = {
   city: "Ahmedabad",
   bedrooms: [],
   builder_project_id: null,
+  is_builder_post: false,
   rera_link: "",
 };
 const extras = { media: [], variants: [], reraRows: [] };
@@ -78,7 +79,7 @@ describe("toListing card", () => {
   });
 
   it("prefers the project name for builder listings", () => {
-    const card = toListing({ ...baseRow, builder_project_id: "b1", project_name: "Praangan", posted_by: "builder" }, extras);
+    const card = toListing({ ...baseRow, builder_project_id: "b1", is_builder_post: true, project_name: "Praangan", posted_by: "builder" }, extras);
     expect(card.title).toBe("Praangan");
   });
 
@@ -87,7 +88,7 @@ describe("toListing card", () => {
       {
         ...baseRow,
         property_type: "residential",
-        builder_project_id: "b1",
+        builder_project_id: "b1", is_builder_post: true,
         car_parking_count: 0,
         posted_by: "builder",
       },
@@ -151,7 +152,7 @@ describe("toListing facts", () => {
   it.each([
     ["rent", { listing_type: "rent-lease" }],
     ["a non sq ft area", { area_unit: "sq-yd" }],
-    ["a builder project", { builder_project_id: "b1" }],
+    ["a builder project", { builder_project_id: "b1", is_builder_post: true }],
     ["no area", { area_min: null }],
   ])("has no price per sq ft for %s", (_, override) => {
     expect(toListing({ ...unitRow, ...override }, extras).pricePerSqft).toBeNull();
@@ -161,7 +162,7 @@ describe("toListing facts", () => {
     const card = toListing(
       {
         ...unitRow,
-        builder_project_id: "b1",
+        builder_project_id: "b1", is_builder_post: true,
         posted_by: "builder",
         launch_date: "2026-01-29T12:00:00Z",
         possession_date: "2034-12-15T12:00:00Z",
@@ -243,5 +244,13 @@ describe("toPropertyDetails amenities", () => {
 
     expect(result.amenities).toEqual([{ name: "Lift", imagePath: "/assets/images/amenities/lift.svg" }]);
     expect(result.furnishingItems).toEqual([{ name: "TV", imagePath: "/assets/images/furnishing/tv.svg" }]);
+  });
+});
+
+describe("toListing shared project", () => {
+  it("does not treat an owner post with a project row as a builder project", () => {
+    const card = toListing({ ...baseRow, builder_project_id: "p1", project_name: "Second Homes" }, extras);
+
+    expect(card.builderName).toBeNull();
   });
 });

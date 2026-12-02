@@ -131,8 +131,8 @@ export function PropertyDetailsPageContent({ details }: PropertyDetailsPageConte
             </PropertyDetailsSection>
           ) : null}
 
-          {isProject && details.projectUsps.length > 0 ? (
-            <PropertyDetailsSection title="Project USPs" icon={Award}>
+          {details.projectUsps.length > 0 ? (
+            <PropertyDetailsSection title={isProject ? "Project USPs" : "Highlights"} icon={Award}>
               <PropertyDetailsProjectUsps items={details.projectUsps} />
             </PropertyDetailsSection>
           ) : null}

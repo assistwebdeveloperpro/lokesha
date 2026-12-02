@@ -98,8 +98,14 @@ export type PublicPropertyDetails = {
   similarScope: "locality" | "city";
 };
 
+export type PublicOtherLocalityStats = {
+  total: number;
+  localities: { name: string; count: number }[];
+};
+
 export type PublicSearchResponse = PublicSearchListResponse & {
   otherLocalities: PublicSearchListing[];
+  otherLocalityStats: PublicOtherLocalityStats;
 };
 
 export type PropertyRequirementPayload = {

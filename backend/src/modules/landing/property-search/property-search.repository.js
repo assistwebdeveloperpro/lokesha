@@ -43,6 +43,9 @@ const CARD_TYPE_COLUMNS = {
     bedrooms: "t.bedrooms",
     pgGender: "t.pg_gender",
     foodChargeType: "t.food_charge_type",
+    pgPresentIn: "t.pg_present_in",
+    managedBy: "t.managed_by",
+    operatingSinceYear: "t.operating_since_year",
   },
   commercial: {
     ...FLOORED_CARD_COLUMNS,
@@ -121,11 +124,15 @@ function selectCards(query, dbType) {
       firstOfGroup(typeColumns.carParkingCount ?? "null::smallint", "car_parking_count"),
       firstOfGroup(typeColumns.pgGender ?? "null::text", "pg_gender"),
       firstOfGroup(typeColumns.foodChargeType ?? "null::text", "food_charge_type"),
+      firstOfGroup(typeColumns.pgPresentIn ?? "null::text", "pg_present_in"),
+      firstOfGroup(typeColumns.managedBy ?? "null::text", "managed_by"),
+      firstOfGroup(typeColumns.operatingSinceYear ?? "null::smallint", "operating_since_year"),
       firstOfGroup(typeColumns.roadFacing ?? "null::text", "road_facing"),
       firstOfGroup(typeColumns.openSides ?? "null::smallint", "open_sides"),
       firstOfGroup(typeColumns.cornerPlot ?? "null::boolean", "corner_plot"),
       firstOfGroup(typeColumns.boundaryWallMade ?? "null::boolean", "boundary_wall_made"),
       firstOfGroup(typeColumns.anyConstruction ?? "null::boolean", "any_construction"),
+      db.raw("bool_or(bld.property_id is not null) as is_builder_post"),
       db.raw("array_agg(p.id order by p.listing_number) as member_ids"),
       db.raw("array_agg(distinct st.slug order by st.slug) as sub_type_slugs"),
       db.raw("array_agg(distinct st.name order by st.name) as sub_type_names"),
@@ -147,6 +154,22 @@ async function findListings(filters, { limit, offset, ...exclusions }) {
     .orderByRaw(`${GROUP_KEY} desc`)
     .limit(limit)
     .offset(offset);
+}
+
+// Listing count per locality, busiest first, leaving out the given localities
+async function countListingsByLocality(filters, excludeLocalities) {
+  const localitySql = normalizedSql("p.locality");
+  const rows = await filteredQuery(filters, { excludeLocalities })
+    .whereRaw("trim(coalesce(p.locality, '')) <> ''")
+    .groupByRaw(localitySql)
+    .select(
+      db.raw("(array_agg(p.locality order by p.listing_number))[1] as name"),
+      db.raw(`count(distinct ${GROUP_KEY}) as count`)
+    )
+    .orderByRaw(`count(distinct ${GROUP_KEY}) desc`)
+    .orderByRaw("name asc");
+
+  return rows.map(({ name, count }) => ({ name, count: Number(count) }));
 }
 
 // The card of the posted property a published row belongs to
@@ -290,6 +313,7 @@ module.exports = {
   findCardsByPropertyIds,
   findCardsOfPropertyIds,
   countListings,
+  countListingsByLocality,
   findCardExtras,
   findPublishedProperty,
   findPublishedIdByListingNumber,

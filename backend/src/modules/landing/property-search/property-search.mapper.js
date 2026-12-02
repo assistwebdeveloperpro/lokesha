@@ -11,6 +11,7 @@ const CONSTRUCTION_LABELS = {
   "under-construction": "Under Construction",
   "pre-launch": "Pre Launch",
 };
+const PG_DB_TYPE = "pg";
 const DEFAULT_POSTER_NAME = "Lokesha";
 const BROCHURE_CATEGORY = "brochure";
 const STAFF_LISTED_BY = new Set(["lokesha_staff", "admin"]);
@@ -103,7 +104,9 @@ function toListing(row, extras) {
   const variantAreas = variants.flatMap((variant) => [variant.carpet_area, variant.carpet_area_max]).map(toNumberOrNull);
   const areas = variantAreas.filter((area) => area !== null);
   const priceMin = toNumberOrNull(row.price_min);
-  const isBuilder = Boolean(row.builder_project_id);
+  // Owner and agent posts can share a project row for highlights, only builder posts have listing details
+  const isBuilder = Boolean(row.is_builder_post);
+  const configurationBedrooms = row.property_type === PG_DB_TYPE ? [] : bedrooms;
   const carpetAreaMin = toNumberOrNull(row.area_min) ?? minOrNull(areas);
   const carpetAreaUnit = row.area_unit ?? SQFT_UNIT;
 
@@ -111,8 +114,8 @@ function toListing(row, extras) {
     id: row.id,
     shortCode: encodeShortCode(row.listing_number),
     title: row.project_name ?? row.society_name ?? row.title,
-    subtitle: buildSubtitle(row, bedrooms),
-    categoryLabel: bedrooms.length ? `${bedrooms.join(", ")} BHK ${toSubTypeLabel(row)}` : toSubTypeLabel(row),
+    subtitle: buildSubtitle(row, configurationBedrooms),
+    categoryLabel: configurationBedrooms.length ? `${configurationBedrooms.join(", ")} BHK ${toSubTypeLabel(row)}` : toSubTypeLabel(row),
     imageUrl: pickMainImage(media.filter(({ category }) => category !== BROCHURE_CATEGORY)),
     listingType: row.listing_type,
     price: priceMin,
@@ -147,6 +150,9 @@ function toListing(row, extras) {
     carParkingCount: resolveCarParkingCount(row, variants, isBuilder),
     pgGender: row.pg_gender ?? null,
     foodChargeType: row.food_charge_type ?? null,
+    pgPresentIn: row.pg_present_in ?? null,
+    managedBy: row.managed_by ?? null,
+    operatingSinceYear: row.operating_since_year ?? null,
     roadFacing: row.road_facing ?? null,
     openSides: row.open_sides ?? null,
     cornerPlot: row.corner_plot ?? null,
@@ -257,7 +263,7 @@ function toPropertyDetails(data) {
   return {
     id: property.id,
     displayPropertyId: String(property.listing_number),
-    kind: project ? "project" : "unit",
+    kind: data.builderListing ? "project" : "unit",
     listing,
     images: toGalleryImagePaths(media, listing.imageUrl),
     imageCategories: toGalleryImageCategories(media),

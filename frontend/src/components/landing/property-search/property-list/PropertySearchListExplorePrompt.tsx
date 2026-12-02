@@ -2,27 +2,22 @@
 
 import { MapPin, Sparkles } from "lucide-react";
 import type { PropertySearchCriteria } from "@/lib/property-search-url/searchUrl.types";
-import { getTopLocalities } from "../search-filter-bar/searchTopLocalities";
+import type { PublicOtherLocalityStats } from "@/services/propertySearch.service";
 
 type PropertySearchListExplorePromptProps = {
   criteria: PropertySearchCriteria;
-  total: number;
+  stats: PublicOtherLocalityStats;
   onPickLocality: (locality: string) => void;
   onClearLocalities: () => void;
 };
 
 export function PropertySearchListExplorePrompt({
   criteria,
-  total,
+  stats,
   onPickLocality,
   onClearLocalities,
 }: PropertySearchListExplorePromptProps) {
-  const active = new Set(criteria.localities.map((name) => name.toLowerCase()));
-  const suggestions = getTopLocalities(criteria.cityName)
-    .filter((name) => !active.has(name.toLowerCase()))
-    .slice(0, 5);
-
-  if (suggestions.length === 0 && criteria.localities.length === 0) return null;
+  if (criteria.localities.length === 0 || stats.localities.length === 0) return null;
 
   return (
     <li className="list-none">
@@ -37,42 +32,35 @@ export function PropertySearchListExplorePrompt({
               Discover more
             </p>
             <h3 className="mt-0.5 font-display text-base font-bold text-slate-900 sm:text-lg">
-              {criteria.localities.length > 0
-                ? "Explore nearby localities"
-                : `${total.toLocaleString("en-IN")}+ properties waiting for you`}
+              {`${stats.total.toLocaleString("en-IN")}+ properties waiting for you`}
             </h3>
             <p className="mt-1 text-sm text-slate-600">
-              {criteria.localities.length > 0
-                ? "Similar homes in other areas — one tap to refresh your list."
-                : "Narrow by locality or keep browsing to compare more options."}
+              Similar homes in other localities — one tap to refresh your list.
             </p>
           </div>
-          {criteria.localities.length > 0 ? (
-            <button
-              type="button"
-              onClick={onClearLocalities}
-              className="inline-flex shrink-0 items-center justify-center rounded-full border border-slate-300 bg-white px-4 py-2 text-sm font-semibold text-slate-700 transition hover:border-sky-300 hover:text-navy-blue hover:cursor-pointer"
-            >
-              View all in {criteria.cityName ?? "city"}
-            </button>
-          ) : null}
+          <button
+            type="button"
+            onClick={onClearLocalities}
+            className="inline-flex shrink-0 items-center justify-center rounded-full border border-slate-300 bg-white px-4 py-2 text-sm font-semibold text-slate-700 transition hover:border-sky-300 hover:text-navy-blue hover:cursor-pointer"
+          >
+            View all in {criteria.cityName ?? "city"}
+          </button>
         </div>
-        {suggestions.length > 0 ? (
-          <ul className="relative mt-4 flex flex-wrap gap-2">
-            {suggestions.map((name) => (
-              <li key={name}>
-                <button
-                  type="button"
-                  onClick={() => onPickLocality(name)}
-                  className="inline-flex items-center gap-1.5 rounded-full border border-slate-200 bg-white px-3 py-1.5 text-sm font-medium text-slate-700 shadow-sm hover:cursor-pointer transition hover:border-sky-300 hover:bg-sky-50 hover:text-navy-blue"
-                >
-                  <MapPin className="h-3.5 w-3.5 shrink-0 text-sky-600" aria-hidden />
-                  {name}
-                </button>
-              </li>
-            ))}
-          </ul>
-        ) : null}
+        <ul className="relative mt-4 flex flex-wrap gap-2">
+          {stats.localities.map(({ name, count }) => (
+            <li key={name}>
+              <button
+                type="button"
+                onClick={() => onPickLocality(name)}
+                className="inline-flex items-center gap-1.5 rounded-full border border-slate-200 bg-white px-3 py-1.5 text-sm font-medium text-slate-700 shadow-sm hover:cursor-pointer transition hover:border-sky-300 hover:bg-sky-50 hover:text-navy-blue"
+              >
+                <MapPin className="h-3.5 w-3.5 shrink-0 text-sky-600" aria-hidden />
+                {name}
+                <span className="text-xs text-slate-500">({count})</span>
+              </button>
+            </li>
+          ))}
+        </ul>
       </div>
     </li>
   );

@@ -2,7 +2,12 @@ const repository = require("./property-search.repository");
 const mapper = require("./property-search.mapper");
 const { searchQuerySchema } = require("./property-search.validation");
 const { normalizeText } = require("./property-search.filters");
-const { SIMILAR_LIMIT, OTHER_LOCALITIES_LIMIT, SUGGESTIONS_PER_KIND } = require("./property-search.constants");
+const {
+  SIMILAR_LIMIT,
+  OTHER_LOCALITIES_LIMIT,
+  OTHER_LOCALITY_CHIPS_LIMIT,
+  SUGGESTIONS_PER_KIND,
+} = require("./property-search.constants");
 const readRepository = require("../../shared/property/repositories/property-read.repository");
 const { getRule } = require("../../shared/property/constants/property.constants");
 const { AppError } = require("../../shared/property/utils/property.errors");
@@ -28,11 +33,27 @@ async function findOtherLocalityListings(filters) {
   return toListings(rows);
 }
 
+// Other localities of the searched city that still match the remaining filters
+async function findOtherLocalityStats(filters) {
+  if (!filters.localities.length || !filters.city) return { total: 0, localities: [] };
+
+  const localities = await repository.countListingsByLocality(
+    { ...filters, localities: [] },
+    filters.localities.map(normalizeText)
+  );
+
+  return {
+    total: localities.reduce((sum, { count }) => sum + count, 0),
+    localities: localities.slice(0, OTHER_LOCALITY_CHIPS_LIMIT),
+  };
+}
+
 async function searchProperties(filters) {
   const { page, pageSize } = filters;
-  const [total, rows] = await Promise.all([
+  const [total, rows, otherLocalityStats] = await Promise.all([
     repository.countListings(filters),
     repository.findListings(filters, { limit: pageSize, offset: (page - 1) * pageSize }),
+    findOtherLocalityStats(filters),
   ]);
 
   return {
@@ -41,6 +62,7 @@ async function searchProperties(filters) {
     pageSize,
     total,
     otherLocalities: total === 0 && filters.city ? await findOtherLocalityListings(filters) : [],
+    otherLocalityStats,
   };
 }
 
@@ -73,21 +95,21 @@ async function getPropertyDetails(id) {
 
   const rule = getRule(mapper.FORM_TYPE_BY_DB_TYPE[property.property_type], property.sub_type_slug);
   const isSale = property.listing_type === "sale";
-  const isBuilderListing = Boolean(property.builder_project_id);
+  const builderListing = await readRepository.findBuilderListingDetails(id);
+  const isBuilderListing = Boolean(builderListing);
 
-  const [cardRow, typeRow, plotDetails, pricingRow, builderListing, specifications, selections, amenities, variants, floorPlans, project] =
+  const [cardRow, typeRow, plotDetails, pricingRow, specifications, selections, amenities, variants, floorPlans, project] =
     await Promise.all([
       repository.findCard(property),
       readRepository.findTypeRow(rule.typeTable, id),
       rule.plotDetails ? readRepository.findPlotDetails(id) : null,
       isSale ? readRepository.findSaleDetails(id) : readRepository.findRentDetails(id),
-      isBuilderListing ? readRepository.findBuilderListingDetails(id) : null,
       isBuilderListing ? readRepository.findSpecifications(id) : [],
       readRepository.findSelections(id),
       readRepository.findAmenities(id),
       isBuilderListing ? readRepository.findVariants(id, rule.typeTable) : [],
       readRepository.findFloorPlans(id),
-      isBuilderListing ? readRepository.findProject(property.builder_project_id) : null,
+      property.builder_project_id ? readRepository.findProject(property.builder_project_id) : null,
     ]);
 
   const [cardExtras, [listing], amenityNames, similar, developerStats] = await Promise.all([
@@ -95,7 +117,7 @@ async function getPropertyDetails(id) {
     toListings([cardRow]),
     repository.findAmenityNames(amenities.map(({ amenity_key: key }) => key)),
     findSimilarListings(property, cardRow),
-    project ? repository.countDeveloperProjects(project) : null,
+    project && isBuilderListing ? repository.countDeveloperProjects(project) : null,
   ]);
   const media = cardExtras.media;
 

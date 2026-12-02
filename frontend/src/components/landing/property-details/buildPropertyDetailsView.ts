@@ -157,7 +157,23 @@ const formatTenantPreferences = (keys: string[] | undefined): string | null => {
   return labels.length ? labels.join(", ") : null;
 };
 
-const formatPgOperationSince = (value: unknown): string | null => {
+const FOOD_LABELS: Record<string, string> = {
+  inclusive: "Included",
+  extra: "At extra cost",
+};
+
+const yesNo = (value: unknown): string | null => (typeof value === "boolean" ? (value ? "Yes" : "No") : null);
+
+// "00:00:00" -> "12:00 AM", "23:30:00" -> "11:30 PM"
+function formatEntryTime(value: unknown): string | null {
+  const match = typeof value === "string" ? value.match(/^(\d{1,2}):(\d{2})/) : null;
+  if (!match) return null;
+
+  const hours = Number(match[1]);
+  return `${hours % 12 || 12}:${match[2]} ${hours < 12 ? "AM" : "PM"}`;
+}
+
+const formatPgOperationSince =(value: unknown): string | null => {
   const year = toNumber(value);
   return year === null ? null : String(year);
 };
@@ -266,6 +282,7 @@ function buildBase(dto: PublicPropertyDetails, currentLabel: string, pageTitle: 
     description: dto.description,
     amenities: dto.amenities,
     nearbyPlaces: buildNearbyPlaces(dto.project?.highlights),
+    projectUsps: buildProjectUsps(dto.project?.highlights),
     faqs: buildFaqs(dto.project),
     similarListings: dto.similar,
     similarScope: dto.similarScope,
@@ -499,7 +516,6 @@ function buildProjectView(dto: PublicPropertyDetails): PropertyDetailsProjectVie
     pricingRows: buildPricingRows(dto),
     floorPlans: buildFloorPlans(dto),
     bhkConfigurations,
-    projectUsps: buildProjectUsps(project?.highlights),
     developer: {
       name: developerName,
       totalProjects: stats?.totalProjects ?? 0,
@@ -569,18 +585,27 @@ function buildUnitRows(dto: PublicPropertyDetails): Pick<PropertyDetailsUnitView
   const floor = toNumber(a.floorNumber);
   const totalFloors = toNumber(a.totalFloors);
   const transaction = typeof a.propertyTransaction === "string" ? a.propertyTransaction : null;
-  const pgListing = isPgListing(listing);
 
-  const pgOrUnitDetailRows: Rows = pgListing
-    ? [
-        ["PG Operation Since", formatPgOperationSince(a.operatingSinceYear)],
+  if (isPgListing(listing)) {
+    return {
+      propertyDetailRows: toRows([
+        ["PG Name", typeof a.pgName === "string" ? a.pgName : null],
+        ["Suitable For", formatPgGender(a.pgGender ?? listing.pgGender)],
         ["Tenant Preference", formatTenantPreferences(selections.tenantPreference)],
-        ["Gender", formatPgGender(a.pgGender ?? listing.pgGender)],
-      ]
-    : [
-        ["Balconies", toNumber(a.balconies)?.toString() ?? null],
-        ["Facing", humanize(dto.facing)],
-      ];
+        ["PG Present In", humanize(a.pgPresentIn as string | null)],
+        ["Managed By", humanize(a.managedBy as string | null)],
+        ["PG Operation Since", formatPgOperationSince(a.operatingSinceYear)],
+        ["Food", FOOD_LABELS[a.foodChargeType as string] ?? null],
+        ["Entry Till", formatEntryTime(a.entryTill)],
+        ["Furnishing Status", humanize(a.furnishingStatus as string | null)],
+        ["Floor Number", floor === null ? null : totalFloors === null ? String(floor) : `${floor} out of ${totalFloors}`],
+        ["Pantry", yesNo(a.hasPantry)],
+        ["Cafeteria", yesNo(a.hasCafeteria)],
+        ["Available From", formatDate(dto.availableFrom)],
+      ]),
+      pricingRows: buildPricingRows(dto),
+    };
+  }
 
   const propertyDetailRows = toRows([
     ["Property Transaction", transaction ? `${humanize(transaction)} Property` : null],
@@ -592,7 +617,8 @@ function buildUnitRows(dto: PublicPropertyDetails): Pick<PropertyDetailsUnitView
     ["Plot Area", areaWithRate(a.plotArea, a.plotAreaUnit, price)],
     ["Property Age", AGE_LABELS[a.ageOfConstruction as string] ?? null],
     ["Floor Number", floor === null ? null : totalFloors === null ? String(floor) : `${floor} out of ${totalFloors}`],
-    ...pgOrUnitDetailRows,
+    ["Balconies", toNumber(a.balconies)?.toString() ?? null],
+    ["Facing", humanize(dto.facing)],
     ["Available From", formatDate(dto.availableFrom)],
   ]);
 
@@ -602,7 +628,7 @@ function buildUnitRows(dto: PublicPropertyDetails): Pick<PropertyDetailsUnitView
 function buildUnitView(dto: PublicPropertyDetails): PropertyDetailsUnitView {
   const { listing } = dto;
   const subType = subTypeLabel(listing.propertyType, listing.propertySubType);
-  const bhk = listing.bedrooms.length ? `${bedroomSummary(listing.bedrooms)} BHK ` : "";
+  const bhk = listing.bedrooms.length && !isPgListing(listing) ? `${bedroomSummary(listing.bedrooms)} BHK ` : "";
 
   return {
     ...buildBase(

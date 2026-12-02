@@ -148,6 +148,7 @@ export function PropertySearchResultsContent({
                   listings={items}
                   criteria={criteria}
                   total={total}
+                  otherLocalityStats={data.otherLocalityStats}
                   page={page}
                   pageSize={pageSize}
                   onPageChange={(nextPage) => {

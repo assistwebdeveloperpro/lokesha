@@ -33,6 +33,9 @@ export type PublicSearchListing = {
   carParkingCount: number | null;
   pgGender: string | null;
   foodChargeType: string | null;
+  pgPresentIn: string | null;
+  managedBy: string | null;
+  operatingSinceYear: number | null;
   roadFacing: string | null;
   openSides: number | null;
   cornerPlot: boolean | null;

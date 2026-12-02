@@ -7,6 +7,7 @@ const MIN_SUGGESTION_CHARS = 3;
 const SUGGESTIONS_PER_KIND = 6;
 const SIMILAR_LIMIT = 8;
 const OTHER_LOCALITIES_LIMIT = 12;
+const OTHER_LOCALITY_CHIPS_LIMIT = 5;
 
 const SORTS = ["recent", "price-asc", "price-desc"];
 const POSTED_SINCE_INTERVALS = { "24h": "24 hours", "3d": "3 days", "7d": "7 days", "15d": "15 days", "30d": "30 days" };
@@ -91,6 +92,7 @@ module.exports = {
   SUGGESTIONS_PER_KIND,
   SIMILAR_LIMIT,
   OTHER_LOCALITIES_LIMIT,
+  OTHER_LOCALITY_CHIPS_LIMIT,
   SORTS,
   POSTED_SINCE_INTERVALS,
   AVAILABLE_WITHIN_DAYS,

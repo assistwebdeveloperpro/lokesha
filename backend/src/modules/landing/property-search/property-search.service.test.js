@@ -35,6 +35,7 @@ const row = {
 beforeEach(() => {
   jest.resetAllMocks();
   repository.findCardExtras.mockResolvedValue({ media: [], variants: [], reraRows: [] });
+  repository.countListingsByLocality.mockResolvedValue([]);
 });
 
 describe("searchProperties", () => {
@@ -70,6 +71,35 @@ describe("searchProperties", () => {
 
     expect(result.otherLocalities).toEqual([]);
     expect(repository.findListings).toHaveBeenCalledTimes(1);
+  });
+
+  it("totals other localities and caps the chips when a locality is searched", async () => {
+    repository.countListings.mockResolvedValue(1);
+    repository.findListings.mockResolvedValue([row]);
+    repository.countListingsByLocality.mockResolvedValue(
+      ["A", "B", "C", "D", "E", "F"].map((name) => ({ name, count: 2 }))
+    );
+
+    const result = await searchProperties(
+      parse({ listingType: "sale", category: "residential", city: "Ahmedabad", localities: "Bopal" })
+    );
+
+    expect(result.otherLocalityStats.total).toBe(12);
+    expect(result.otherLocalityStats.localities).toHaveLength(5);
+    expect(repository.countListingsByLocality).toHaveBeenCalledWith(
+      expect.objectContaining({ localities: [] }),
+      ["bopal"]
+    );
+  });
+
+  it("returns empty other locality stats when no locality is searched", async () => {
+    repository.countListings.mockResolvedValue(1);
+    repository.findListings.mockResolvedValue([row]);
+
+    const result = await searchProperties(parse({ listingType: "sale", category: "residential", city: "Ahmedabad" }));
+
+    expect(result.otherLocalityStats).toEqual({ total: 0, localities: [] });
+    expect(repository.countListingsByLocality).not.toHaveBeenCalled();
   });
 });
 

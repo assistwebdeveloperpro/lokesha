@@ -46,7 +46,19 @@ const FOOD_LABELS: Record<string, string> = {
   extra: "Food at extra cost",
 };
 
-const isBuilderProject = (listing: PublicSearchListing) => listing.builderName !== null;
+const MANAGED_BY_LABELS: Record<string, string> = {
+  landlord: "Landlord",
+  professional: "Professional",
+  "care-taker": "Care taker",
+};
+
+const PG_PRESENT_IN_LABELS: Record<string, string> = {
+  "independent-building": "Independent building",
+  society: "Society",
+  flat: "Flat",
+};
+
+const isBuilderProject =(listing: PublicSearchListing) => listing.builderName !== null;
 
 const formatAmount = (amount: number, listing: PublicSearchListing) =>
   `${formatBudgetOption(amount, listing.propertyType === "pg-co-living")}${listing.listingType === "rent-lease" ? "/month" : ""}`;
@@ -140,6 +152,9 @@ const pgFacts = (listing: PublicSearchListing): SearchListingFact[] => [
   { label: "Food", value: lookup(FOOD_LABELS, listing.foodChargeType) },
   furnishingFact(listing),
   { label: "Floor", value: formatFloor(listing) },
+  { label: "PG in", value: lookup(PG_PRESENT_IN_LABELS, listing.pgPresentIn) },
+  { label: "Managed by", value: lookup(MANAGED_BY_LABELS, listing.managedBy) },
+  { label: "Operating since", value: toText(listing.operatingSinceYear) },
 ];
 
 const plotFacts = (listing: PublicSearchListing): SearchListingFact[] => [

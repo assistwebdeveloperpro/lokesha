@@ -3,6 +3,7 @@
 import type { ReactNode } from "react";
 import ListPagination from "@/components/shared/ui/ListPagination";
 import type { PropertySearchCriteria } from "@/lib/property-search-url/searchUrl.types";
+import type { PublicOtherLocalityStats } from "@/services/propertySearch.service";
 import { PropertySearchListExplorePrompt } from "./PropertySearchListExplorePrompt";
 import { PropertySearchListingCard } from "./PropertySearchListingCard";
 import type { PublicSearchListing } from "./publicSearchListing.types";
@@ -13,6 +14,7 @@ type PropertySearchListingsSectionProps = {
   listings: PublicSearchListing[];
   criteria: PropertySearchCriteria;
   total: number;
+  otherLocalityStats: PublicOtherLocalityStats;
   page: number;
   pageSize: number;
   onPageChange: (page: number) => void;
@@ -24,6 +26,7 @@ export function PropertySearchListingsSection({
   listings,
   criteria,
   total,
+  otherLocalityStats,
   page,
   pageSize,
   onPageChange,
@@ -43,7 +46,7 @@ export function PropertySearchListingsSection({
         <PropertySearchListExplorePrompt
           key="explore-prompt"
           criteria={criteria}
-          total={total}
+          stats={otherLocalityStats}
           onPickLocality={onPickLocality}
           onClearLocalities={onClearLocalities}
         />,
