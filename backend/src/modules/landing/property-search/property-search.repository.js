@@ -67,7 +67,8 @@ function baseQuery(dbType) {
     .leftJoin("builder_projects as bp", "bp.id", "p.builder_project_id")
     .leftJoin("builder_listing_details as bld", "bld.property_id", "p.id")
     .leftJoin("property_owner_contacts as poc", "poc.property_id", "p.id")
-    .leftJoin("users as u", "u.id", "p.user_id");
+    .leftJoin("users as u", "u.id", "p.user_id")
+    .leftJoin("admins as a", "a.id", "p.admin_id");
 }
 
 function filteredQuery(filters, { excludeLocalities = [], excludeIds = [] } = {}) {
@@ -109,6 +110,7 @@ function selectCards(query, dbType) {
       firstOfGroup("p.listed_by", "listed_by"),
       firstOfGroup("poc.full_name", "owner_contact_name"),
       firstOfGroup("u.name", "poster_name"),
+      firstOfGroup("a.name", "admin_name"),
       firstOfGroup("p.builder_project_id", "builder_project_id"),
       firstOfGroup("bp.project_name", "project_name"),
       firstOfGroup("bp.developer_name", "developer_name"),

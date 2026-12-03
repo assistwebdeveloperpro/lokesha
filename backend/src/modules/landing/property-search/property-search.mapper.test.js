@@ -29,23 +29,15 @@ describe("toListing posted by", () => {
     expect(toListing({ ...baseRow, posted_by: postedBy }, extras).postedBy).toBe(label);
   });
 
-  it("shows owner contact for staff listings and poster name for user listings", () => {
+  it("shows the poster name, falling back to the admin name", () => {
     expect(
-      toListing(
-        { ...baseRow, listed_by: "lokesha_staff", owner_contact_name: "  Raj Patel  ", poster_name: "Staff User" },
-        extras
-      ).listerName
-    ).toBe("Raj Patel");
-    expect(
-      toListing({ ...baseRow, listed_by: "admin", owner_contact_name: null, poster_name: "Admin User" }, extras)
+      toListing({ ...baseRow, listed_by: "lokesha_staff", poster_name: "  Staff User  ", admin_name: null }, extras)
         .listerName
-    ).toBeNull();
+    ).toBe("Staff User");
     expect(
-      toListing(
-        { ...baseRow, listed_by: "agent", posted_by: "agent", owner_contact_name: null, poster_name: "Asha Shah" },
-        extras
-      ).listerName
-    ).toBe("Asha Shah");
+      toListing({ ...baseRow, listed_by: "admin", poster_name: null, admin_name: "Admin User" }, extras).listerName
+    ).toBe("Admin User");
+    expect(toListing({ ...baseRow, poster_name: null, admin_name: null }, extras).listerName).toBeNull();
   });
 
   it("maps pg to the form property type", () => {

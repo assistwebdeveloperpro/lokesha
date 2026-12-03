@@ -7,14 +7,13 @@ import type {
 } from "./adminLimelightProjects.service";
 import { apiFetch, getAssetUrl } from "./apiClient";
 
-const BASE_PATH = "/master/pg-recently-added";
-
 type PgSummary = {
   propertyId: string;
   pgName: string;
   listingNumber: number;
   listerName: string | null;
-  publishedAt: string | null;
+  // Only the recently added section sends it
+  publishedAt?: string | null;
   locality: string | null;
   city: string | null;
   priceMin: number | null;
@@ -45,14 +44,15 @@ const toSummary = (pg: PgSummary) => ({
   mainImage: pg.mainImage ? getAssetUrl(pg.mainImage) : null,
 });
 
-export const pgRecentlyAddedApi: ProjectSelectionApi = {
+// One client per PG selection section, they all share the same admin endpoints
+const createPgSelectionApi = (basePath: string): ProjectSelectionApi => ({
   async search(query: LimelightSearchQuery, token: string) {
     const params = new URLSearchParams();
     Object.entries(query).forEach(([key, value]) => {
       if (value !== undefined && value !== "") params.set(key, String(value));
     });
 
-    const response = await apiFetch<PgSearchResponse>(`${BASE_PATH}/search?${params}`, {
+    const response = await apiFetch<PgSearchResponse>(`${basePath}/search?${params}`, {
       method: "GET",
       headers: authHeaders(token),
     });
@@ -69,7 +69,7 @@ export const pgRecentlyAddedApi: ProjectSelectionApi = {
   },
 
   async fetchEntries(token: string) {
-    const response = await apiFetch<PgEntriesResponse>(BASE_PATH, {
+    const response = await apiFetch<PgEntriesResponse>(basePath, {
       method: "GET",
       headers: authHeaders(token),
     });
@@ -81,7 +81,7 @@ export const pgRecentlyAddedApi: ProjectSelectionApi = {
   },
 
   addProjects(propertyIds: string[], token: string) {
-    return apiFetch<AddLimelightResult>(BASE_PATH, {
+    return apiFetch<AddLimelightResult>(basePath, {
       method: "POST",
       headers: authHeaders(token),
       body: { propertyIds },
@@ -89,17 +89,20 @@ export const pgRecentlyAddedApi: ProjectSelectionApi = {
   },
 
   removeProject(propertyId: string, token: string) {
-    return apiFetch<null>(`${BASE_PATH}/${propertyId}`, {
+    return apiFetch<null>(`${basePath}/${propertyId}`, {
       method: "DELETE",
       headers: authHeaders(token),
     });
   },
 
   saveOrder(propertyIds: string[], token: string) {
-    return apiFetch<null>(`${BASE_PATH}/order`, {
+    return apiFetch<null>(`${basePath}/order`, {
       method: "PUT",
       headers: authHeaders(token),
       body: { propertyIds },
     });
   },
-};
+});
+
+export const pgRecentlyAddedApi = createPgSelectionApi("/master/pg-recently-added");
+export const pgFeaturedApi = createPgSelectionApi("/master/pg-featured");

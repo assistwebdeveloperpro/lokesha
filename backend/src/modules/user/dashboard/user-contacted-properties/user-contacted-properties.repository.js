@@ -13,6 +13,8 @@ function leadsQuery(userId, availability = "all") {
 
 async function findContactedLeads(userId, { page, limit, availability }) {
   return leadsQuery(userId, availability)
+    .leftJoin("admins as a", "a.id", "l.lister_admin_id")
+    .leftJoin("users as lu", "lu.id", "l.lister_user_id")
     .select(
       "l.id",
       "l.property_id",
@@ -20,6 +22,8 @@ async function findContactedLeads(userId, { page, limit, availability }) {
       "l.phone_revealed",
       "l.lister_name",
       "l.lister_mobile",
+      db.raw("coalesce(lu.name, a.name) as staff_name"),
+      db.raw("coalesce(a.mobile_number, lu.mobile_number) as staff_mobile"),
       "l.lister_listed_by",
       "l.created_at",
       "p.status",

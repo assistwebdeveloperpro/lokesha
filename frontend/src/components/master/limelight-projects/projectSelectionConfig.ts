@@ -9,7 +9,7 @@ import {
   type LimelightPropertyCategory,
   type ProjectSelectionApi,
 } from "@/services/adminLimelightProjects.service";
-import { pgRecentlyAddedApi } from "@/services/adminPgRecentlyAdded.service";
+import { pgFeaturedApi, pgRecentlyAddedApi } from "@/services/adminPgSelection.service";
 import type { DropdownOption } from "@/components/shared/CustomDropdown";
 import { ALL_ROLES_LISTED_BY_OPTIONS } from "./limelightShared";
 
@@ -37,6 +37,8 @@ export type ProjectSelectionConfig = {
   showPublishedTime?: boolean;
   // Rupees in one unit of the typed price, a lakh unless set
   priceUnit?: number;
+  // Adds a PG/Co-living tab that works on its own selection of PGs
+  pgConfig?: ProjectSelectionConfig;
   api: ProjectSelectionApi;
 };
 
@@ -51,15 +53,31 @@ export const LIMELIGHT_SELECTION: ProjectSelectionConfig = {
   api: limelightProjectsApi,
 };
 
+const PG_FEATURED_SELECTION: ProjectSelectionConfig = {
+  name: "Featured PG",
+  pageTitle: "Featured PG",
+  pageSubtitle: "Manage and organize PG/Hostels featured on the PG landing page.",
+  currentTitle: "Selected Featured PG/Hostels",
+  icon: Star,
+  showListedByFilter: false,
+  itemName: "PG",
+  searchPlaceholder: "Search PG name or listing number",
+  hideProjectFilters: true,
+  showPriceFilter: true,
+  priceUnit: 1,
+  api: pgFeaturedApi,
+};
+
 export const FEATURED_SELECTION: ProjectSelectionConfig = {
   name: "Featured Projects",
   pageTitle: "Featured Projects",
   pageSubtitle:
-    "Manage and organize residential and commercial projects featured on the homepage.",
+    "Manage and organize residential, commercial and PG/Co-living listings featured on the homepage.",
   currentTitle: "Selected Featured Projects",
   icon: Star,
   showListedByFilter: true,
   showCategoryTabs: true,
+  pgConfig: PG_FEATURED_SELECTION,
   api: featuredProjectsApi,
 };
 

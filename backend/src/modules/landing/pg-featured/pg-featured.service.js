@@ -1,0 +1,25 @@
+const repository = require("./pg-featured.repository");
+const searchRepository = require("../property-search/property-search.repository");
+const mapper = require("../property-search/property-search.mapper");
+
+const PG_DB_TYPE = "pg";
+
+async function listPgFeatured({ page, pageSize, city }) {
+  const filters = { city };
+  const [total, entries] = await Promise.all([
+    repository.countVisibleEntries(filters),
+    repository.findVisibleEntries(filters, { limit: pageSize, offset: (page - 1) * pageSize }),
+  ]);
+
+  const cards = await searchRepository.findCardsByPropertyIds(
+    entries.map((entry) => entry.property_id),
+    PG_DB_TYPE
+  );
+  const cardByProperty = new Map(cards.flatMap((card) => card.member_ids.map((id) => [id, card])));
+  const ordered = entries.map((entry) => cardByProperty.get(entry.property_id)).filter(Boolean);
+  const extras = await searchRepository.findCardExtras(ordered.flatMap((card) => card.member_ids));
+
+  return { items: ordered.map((card) => mapper.toListing(card, extras)), page, pageSize, total };
+}
+
+module.exports = { listPgFeatured };

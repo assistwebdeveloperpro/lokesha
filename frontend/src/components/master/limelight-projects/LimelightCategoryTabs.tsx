@@ -1,27 +1,36 @@
 "use client";
 
-import { Building2, Store, type LucideIcon } from "lucide-react";
+import { BedDouble, Building2, Store, type LucideIcon } from "lucide-react";
 import { cn } from "@/lib/utils";
 import type { LimelightPropertyCategory } from "@/services/adminLimelightProjects.service";
 
+export type LimelightTab = LimelightPropertyCategory | "pg";
+
 type LimelightCategoryTabsProps = {
-  value: LimelightPropertyCategory;
-  onChange: (category: LimelightPropertyCategory) => void;
+  value: LimelightTab;
+  onChange: (tab: LimelightTab) => void;
+  showPg?: boolean;
 };
 
-const TABS: { value: LimelightPropertyCategory; label: string; icon: LucideIcon }[] = [
+const TABS: { value: LimelightTab; label: string; icon: LucideIcon }[] = [
   { value: "residential", label: "Residential", icon: Building2 },
   { value: "commercial", label: "Commercial", icon: Store },
+  { value: "pg", label: "PG/Co-living", icon: BedDouble },
 ];
 
-export default function LimelightCategoryTabs({ value, onChange }: LimelightCategoryTabsProps) {
+export default function LimelightCategoryTabs({ value, onChange, showPg = false }: LimelightCategoryTabsProps) {
+  const tabs = showPg ? TABS : TABS.filter((tab) => tab.value !== "pg");
+
   return (
     <div
       role="tablist"
       aria-label="Property category"
-      className="grid w-full grid-cols-2 gap-1 rounded-2xl border border-slate-200/80 bg-white p-1.5 shadow-sm sm:inline-grid sm:w-auto"
+      className={cn(
+        "grid w-full gap-1 rounded-2xl border border-slate-200/80 bg-white p-1.5 shadow-sm sm:inline-grid sm:w-auto",
+        showPg ? "grid-cols-3" : "grid-cols-2",
+      )}
     >
-      {TABS.map(({ value: tab, label, icon: Icon }) => {
+      {tabs.map(({ value: tab, label, icon: Icon }) => {
         const isActive = tab === value;
 
         return (

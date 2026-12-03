@@ -25,6 +25,7 @@ type FloatingInputProps = {
   autoComplete?: string;
   min?: string;
   max?: string;
+  maxLength?: number;
   readOnly?: boolean;
   searchable?: boolean;
   searchPlaceholder?: string;
@@ -58,6 +59,7 @@ export default function FloatingInput({
   autoComplete,
   min,
   max,
+  maxLength,
   readOnly = false,
   searchable = false,
   searchPlaceholder,
@@ -155,6 +157,7 @@ export default function FloatingInput({
             autoComplete={autoComplete}
             min={min}
             max={max}
+            maxLength={maxLength}
             readOnly={readOnly || (value !== undefined && !onChange)}
             onChange={onChange ? (e) => onChange(e.target.value) : undefined}
             className={`${underlineFieldClasses} ${hideNumberSpinnerClasses} placeholder:text-slate-400`}
@@ -185,6 +188,7 @@ export default function FloatingInput({
           autoComplete={autoComplete}
           min={min}
           max={max}
+          maxLength={maxLength}
           readOnly={readOnly || (value !== undefined && !onChange)}
           onChange={onChange ? (e) => onChange(e.target.value) : undefined}
           className={

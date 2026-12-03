@@ -14,7 +14,6 @@ const CONSTRUCTION_LABELS = {
 const PG_DB_TYPE = "pg";
 const DEFAULT_POSTER_NAME = "Lokesha";
 const BROCHURE_CATEGORY = "brochure";
-const STAFF_LISTED_BY = new Set(["lokesha_staff", "admin"]);
 const HIDDEN_COLUMNS = new Set([
   "property_id",
   "variant_id",
@@ -81,10 +80,8 @@ const trimOrNull = (value) => {
   return trimmed || null;
 };
 
-const toListerName = (row) =>
-  STAFF_LISTED_BY.has(row.listed_by)
-    ? trimOrNull(row.owner_contact_name)
-    : trimOrNull(row.poster_name);
+// Staff post as a user, admins post with an admin account
+const toListerName = (row) => trimOrNull(row.poster_name) ?? trimOrNull(row.admin_name);
 
 // A post with several sub types lists all of them, e.g. "Shop, Office Space"
 const toSubTypeLabel = (row) => (row.sub_type_names?.length ? row.sub_type_names.join(", ") : row.sub_type_name);

@@ -52,6 +52,8 @@ const recentlyAddedProjectsRoutes = require("./modules/landing/recently-added-pr
 const adminRecentlyAddedProjectsRoutes = require("./modules/master/dashboard/recently-added-projects/recently-added-projects.routes");
 const pgRecentlyAddedRoutes = require("./modules/landing/pg-recently-added/pg-recently-added.routes");
 const adminPgRecentlyAddedRoutes = require("./modules/master/dashboard/pg-recently-added/pg-recently-added.routes");
+const pgFeaturedRoutes = require("./modules/landing/pg-featured/pg-featured.routes");
+const adminPgFeaturedRoutes = require("./modules/master/dashboard/pg-featured/pg-featured.routes");
 const razorpayWebhookRoutes =require("./modules/landing/razorpay-webhook/razorpay-webhook.routes");
 const { LIMITS } = require("./modules/shared/property/constants/property.constants");
 const { scheduleDraftCleanup } = require("./modules/shared/property/services/property-cleanup.service");
@@ -103,6 +105,7 @@ app.use("/api/popular-projects", popularProjectsRoutes);
 app.use("/api/newly-launched-projects", newlyLaunchedProjectsRoutes);
 app.use("/api/recently-added-projects", recentlyAddedProjectsRoutes);
 app.use("/api/pg-recently-added", pgRecentlyAddedRoutes);
+app.use("/api/pg-featured", pgFeaturedRoutes);
 app.use("/api/top-localities", topLocalitiesRoutes);
 app.use("/api/city-snapshot", citySnapshotRoutes);
 
@@ -119,6 +122,7 @@ app.use("/api/master/popular-projects", adminPopularProjectsRoutes);
 app.use("/api/master/newly-launched-projects", adminNewlyLaunchedProjectsRoutes);
 app.use("/api/master/recently-added-projects", adminRecentlyAddedProjectsRoutes);
 app.use("/api/master/pg-recently-added", adminPgRecentlyAddedRoutes);
+app.use("/api/master/pg-featured", adminPgFeaturedRoutes);
 app.use("/api/master/subscription/packages", subscriptionPackagesRoutes);
 app.use("/api/master/subscription/users", subscriptionUsersRoutes);
 app.use("/api/master/subscription/transactions", subscriptionTransactionsRoutes);

@@ -28,6 +28,9 @@ type SelectKey = "propertyType" | "possessionStatus" | "listedBy" | "launchPerio
 const COMPACT_CONTROL_CHROME = "3rem";
 // Average glyph is narrower than the "0" the ch unit measures
 const COMPACT_CHAR_WIDTH = 0.75;
+// Listed by shows longer selected values (e.g. Lokesha Staff), so it gets extra room
+const LISTED_BY_CHAR_WIDTH = 0.95;
+const LISTED_BY_CONTROL_CHROME = "3.5rem";
 
 const inputClassName =
   "w-full min-h-11 rounded-xl border border-slate-200/90 bg-white px-3.5 py-2.5 text-sm font-medium text-slate-900 shadow-sm transition placeholder:font-normal placeholder:text-slate-400 focus:border-sky-500 focus:outline-none focus:ring-2 focus:ring-sky-500/20";
@@ -141,7 +144,12 @@ export default function LimelightFilterPanel({
           <div
             key={key}
             className={`min-w-0 sm:w-(--filter-width) sm:max-w-full ${hasOddSelects && index === selectFields.length - 1 ? "col-span-2" : "col-span-1"}`}
-            style={{ "--filter-width": getDropdownFilterStyle(label, options, COMPACT_CONTROL_CHROME, COMPACT_CHAR_WIDTH).width } as CSSProperties}
+            style={{ "--filter-width": getDropdownFilterStyle(
+                label,
+                options,
+                key === "listedBy" ? LISTED_BY_CONTROL_CHROME : COMPACT_CONTROL_CHROME,
+                key === "listedBy" ? LISTED_BY_CHAR_WIDTH : COMPACT_CHAR_WIDTH
+              ).width } as CSSProperties}
           >
             <CustomDropdown
               id={`limelight-filter-${key}`}

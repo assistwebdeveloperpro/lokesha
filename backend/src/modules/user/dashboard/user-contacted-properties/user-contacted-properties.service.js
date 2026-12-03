@@ -7,6 +7,19 @@ const {
 } = require("../shared/published-listings");
 const { isNewActivity } = require("../shared/new-activity");
 
+const STAFF_LISTED_BY = ["lokesha_staff", "admin"];
+
+// Staff-listed properties show the staff number, not the owner's stored on the lead
+function resolveListerMobile(lead) {
+  const isStaffListed = STAFF_LISTED_BY.includes(lead.lister_listed_by);
+  return (isStaffListed && lead.staff_mobile) || lead.lister_mobile;
+}
+
+function resolveListerName(lead) {
+  const isStaffListed = STAFF_LISTED_BY.includes(lead.lister_listed_by);
+  return (isStaffListed && lead.staff_name) || lead.lister_name;
+}
+
 function toContactedItem(lead, listings, now) {
   const isAvailable = lead.status === PUBLISHED_STATUS;
   const listing = listings.get(lead.property_id);
@@ -20,8 +33,8 @@ function toContactedItem(lead, listings, now) {
     contactRole: lead.lister_role,
     phoneRevealed: lead.phone_revealed,
     lister: {
-      name: lead.lister_name,
-      mobile: lead.phone_revealed ? lead.lister_mobile : null,
+      name: resolveListerName(lead),
+      mobile: lead.phone_revealed ? resolveListerMobile(lead) : null,
       listedBy: lead.lister_listed_by,
     },
     isAvailable,

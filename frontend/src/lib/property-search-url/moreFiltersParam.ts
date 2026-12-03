@@ -34,7 +34,8 @@ export type MoreFilterFlagKey =
   | "pantry"
   | "cafeteria"
   | "cornerShop"
-  | "recentlyAdded";
+  | "recentlyAdded"
+  | "featured";
 
 export const POSTED_SINCE_PARAM = "posted-since";
 export const AVAILABLE_FROM_PARAM = "available-from";
@@ -84,6 +85,7 @@ export const MORE_FILTER_FLAG_PARAMS: Record<MoreFilterFlagKey, string> = {
   cafeteria: "cafeteria",
   cornerShop: "corner-shop",
   recentlyAdded: "recently-added",
+  featured: "featured",
 };
 
 export const MORE_FILTER_PARAM_KEYS = [

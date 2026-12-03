@@ -9,10 +9,10 @@ const STAFF_LISTED_BY = ["lokesha_staff", "admin"];
 
 function resolveLister(property) {
   if (STAFF_LISTED_BY.includes(property.listed_by) && property.owner_name) {
-    // Real owner's name, but the staff/admin who listed it receives the enquiry
+    // The staff/admin who listed it is shown and receives the enquiry
     const mobile = property.admin_mobile ?? property.user_mobile;
     // Leads page shows the real owner's number, falling back to the staff number
-    return { name: property.owner_name, mobile, leadMobile: property.owner_mobile ?? mobile };
+    return { name: property.user_name ?? property.admin_name ?? property.owner_name, mobile, leadMobile: property.owner_mobile ?? mobile };
   }
   if (property.user_id) {
     return { name: property.user_name, mobile: property.user_mobile, leadMobile: property.user_mobile };

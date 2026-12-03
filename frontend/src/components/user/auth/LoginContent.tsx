@@ -95,9 +95,12 @@ export default function LoginContent() {
                       label="Enter Mobile No."
                       type="tel"
                       variant="underline"
+                      inputMode="numeric"
+                      autoComplete="tel-national"
+                      maxLength={10}
                       value={mobile}
                       onChange={(value) => {
-                        setMobile(value);
+                        setMobile(value.replace(/\D/g, "").slice(0, 10));
                         if (errors.mobile) {
                           setErrors((prev) => ({ ...prev, mobile: undefined }));
                         }
