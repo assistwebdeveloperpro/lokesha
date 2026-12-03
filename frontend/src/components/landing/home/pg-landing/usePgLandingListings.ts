@@ -7,15 +7,18 @@ import { useLandingUrlCriteria } from "../limelight-projects/useLandingUrlCriter
 
 const PG_CATEGORY_SLUG = "pg-co-living";
 
-type FetchPgListings = (filters: PgListingsFilters, signal: AbortSignal) => Promise<PublicSearchListing[]>;
-type PgListingsResult = { city: string; listings: PublicSearchListing[] };
+type FetchPgListings<T> = (filters: PgListingsFilters, signal: AbortSignal) => Promise<T[]>;
+type PgListingsResult<T> = { city: string; listings: T[] };
 
 // Failures only hide the section, so the rest of the landing page is never affected
-export function usePgLandingListings(fetchAll: FetchPgListings, errorLabel: string) {
+export function usePgLandingListings<T extends PublicSearchListing = PublicSearchListing>(
+  fetchAll: FetchPgListings<T>,
+  errorLabel: string,
+) {
   const criteria = useLandingUrlCriteria();
   const isVisible = criteria?.category === PG_CATEGORY_SLUG;
   const city = criteria?.cityName ?? "";
-  const [result, setResult] = useState<PgListingsResult | null>(null);
+  const [result, setResult] = useState<PgListingsResult<T> | null>(null);
 
   useEffect(() => {
     if (!isVisible) return;

@@ -8,7 +8,7 @@ const ALL_PAGE_SIZE = 50;
 
 export type PgListingsFilters = { city?: string };
 
-async function fetchPgListingsPage(
+async function fetchPgListingsPage<T extends PublicSearchListing>(
   endpoint: string,
   query: { page: number } & PgListingsFilters,
   signal?: AbortSignal,
@@ -16,7 +16,7 @@ async function fetchPgListingsPage(
   const params = new URLSearchParams({ page: String(query.page), pageSize: String(ALL_PAGE_SIZE) });
   if (query.city) params.set("city", query.city);
 
-  const response = await apiFetch<PublicSearchListResponse>(`${endpoint}?${params}`, {
+  const response = await apiFetch<Omit<PublicSearchListResponse, "items"> & { items: T[] }>(`${endpoint}?${params}`, {
     method: "GET",
     signal,
   });
@@ -31,16 +31,16 @@ async function fetchPgListingsPage(
 }
 
 // Walks every page so the slider shows all the PGs the admin selected
-export async function fetchAllPgListings(
+export async function fetchAllPgListings<T extends PublicSearchListing = PublicSearchListing>(
   endpoint: string,
   filters: PgListingsFilters = {},
   signal?: AbortSignal,
-): Promise<PublicSearchListing[]> {
-  const first = await fetchPgListingsPage(endpoint, { page: 1, ...filters }, signal);
+): Promise<T[]> {
+  const first = await fetchPgListingsPage<T>(endpoint, { page: 1, ...filters }, signal);
   const pageCount = Math.ceil(first.total / first.pageSize);
   const rest = await Promise.all(
     Array.from({ length: Math.max(pageCount - 1, 0) }, (_, index) =>
-      fetchPgListingsPage(endpoint, { page: index + 2, ...filters }, signal),
+      fetchPgListingsPage<T>(endpoint, { page: index + 2, ...filters }, signal),
     ),
   );
 

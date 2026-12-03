@@ -43,6 +43,7 @@ export type PropertySearchMoreFilters = {
   cornerShop?: boolean;
   recentlyAdded?: boolean;
   featured?: boolean;
+  topPgOwners?: boolean;
 };
 
 export const EMPTY_MORE_FILTERS: PropertySearchMoreFilters = {

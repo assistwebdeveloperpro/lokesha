@@ -106,3 +106,4 @@ const createPgSelectionApi = (basePath: string): ProjectSelectionApi => ({
 
 export const pgRecentlyAddedApi = createPgSelectionApi("/master/pg-recently-added");
 export const pgFeaturedApi = createPgSelectionApi("/master/pg-featured");
+export const pgTopOwnersApi = createPgSelectionApi("/master/pg-top-owners");

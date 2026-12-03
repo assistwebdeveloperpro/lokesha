@@ -24,7 +24,7 @@ type PopularDetailRowProps = {
   isHighlighted?: boolean;
 };
 
-function PopularDetailRow({ icon: Icon, label, value, isHighlighted = false }: PopularDetailRowProps) {
+export function PopularDetailRow({ icon: Icon, label, value, isHighlighted = false }: PopularDetailRowProps) {
   return (
     <li className="flex items-center gap-3">
       <span

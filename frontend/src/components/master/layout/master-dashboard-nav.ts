@@ -41,6 +41,7 @@ export const masterDashboardNavItems: MasterDashboardNavItem[] = [
       { label: "Newly Launched", href: "/backend/landing-page-sections/newly-launched-projects" },
       { label: "Recently Added", href: "/backend/landing-page-sections/recently-added-projects" },
       { label: "Recently Added PG", href: "/backend/landing-page-sections/recently-added-pg" },
+      { label: "Top PG Owners", href: "/backend/landing-page-sections/top-pg-owners" },
     ],
   },
   {

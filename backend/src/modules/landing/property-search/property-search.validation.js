@@ -57,6 +57,7 @@ const filterFields = {
   carParkingAvailable: Joi.boolean(),
   recentlyAdded: Joi.boolean(),
   featured: Joi.boolean(),
+  topPgOwners: Joi.boolean(),
   amenities: csvList(textItem),
   furnishingItems: csvList(textItem),
   facings: csvList(textItem),

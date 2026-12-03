@@ -1,4 +1,4 @@
-import { Clock, Flame, Gem, Rocket, Sparkles, Star, type LucideIcon } from "lucide-react";
+import { Clock, Crown, Flame, Gem, Rocket, Sparkles, Star, type LucideIcon } from "lucide-react";
 import {
   featuredProjectsApi,
   iconicProjectsApi,
@@ -9,7 +9,7 @@ import {
   type LimelightPropertyCategory,
   type ProjectSelectionApi,
 } from "@/services/adminLimelightProjects.service";
-import { pgFeaturedApi, pgRecentlyAddedApi } from "@/services/adminPgSelection.service";
+import { pgFeaturedApi, pgRecentlyAddedApi, pgTopOwnersApi } from "@/services/adminPgSelection.service";
 import type { DropdownOption } from "@/components/shared/CustomDropdown";
 import { ALL_ROLES_LISTED_BY_OPTIONS } from "./limelightShared";
 
@@ -144,4 +144,17 @@ export const PG_RECENTLY_ADDED_SELECTION: ProjectSelectionConfig = {
   showPublishedTime: true,
   priceUnit: 1,
   api: pgRecentlyAddedApi,
+};
+
+export const PG_TOP_OWNERS_SELECTION: ProjectSelectionConfig = {
+  name: "Top PG Owners",
+  pageTitle: "Top PG Owners",
+  pageSubtitle: "Manage and organize the PG owners shown as top owners on the PG landing page.",
+  currentTitle: "Selected Top PG Owners",
+  icon: Crown,
+  showListedByFilter: false,
+  itemName: "PG",
+  searchPlaceholder: "Search PG name or listing number",
+  hideProjectFilters: true,
+  api: pgTopOwnersApi,
 };

@@ -12,6 +12,7 @@ import { PopularSection } from "./popular-projects/PopularSection";
 import { PropertyOptionsSection } from "./property-options/PropertyOptionsSection";
 import { PgFeaturedSection } from "./pg-featured/PgFeaturedSection";
 import { PgRecentlyAddedSection } from "./pg-recently-added/PgRecentlyAddedSection";
+import { PgTopOwnersSection } from "./pg-top-owners/PgTopOwnersSection";
 import { PgTypeCardsSection } from "./pg-type-cards/PgTypeCardsSection";
 import { RecentlyAddedSection } from "./recently-added-projects/RecentlyAddedSection";
 import { ResidentialPropertiesSection } from "./residential-properties/ResidentialPropertiesSection";
@@ -34,6 +35,7 @@ export function HomePageContent(initialSelection: HeroBannerInitialSelection) {
         <ResidentialPropertiesSection />
         <CommercialPropertiesSection />
         <TopLocalitiesSection />
+        <PgTopOwnersSection />
         <PopularSection />
         <WhyChooseSection />
         <NewlyLaunchedSection />

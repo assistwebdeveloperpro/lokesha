@@ -102,6 +102,10 @@ function whereFeaturedPg(query) {
   query.whereRaw("exists (select 1 from pg_featured pf where pf.property_id = p.id)");
 }
 
+function whereTopPgOwners(query) {
+  query.whereRaw("exists (select 1 from pg_top_owners po where po.property_id = p.id)");
+}
+
 function whereColumnFilters(query, filters, dbType) {
   for (const [key, { column, numeric, types }] of Object.entries(c.COLUMN_FILTERS)) {
     const values = filters[key];
@@ -139,6 +143,7 @@ function applySearchFilters(query, filters) {
     whereAnyOf(query, "t.pg_gender", filters.genders.map(toKey));
     if (filters.recentlyAdded) whereRecentlyAddedPg(query);
     if (filters.featured) whereFeaturedPg(query);
+    if (filters.topPgOwners) whereTopPgOwners(query);
   }
 
   if (filters.budgetMin !== undefined) query.whereRaw(`${PRICE_MAX_SQL} >= ?`, [filters.budgetMin]);

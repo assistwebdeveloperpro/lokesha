@@ -1,4 +1,4 @@
-function PopularDetailRowSkeleton() {
+export function PopularDetailRowSkeleton() {
   return (
     <li className="flex items-center gap-3">
       <div className="h-9 w-9 shrink-0 rounded-xl bg-slate-200" />
