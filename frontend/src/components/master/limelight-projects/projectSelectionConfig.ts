@@ -9,6 +9,9 @@ import {
   type LimelightPropertyCategory,
   type ProjectSelectionApi,
 } from "@/services/adminLimelightProjects.service";
+import { pgRecentlyAddedApi } from "@/services/adminPgRecentlyAdded.service";
+import type { DropdownOption } from "@/components/shared/CustomDropdown";
+import { ALL_ROLES_LISTED_BY_OPTIONS } from "./limelightShared";
 
 // Everything that differs between the admin screens that pick landing page projects
 export type ProjectSelectionConfig = {
@@ -18,10 +21,22 @@ export type ProjectSelectionConfig = {
   currentTitle: string;
   icon: LucideIcon;
   showListedByFilter: boolean;
+  // Listed by choices, builder and staff only unless set
+  listedByOptions?: DropdownOption[];
   showLaunchPeriodFilter?: boolean;
   showCategoryTabs?: boolean;
   // A section that only ever holds one category, so there are no tabs and no property type filter
   fixedCategory?: LimelightPropertyCategory;
+  // What one entry is called in the screen text, projects unless set
+  itemName?: string;
+  searchPlaceholder?: string;
+  // Sections of single listings have no possession or property type filters
+  hideProjectFilters?: boolean;
+  showPriceFilter?: boolean;
+  // Cards show how long ago each listing was published
+  showPublishedTime?: boolean;
+  // Rupees in one unit of the typed price, a lakh unless set
+  priceUnit?: number;
   api: ProjectSelectionApi;
 };
 
@@ -94,4 +109,21 @@ export const RECENTLY_ADDED_SELECTION: ProjectSelectionConfig = {
   showListedByFilter: true,
   fixedCategory: "commercial",
   api: recentlyAddedProjectsApi,
+};
+
+export const PG_RECENTLY_ADDED_SELECTION: ProjectSelectionConfig = {
+  name: "Recently Added PG",
+  pageTitle: "Recently Added PG",
+  pageSubtitle: "Manage and organize PG/Hostels shown as recently added on the PG landing page.",
+  currentTitle: "Selected Recently Added PG/Hostels",
+  icon: Clock,
+  showListedByFilter: true,
+  listedByOptions: ALL_ROLES_LISTED_BY_OPTIONS,
+  itemName: "PG",
+  searchPlaceholder: "Search PG name or listing number",
+  hideProjectFilters: true,
+  showPriceFilter: true,
+  showPublishedTime: true,
+  priceUnit: 1,
+  api: pgRecentlyAddedApi,
 };

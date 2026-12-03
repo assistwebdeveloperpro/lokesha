@@ -12,6 +12,8 @@ export type LimelightProjectSummary = {
   priceMin: number | null;
   priceMax: number | null;
   mainImage: string | null;
+  // Only sections of single listings know when each was published
+  publishedAt?: string | null;
 };
 
 export type LimelightSearchResult = LimelightProjectSummary & {

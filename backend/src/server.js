@@ -50,6 +50,8 @@ const newlyLaunchedProjectsRoutes = require("./modules/landing/newly-launched-pr
 const adminNewlyLaunchedProjectsRoutes = require("./modules/master/dashboard/newly-launched-projects/newly-launched-projects.routes");
 const recentlyAddedProjectsRoutes = require("./modules/landing/recently-added-projects/recently-added-projects.routes");
 const adminRecentlyAddedProjectsRoutes = require("./modules/master/dashboard/recently-added-projects/recently-added-projects.routes");
+const pgRecentlyAddedRoutes = require("./modules/landing/pg-recently-added/pg-recently-added.routes");
+const adminPgRecentlyAddedRoutes = require("./modules/master/dashboard/pg-recently-added/pg-recently-added.routes");
 const razorpayWebhookRoutes =require("./modules/landing/razorpay-webhook/razorpay-webhook.routes");
 const { LIMITS } = require("./modules/shared/property/constants/property.constants");
 const { scheduleDraftCleanup } = require("./modules/shared/property/services/property-cleanup.service");
@@ -100,6 +102,7 @@ app.use("/api/iconic-projects", iconicProjectsRoutes);
 app.use("/api/popular-projects", popularProjectsRoutes);
 app.use("/api/newly-launched-projects", newlyLaunchedProjectsRoutes);
 app.use("/api/recently-added-projects", recentlyAddedProjectsRoutes);
+app.use("/api/pg-recently-added", pgRecentlyAddedRoutes);
 app.use("/api/top-localities", topLocalitiesRoutes);
 app.use("/api/city-snapshot", citySnapshotRoutes);
 
@@ -115,6 +118,7 @@ app.use("/api/master/iconic-projects", adminIconicProjectsRoutes);
 app.use("/api/master/popular-projects", adminPopularProjectsRoutes);
 app.use("/api/master/newly-launched-projects", adminNewlyLaunchedProjectsRoutes);
 app.use("/api/master/recently-added-projects", adminRecentlyAddedProjectsRoutes);
+app.use("/api/master/pg-recently-added", adminPgRecentlyAddedRoutes);
 app.use("/api/master/subscription/packages", subscriptionPackagesRoutes);
 app.use("/api/master/subscription/users", subscriptionUsersRoutes);
 app.use("/api/master/subscription/transactions", subscriptionTransactionsRoutes);

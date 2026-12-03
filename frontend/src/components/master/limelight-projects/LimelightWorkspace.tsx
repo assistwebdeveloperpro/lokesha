@@ -64,13 +64,13 @@ export default function LimelightWorkspace({ config, category }: LimelightWorksp
           onCancel={() => setIsAddConfirmOpen(false)}
           onConfirm={handleConfirmAdd}
         >
-          {pluralizeProjects(search.selected.size)} will go live on the landing page right away.
+          {pluralizeProjects(search.selected.size, config.itemName)} will go live on the landing page right away.
         </ConfirmDeleteModal>
       ) : null}
 
       {entryToRemove ? (
         <ConfirmDeleteModal
-          title={`Remove this project from ${name}?`}
+          title={`Remove this ${config.itemName ?? "project"} from ${name}?`}
           isDeleting={entriesState.isRemoving}
           confirmLabel="Remove"
           pendingLabel="Removing..."

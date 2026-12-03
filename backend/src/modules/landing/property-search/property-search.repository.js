@@ -41,6 +41,7 @@ const CARD_TYPE_COLUMNS = {
   pg: {
     ...FLOORED_CARD_COLUMNS,
     bedrooms: "t.bedrooms",
+    pgName: "t.pg_name",
     pgGender: "t.pg_gender",
     foodChargeType: "t.food_charge_type",
     pgPresentIn: "t.pg_present_in",
@@ -122,6 +123,7 @@ function selectCards(query, dbType) {
       firstOfGroup(typeColumns.propertyTransaction ?? "null::text", "property_transaction"),
       firstOfGroup(typeColumns.washrooms ?? "null::smallint", "washrooms"),
       firstOfGroup(typeColumns.carParkingCount ?? "null::smallint", "car_parking_count"),
+      firstOfGroup(typeColumns.pgName ?? "null::text", "pg_name"),
       firstOfGroup(typeColumns.pgGender ?? "null::text", "pg_gender"),
       firstOfGroup(typeColumns.foodChargeType ?? "null::text", "food_charge_type"),
       firstOfGroup(typeColumns.pgPresentIn ?? "null::text", "pg_present_in"),

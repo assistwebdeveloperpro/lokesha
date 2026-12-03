@@ -45,7 +45,7 @@ export default function LimelightCurrentGrid({ config, entriesState, onRequestRe
         <div className="flex w-full items-center justify-between gap-3 border-t border-slate-100 pt-3 sm:w-auto sm:justify-end sm:border-t-0 sm:pt-0">
           {!isLoading && !error ? (
             <span className="inline-flex min-w-0 items-center truncate rounded-full bg-sky-50 px-3 py-1.5 text-xs font-semibold text-sky-700 ring-1 ring-sky-200 sm:px-3.5 sm:text-sm">
-              {pluralizeProjects(entries.length)}
+              {pluralizeProjects(entries.length, config.itemName)}
               <span className="hidden sm:inline">&nbsp;in {name}</span>
             </span>
           ) : null}
@@ -63,7 +63,7 @@ export default function LimelightCurrentGrid({ config, entriesState, onRequestRe
 
       <div className="p-3 sm:p-6" aria-live="polite">
         {isLoading ? (
-          <LimelightEntriesSkeleton />
+          <LimelightEntriesSkeleton showPublishedTime={config.showPublishedTime} />
         ) : error ? (
           <div className="flex flex-col items-center rounded-2xl border border-slate-200/90 bg-white px-6 py-12 text-center shadow-sm">
             <p className="text-sm font-medium text-red-600" role="alert">
@@ -82,7 +82,7 @@ export default function LimelightCurrentGrid({ config, entriesState, onRequestRe
             dashed
             icon={Icon}
             title={`Nothing in ${name} yet`}
-            description="Search with the filters above, select projects and add them here to feature them on the landing page."
+            description={`Search with the filters above, select ${config.itemName ?? "project"}s and add them here to feature them on the landing page.`}
           />
         ) : (
           <ul className={`${LIMELIGHT_GRID_CLASS} property-filter-list`}>

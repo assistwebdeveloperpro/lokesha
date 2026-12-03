@@ -45,7 +45,7 @@ export default function LimelightFindProjects({ config, search, onRequestAdd }: 
 
       <div className="mt-5" aria-live="polite">
         {isLoading ? (
-          <LimelightResultsSkeleton />
+          <LimelightResultsSkeleton showPublishedTime={config.showPublishedTime} />
         ) : error ? (
           <div className="flex flex-col items-center rounded-2xl border border-slate-200/90 bg-white px-6 py-12 text-center shadow-sm">
             <p className="text-sm font-medium text-red-600" role="alert">
@@ -62,8 +62,8 @@ export default function LimelightFindProjects({ config, search, onRequestAdd }: 
         ) : items.length === 0 ? (
           <LimelightEmptyState
             icon={SearchX}
-            title="No matching projects found"
-            description="We couldn't find any published projects for these filters. Adjust or reset the filters and search again."
+            title={`No matching ${config.itemName ?? "project"}s found`}
+            description={`We couldn't find any published ${config.itemName ?? "project"}s for these filters. Adjust or reset the filters and search again.`}
           />
         ) : (
           <>
@@ -92,6 +92,7 @@ export default function LimelightFindProjects({ config, search, onRequestAdd }: 
 
       <LimelightSelectionBar
         count={selected.size}
+        itemName={config.itemName}
         addLabel={`Add to ${config.name}`}
         isAdding={isAdding}
         onAdd={onRequestAdd}

@@ -2,7 +2,8 @@
 
 import Link from "next/link";
 import type { ReactNode } from "react";
-import { Check, MapPin } from "lucide-react";
+import { Check, Clock, MapPin } from "lucide-react";
+import { formatTimeAgo } from "@/components/user/dashboard/notifications/formatTimeAgo";
 import { cn } from "@/lib/utils";
 import { buildPropertyDetailsUrl } from "@/lib/property-search-url/propertyDetailsUrl";
 import type { LimelightSearchResult } from "@/services/adminLimelightProjects.service";
@@ -68,9 +69,14 @@ export default function LimelightResultCard({ project, isSelected, onToggle }: L
             <MapPin className="h-4 w-4 shrink-0 text-sky-500" aria-hidden />
             <span className="truncate">{formatProjectLocation(project)}</span>
           </p>
-          <div className="mt-auto flex items-center justify-between gap-3 pt-2">
-            <p className="text-sm font-semibold text-slate-900">{formatProjectPrice(project)}</p>
-            <span className="h-6 w-6 shrink-0 sm:h-5 sm:w-5" aria-hidden />
+          <div className="mt-auto grid grid-cols-2 items-center gap-3 pr-9 pt-2 sm:pr-8">
+            <p className="truncate text-sm font-semibold text-slate-900">{formatProjectPrice(project)}</p>
+            {project.publishedAt ? (
+              <p className="flex min-w-0 items-center justify-end gap-1 text-end text-xs text-slate-500">
+                <Clock className="h-3 w-3 shrink-0 text-sky-500" aria-hidden />
+                <span className="truncate">{formatTimeAgo(project.publishedAt)}</span>
+              </p>
+            ) : null}
           </div>
         </div>
       </CardLink>

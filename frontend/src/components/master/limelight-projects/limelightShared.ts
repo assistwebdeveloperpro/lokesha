@@ -60,6 +60,14 @@ export const LISTED_BY_OPTIONS: DropdownOption[] = [
   { value: "lokesha_staff", label: "Lokesha Staff" },
 ];
 
+export const ALL_ROLES_LISTED_BY_OPTIONS: DropdownOption[] = [
+  { value: ALL, label: "All" },
+  { value: "buyer_owner_tenant", label: "Owner" },
+  { value: "agent", label: "Agent" },
+  { value: "builder", label: "Builder" },
+  { value: "lokesha_staff", label: "Lokesha Staff" },
+];
+
 export const LAUNCH_PERIOD_OPTIONS: DropdownOption[] = [
   { value: ALL, label: "Any time" },
   { value: "1-month", label: "Within 1 month" },
@@ -70,11 +78,13 @@ export const LAUNCH_PERIOD_OPTIONS: DropdownOption[] = [
   { value: "over-1-year", label: "More than 1 year" },
 ];
 
-const toLacRupees = (value: string) => (value.trim() === "" ? undefined : String(Math.round(Number(value) * LAC)));
+const toRupees = (value: string, unit: number) =>
+  value.trim() === "" ? undefined : String(Math.round(Number(value) * unit));
 const emptyToUndefined = (value: string) => (value.trim() === "" ? undefined : value.trim());
 const allToUndefined = (value: string) => (value === ALL ? undefined : value);
 
-export function toSearchQuery(filters: LimelightFilters, page: number): LimelightSearchQuery {
+// The price inputs are typed in lakhs unless the section says otherwise
+export function toSearchQuery(filters: LimelightFilters, page: number, priceUnit = LAC): LimelightSearchQuery {
   return {
     page,
     limit: LIMELIGHT_SEARCH_PAGE_SIZE,
@@ -84,8 +94,8 @@ export function toSearchQuery(filters: LimelightFilters, page: number): Limeligh
     builder: emptyToUndefined(filters.builder),
     propertyType: allToUndefined(filters.propertyType),
     bhk: allToUndefined(filters.bhk),
-    priceMin: toLacRupees(filters.priceMin),
-    priceMax: toLacRupees(filters.priceMax),
+    priceMin: toRupees(filters.priceMin, priceUnit),
+    priceMax: toRupees(filters.priceMax, priceUnit),
     possessionStatus: allToUndefined(filters.possessionStatus),
     listedBy: allToUndefined(filters.listedBy),
     launchPeriod: allToUndefined(filters.launchPeriod),
@@ -104,8 +114,8 @@ export function formatProjectPrice({ priceMin, priceMax }: LimelightProjectSumma
   return formatBudgetOption(priceMin, false);
 }
 
-export function pluralizeProjects(count: number): string {
-  return `${count} ${count === 1 ? "project" : "projects"}`;
+export function pluralizeProjects(count: number, noun = "project"): string {
+  return `${count} ${count === 1 ? noun : `${noun}s`}`;
 }
 
 export function moveItem<T>(items: T[], from: number, to: number): T[] {

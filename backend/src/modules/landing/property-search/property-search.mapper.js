@@ -113,7 +113,7 @@ function toListing(row, extras) {
   return {
     id: row.id,
     shortCode: encodeShortCode(row.listing_number),
-    title: row.project_name ?? row.society_name ?? row.title,
+    title: row.pg_name ?? row.project_name ?? row.society_name ?? row.title,
     subtitle: buildSubtitle(row, configurationBedrooms),
     categoryLabel: configurationBedrooms.length ? `${configurationBedrooms.join(", ")} BHK ${toSubTypeLabel(row)}` : toSubTypeLabel(row),
     imageUrl: pickMainImage(media.filter(({ category }) => category !== BROCHURE_CATEGORY)),

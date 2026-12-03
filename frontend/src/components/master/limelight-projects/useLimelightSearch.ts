@@ -8,8 +8,8 @@ import { DEFAULT_LIMELIGHT_FILTERS, pluralizeProjects, toSearchQuery, type Limel
 import type { ProjectSelectionConfig } from "./projectSelectionConfig";
 import { useAdminRequest } from "./useAdminRequest";
 
-const LOAD_ERROR = "We could not load the projects. Please try again.";
-const ADD_ERROR = "We could not add the projects. Please try again.";
+const LOAD_ERROR = "We could not load the search results. Please try again.";
+const ADD_ERROR = "We could not add your selection. Please try again.";
 
 type SearchState = { items: LimelightSearchResult[]; total: number };
 
@@ -22,7 +22,7 @@ export function useLimelightSearch(
   onAdded: () => void,
   category?: LimelightPropertyCategory
 ) {
-  const { name, api } = config;
+  const { name, api, itemName, priceUnit } = config;
   const { showToast } = useToast();
   const runRequest = useAdminRequest();
   const [draft, setDraft] = useState<LimelightFilters>(DEFAULT_LIMELIGHT_FILTERS);
@@ -39,7 +39,7 @@ export function useLimelightSearch(
   useEffect(() => {
     let cancelled = false;
 
-    const query = toSearchQuery(applied, page);
+    const query = toSearchQuery(applied, page, priceUnit);
     runRequest((token) => api.search(category ? { ...query, propertyType: category } : query, token))
       .then((response) => {
         if (cancelled || !response) return;
@@ -56,7 +56,7 @@ export function useLimelightSearch(
     return () => {
       cancelled = true;
     };
-  }, [api, applied, category, page, reloadToken, refreshKey, runRequest]);
+  }, [api, applied, category, page, priceUnit, reloadToken, refreshKey, runRequest]);
 
   const reload = useCallback(() => {
     setIsLoading(true);
@@ -100,7 +100,7 @@ export function useLimelightSearch(
       const added = await runRequest((token) => api.addProjects([...selected.keys()], token));
       if (!added) return false;
 
-      showToast(`${pluralizeProjects(added.added)} added to ${name}`);
+      showToast(`${pluralizeProjects(added.added, itemName)} added to ${name}`);
       clearSelection();
       reload();
       onAdded();

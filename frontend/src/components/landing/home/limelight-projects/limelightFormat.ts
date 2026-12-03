@@ -1,5 +1,6 @@
 import { formatSearchListingArea } from "@/components/landing/property-search/property-list/formatSearchListingArea";
 import { formatSearchListingPrice } from "@/components/landing/property-search/property-list/buildSearchListingFacts";
+import type { PublicSearchListing } from "@/components/landing/property-search/property-list/publicSearchListing.types";
 import { buildPropertyDetailsUrl } from "@/lib/property-search-url/propertyDetailsUrl";
 import type { LimelightProject } from "@/services/limelightProjects.service";
 
@@ -7,7 +8,7 @@ const EMPTY_VALUE = "—";
 
 export type LimelightCardDetail = { label: string; value: string };
 
-export function formatLimelightLocation({ locality, city }: LimelightProject): string {
+export function formatLimelightLocation({ locality, city }: PublicSearchListing): string {
   return [locality, city].filter(Boolean).join(", ");
 }
 
@@ -49,7 +50,7 @@ export function buildLimelightDetails(project: LimelightProject): LimelightCardD
 
 export const formatLimelightPrice = formatSearchListingPrice;
 
-export function buildLimelightDetailsHref(project: LimelightProject): string {
+export function buildLimelightDetailsHref(project: PublicSearchListing): string {
   return buildPropertyDetailsUrl({
     id: project.id,
     bedrooms: project.bedrooms,

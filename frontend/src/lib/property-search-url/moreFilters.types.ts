@@ -41,6 +41,7 @@ export type PropertySearchMoreFilters = {
   pantry?: boolean;
   cafeteria?: boolean;
   cornerShop?: boolean;
+  recentlyAdded?: boolean;
 };
 
 export const EMPTY_MORE_FILTERS: PropertySearchMoreFilters = {

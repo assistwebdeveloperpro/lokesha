@@ -55,6 +55,7 @@ const filterFields = {
   hasVideos: Joi.boolean(),
   priceNegotiable: Joi.boolean(),
   carParkingAvailable: Joi.boolean(),
+  recentlyAdded: Joi.boolean(),
   amenities: csvList(textItem),
   furnishingItems: csvList(textItem),
   facings: csvList(textItem),

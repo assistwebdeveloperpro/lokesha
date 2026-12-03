@@ -38,6 +38,11 @@ const TEXT_FIELDS: { key: TextKey; label: string; placeholder: string }[] = [
   { key: "locality", label: "Locality", placeholder: "e.g. Bopal" },
 ];
 
+const PRICE_FIELDS: { key: "priceMin" | "priceMax"; label: string; placeholder: string }[] = [
+  { key: "priceMin", label: "Min price", placeholder: "Min" },
+  { key: "priceMax", label: "Max price", placeholder: "Max" },
+];
+
 const SELECT_FIELDS: { key: SelectKey; label: string; options: DropdownOption[] }[] = [
   { key: "propertyType", label: "Property type", options: PROPERTY_TYPE_OPTIONS },
   { key: "possessionStatus", label: "Possession", options: POSSESSION_OPTIONS },
@@ -46,6 +51,7 @@ const SELECT_FIELDS: { key: SelectKey; label: string; options: DropdownOption[] 
 ];
 
 const isFieldEnabled = (key: SelectKey, config: ProjectSelectionConfig) => {
+  if (config.hideProjectFilters && (key === "propertyType" || key === "possessionStatus")) return false;
   if (key === "propertyType") return !config.showCategoryTabs && !config.fixedCategory;
   if (key === "listedBy") return config.showListedByFilter;
   if (key === "launchPeriod") return Boolean(config.showLaunchPeriodFilter);
@@ -65,7 +71,9 @@ export default function LimelightFilterPanel({
     onSearch();
   };
 
-  const selectFields = SELECT_FIELDS.filter(({ key }) => isFieldEnabled(key, config));
+  const selectFields = SELECT_FIELDS.filter(({ key }) => isFieldEnabled(key, config)).map((field) =>
+    field.key === "listedBy" && config.listedByOptions ? { ...field, options: config.listedByOptions } : field
+  );
   const hasOddSelects = selectFields.length % 2 === 1;
 
   return (
@@ -78,9 +86,11 @@ export default function LimelightFilterPanel({
           <Filter className="h-4 w-4" aria-hidden />
         </span>
         <div className="min-w-0">
-          <h2 className="font-display text-base font-bold text-slate-900 sm:text-lg">Find Projects</h2>
+          <h2 className="font-display text-base font-bold text-slate-900 sm:text-lg">
+            Find {config.itemName ?? "Project"}s
+          </h2>
           <p className="text-xs leading-snug text-slate-500 sm:text-sm">
-            Only published projects can be added to {config.name}
+            Only published {config.itemName ?? "project"}s can be added to {config.name}
           </p>
         </div>
       </div>
@@ -100,12 +110,32 @@ export default function LimelightFilterPanel({
               value={filters[key]}
               maxLength={150}
               autoComplete="off"
-              placeholder={placeholder}
+              placeholder={key === "keyword" ? (config.searchPlaceholder ?? placeholder) : placeholder}
               onChange={(event) => onChange({ ...filters, [key]: event.target.value })}
               className={`${inputClassName} ${key === "keyword" ? "focus:border-slate-200/90! focus:ring-0!" : ""}`}
             />
           </div>
         ))}
+
+        {config.showPriceFilter
+          ? PRICE_FIELDS.map(({ key, label, placeholder }) => (
+              <div key={key} className="col-span-1 min-w-0 sm:w-auto sm:min-w-36 sm:flex-1 xl:min-w-0">
+                <label htmlFor={`limelight-filter-${key}`} className="mb-1.5 block text-sm font-medium text-slate-700">
+                  {label} (₹)
+                </label>
+                <input
+                  id={`limelight-filter-${key}`}
+                  type="number"
+                  inputMode="numeric"
+                  min={0}
+                  value={filters[key]}
+                  placeholder={placeholder}
+                  onChange={(event) => onChange({ ...filters, [key]: event.target.value })}
+                  className={inputClassName}
+                />
+              </div>
+            ))
+          : null}
 
         {selectFields.map(({ key, label, options }, index) => (
           <div

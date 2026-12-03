@@ -2,6 +2,7 @@ import { pluralizeProjects } from "./limelightShared";
 
 type LimelightSelectionBarProps = {
   count: number;
+  itemName?: string;
   addLabel: string;
   isAdding: boolean;
   onAdd: () => void;
@@ -10,6 +11,7 @@ type LimelightSelectionBarProps = {
 
 export default function LimelightSelectionBar({
   count,
+  itemName,
   addLabel,
   isAdding,
   onAdd,
@@ -20,11 +22,11 @@ export default function LimelightSelectionBar({
   return (
     <div
       role="region"
-      aria-label="Selected projects"
+      aria-label={`Selected ${itemName ?? "project"}s`}
       className="sticky bottom-3 z-20 mt-5 flex flex-col gap-3 rounded-2xl border border-slate-200 bg-white p-3 shadow-xl sm:bottom-4 sm:flex-row sm:flex-wrap sm:items-center sm:justify-between sm:px-4 sm:py-3"
     >
       <p className="px-1 text-sm font-semibold text-slate-800" aria-live="polite">
-        {pluralizeProjects(count)} selected
+        {pluralizeProjects(count, itemName)} selected
       </p>
       <div className="grid grid-cols-2 gap-2.5 sm:flex sm:gap-3">
         <button

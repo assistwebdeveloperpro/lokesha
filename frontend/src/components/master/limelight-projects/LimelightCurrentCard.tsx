@@ -1,6 +1,7 @@
 "use client";
 
-import { ArrowLeft, ArrowRight, MapPin, Trash2 } from "lucide-react";
+import { ArrowLeft, ArrowRight, Clock, MapPin, Trash2 } from "lucide-react";
+import { formatTimeAgo } from "@/components/user/dashboard/notifications/formatTimeAgo";
 import type { LimelightEntry } from "@/services/adminLimelightProjects.service";
 import LimelightProjectThumb from "./LimelightProjectThumb";
 import { formatProjectLocation, formatProjectPrice } from "./limelightShared";
@@ -46,7 +47,15 @@ export default function LimelightCurrentCard({
           <MapPin className="h-4 w-4 shrink-0 text-sky-500" aria-hidden />
           <span className="truncate">{formatProjectLocation(entry)}</span>
         </p>
-        <p className="pt-1 text-sm font-semibold text-slate-900">{formatProjectPrice(entry)}</p>
+        <div className="grid grid-cols-2 items-center gap-3 pt-1">
+          <p className="truncate text-sm font-semibold text-slate-900">{formatProjectPrice(entry)}</p>
+          {entry.publishedAt ? (
+            <p className="flex min-w-0 items-center justify-end gap-1 text-end text-xs text-slate-500">
+              <Clock className="h-3 w-3 shrink-0 text-sky-500" aria-hidden />
+              <span className="truncate">{formatTimeAgo(entry.publishedAt)}</span>
+            </p>
+          ) : null}
+        </div>
 
         <div className="mt-auto flex items-center justify-between gap-2 pt-3">
           <div className="flex items-center gap-1.5">
