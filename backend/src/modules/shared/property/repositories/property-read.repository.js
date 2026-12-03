@@ -112,7 +112,8 @@ async function findAmenityOptions({ listingType, propertyType, subType }) {
 async function findOwnedProperty(id, userId) {
   const query = db("properties as p")
     .join("property_sub_types as st", "st.id", "p.property_sub_type_id")
-    .where({ "p.id": id });
+    .where({ "p.id": id })
+    .whereNull("p.deleted_at");
 
   if (userId) query.where("p.user_id", userId);
   return query.first("p.*", "st.slug as sub_type_slug");
@@ -130,6 +131,7 @@ async function findGroupSiblings(property) {
   return db("properties as p")
     .join("property_sub_types as st", "st.id", "p.property_sub_type_id")
     .where(scope)
+    .whereNull("p.deleted_at")
     .whereNot({ "p.id": property.id })
     .orderBy("p.listing_number", "asc")
     .select("p.*", "st.slug as sub_type_slug");

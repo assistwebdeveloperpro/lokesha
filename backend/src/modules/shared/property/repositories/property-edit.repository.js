@@ -25,7 +25,7 @@ const LISTING_CHILD_TABLES = [
 const scopeToOwner = (query, column, userId) => (userId ? query.where(column, userId) : query);
 
 async function propertyExistsForOwner(id, userId) {
-  const property = await scopeToOwner(db("properties").where({ id }), "user_id", userId).first("id");
+  const property = await scopeToOwner(db("properties").where({ id }).whereNull("deleted_at"), "user_id", userId).first("id");
   return Boolean(property);
 }
 
@@ -44,7 +44,7 @@ const LOCKED_COLUMNS = [
 ];
 
 const lockableProperties = (trx) =>
-  trx("properties as p").join("property_sub_types as st", "st.id", "p.property_sub_type_id");
+  trx("properties as p").join("property_sub_types as st", "st.id", "p.property_sub_type_id").whereNull("p.deleted_at");
 
 // Locks the row so concurrent edits and status changes run one at a time
 async function findPropertyForUpdate(trx, id, userId) {
@@ -124,17 +124,8 @@ async function restoreUpdatedAt(trx, id, updatedAt) {
   await trx("properties").where({ id }).update({ updated_at: updatedAt });
 }
 
-async function countProjectProperties(trx, projectId) {
-  const [{ count }] = await trx("properties").where({ builder_project_id: projectId }).count("id as count");
-  return Number(count);
-}
-
-async function deleteProperty(trx, id) {
-  await trx("properties").where({ id }).del();
-}
-
-async function deleteProject(trx, id) {
-  await trx("builder_projects").where({ id }).del();
+async function softDeleteProperty(trx, id) {
+  await trx("properties").where({ id }).update({ deleted_at: trx.fn.now() });
 }
 
 async function countMedia(trx, propertyId, { brochure }) {
@@ -183,9 +174,7 @@ module.exports = {
   deleteListingChildren,
   findContentSnapshot,
   restoreUpdatedAt,
-  countProjectProperties,
-  deleteProperty,
-  deleteProject,
+  softDeleteProperty,
   countMedia,
   countFloorPlans,
   insertMedia,

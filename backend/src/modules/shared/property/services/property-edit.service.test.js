@@ -346,40 +346,36 @@ describe("a post with several sub types", () => {
     expect(writeRepository.updatePropertyStatus).toHaveBeenCalledWith(mockTrx, SIBLING_ID, expect.objectContaining({ status: "closed" }));
   });
 
-  it("deletes every sub type and the folder of each", async () => {
+  it("soft deletes every sub type", async () => {
     await service.deleteProperty(user, PROPERTY_ID);
 
-    expect(editRepository.deleteProperty).toHaveBeenCalledWith(mockTrx, SIBLING_ID);
-    expect(filesService.removePropertyFolder).toHaveBeenCalledWith(SIBLING_ID);
+    expect(editRepository.softDeleteProperty).toHaveBeenCalledWith(mockTrx, PROPERTY_ID);
+    expect(editRepository.softDeleteProperty).toHaveBeenCalledWith(mockTrx, SIBLING_ID);
   });
 });
 
 describe("deleteProperty", () => {
-  it("deletes the row, then its folder", async () => {
+  it("marks the row deleted and keeps its files", async () => {
     await service.deleteProperty(user, PROPERTY_ID);
 
-    expect(editRepository.deleteProperty).toHaveBeenCalledWith(mockTrx, PROPERTY_ID);
-    expect(editRepository.deleteProject).not.toHaveBeenCalled();
-    expect(filesService.removePropertyFolder).toHaveBeenCalledWith(PROPERTY_ID);
+    expect(editRepository.softDeleteProperty).toHaveBeenCalledWith(mockTrx, PROPERTY_ID);
+    expect(filesService.removePropertyFolder).not.toHaveBeenCalled();
   });
 
-  it("deletes the builder project with its last listing only", async () => {
-    editRepository.findPropertyForUpdate.mockResolvedValue(locked({ builder_project_id: "bp-1" }));
+  it("closes a published listing before marking it deleted", async () => {
+    editRepository.findPropertyForUpdate.mockResolvedValue(locked({ status: "published" }));
 
-    editRepository.countProjectProperties.mockResolvedValue(1);
     await service.deleteProperty(user, PROPERTY_ID);
-    expect(editRepository.deleteProject).not.toHaveBeenCalled();
 
-    editRepository.countProjectProperties.mockResolvedValue(0);
-    await service.deleteProperty(user, PROPERTY_ID);
-    expect(editRepository.deleteProject).toHaveBeenCalledWith(mockTrx, "bp-1");
+    expect(writeRepository.updatePropertyStatus).toHaveBeenCalledWith(mockTrx, PROPERTY_ID, expect.objectContaining({ status: "closed" }));
+    expect(editRepository.softDeleteProperty).toHaveBeenCalledWith(mockTrx, PROPERTY_ID);
   });
 
-  it("does not touch files when the property is not found", async () => {
+  it("returns 404 when the property is not found", async () => {
     editRepository.findPropertyForUpdate.mockResolvedValue(undefined);
 
     await expect(service.deleteProperty(user, PROPERTY_ID)).rejects.toMatchObject({ statusCode: 404 });
-    expect(filesService.removePropertyFolder).not.toHaveBeenCalled();
+    expect(editRepository.softDeleteProperty).not.toHaveBeenCalled();
   });
 });
 

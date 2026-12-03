@@ -12,6 +12,7 @@ function escapeIlikePattern(value) {
 }
 
 function applyFilters(query, { status, listingType, propertyType, source, projectName, role, city, locality }) {
+  query.whereNull("p.deleted_at");
   if (status) query.where("p.status", status);
   else if (source !== "admin") query.whereIn("p.status", MANAGE_STATUSES);
   if (listingType) query.where("p.listing_type", listingType);

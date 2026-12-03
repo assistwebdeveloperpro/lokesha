@@ -2,7 +2,7 @@ const { db } = require("../../../../config/db");
 const readRepository = require("../../../shared/property/repositories/property-read.repository");
 
 function applyListFilters(query, userId, { status, listingType, propertyType }) {
-  query.where("p.user_id", userId);
+  query.where("p.user_id", userId).whereNull("p.deleted_at");
   if (status) query.where("p.status", status);
   if (listingType) query.where("p.listing_type", listingType);
   if (propertyType) query.where("p.property_type", propertyType);

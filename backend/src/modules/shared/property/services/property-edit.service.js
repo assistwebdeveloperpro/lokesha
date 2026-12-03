@@ -199,28 +199,18 @@ async function closeProperty(user, propertyId) {
 }
 
 async function deleteProperty(user, propertyId) {
-  const group = await db.transaction(async (trx) => {
-    const locked = await lockOwnedGroup(trx, propertyId, user);
+  await db.transaction(async (trx) => {
+    const group = await lockOwnedGroup(trx, propertyId, user);
 
-    for (const property of locked) {
+    for (const property of group) {
       assertCanChangeStatus(user, property);
-      await editRepository.deleteProperty(trx, property.id);
+      // A live listing is closed first, so it leaves the public site
+      if (property.status === "published") {
+        await changeStatus(trx, { propertyId: property.id, from: "published", to: "closed", actor: toActor(user) });
+      }
+      await editRepository.softDeleteProperty(trx, property.id);
     }
-    // The project goes with its last listing
-    const projectId = locked[0].builder_project_id;
-    if (projectId && (await editRepository.countProjectProperties(trx, projectId)) === 0) {
-      await editRepository.deleteProject(trx, projectId);
-    }
-    return locked;
   });
-
-  await Promise.all(
-    group.map(({ id }) =>
-      filesService.removePropertyFolder(id).catch((error) => {
-        console.error("Failed to remove property folder:", id, error.message);
-      })
-    )
-  );
 }
 
 async function assertCanAddFile(trx, propertyId, { kind, meta }) {
