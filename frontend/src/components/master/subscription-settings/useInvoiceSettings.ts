@@ -7,7 +7,7 @@ import {
   updateInvoiceSettings,
   type InvoiceSettings,
   type UpdateInvoiceSettingsInput,
-} from "@/services/adminSubscription.service";
+} from "@/services/master/adminSubscription.service";
 import { clearAdminSession, getAdminToken } from "@/services/adminSession";
 import { ApiError } from "@/services/apiClient";
 

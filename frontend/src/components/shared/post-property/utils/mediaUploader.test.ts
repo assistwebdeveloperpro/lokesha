@@ -1,6 +1,6 @@
 import { beforeEach, describe, expect, it, vi } from "vitest";
 
-vi.mock("@/services/property.service", () => ({
+vi.mock("@/services/shared/property.service", () => ({
   uploadDraftFile: vi.fn(),
   deleteDraftFile: vi.fn(),
   uploadPropertyMedia: vi.fn(),
@@ -16,7 +16,7 @@ import {
   uploadDraftFile,
   uploadPropertyFloorPlan,
   uploadPropertyMedia,
-} from "@/services/property.service";
+} from "@/services/shared/property.service";
 import { createDraftMediaUploader, createPropertyMediaUploader } from "./mediaUploader";
 
 const file = new File(["x"], "a.jpg", { type: "image/jpeg" });

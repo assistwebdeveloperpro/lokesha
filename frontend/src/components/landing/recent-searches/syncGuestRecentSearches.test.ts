@@ -1,5 +1,5 @@
 import { describe, expect, it, vi } from "vitest";
-import type { GuestSearchEntry } from "@/services/recentSearches.service";
+import type { GuestSearchEntry } from "@/services/shared/recentSearches.service";
 import { syncGuestRecentSearches, type GuestSyncDeps } from "./syncGuestRecentSearches";
 
 const entry = { searchUrl: "/x", searchedAt: "2026-11-18T10:00:00.000Z" } as GuestSearchEntry;

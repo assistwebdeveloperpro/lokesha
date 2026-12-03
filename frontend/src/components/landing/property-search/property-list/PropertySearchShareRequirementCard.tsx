@@ -37,7 +37,7 @@ import { ApiError } from "@/services/apiClient";
 import {
   submitPropertyRequirement,
   type PropertyRequirementPayload,
-} from "@/services/propertySearch.service";
+} from "@/services/landing/propertySearch.service";
 import { clearSession, getToken } from "@/services/session";
 import {
   ConnectSellerModal,

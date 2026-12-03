@@ -9,7 +9,7 @@ import {
   fetchSubscriptionOverview,
   type PurchasablePackage,
   type SubscriptionOverview,
-} from "@/services/userSubscription.service";
+} from "@/services/shared/userSubscription.service";
 
 const LOGIN_PATH = "/login";
 const LOAD_ERROR = "We could not load your subscription. Please try again.";

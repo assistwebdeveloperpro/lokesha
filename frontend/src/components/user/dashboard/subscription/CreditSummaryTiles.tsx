@@ -1,6 +1,6 @@
 import { CalendarClock, Layers, ListChecks, Ticket } from "lucide-react";
 import type { ComponentType } from "react";
-import type { SubscriptionOverview } from "@/services/userSubscription.service";
+import type { SubscriptionOverview } from "@/services/shared/userSubscription.service";
 import { formatDate, formatDaysLeft } from "./subscriptionShared";
 
 type Tile = { label: string; value: string; hint?: string; Icon: ComponentType<{ className?: string }>; accent: string; isDate?: boolean };

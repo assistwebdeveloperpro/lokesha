@@ -3,7 +3,7 @@
 import type { ReactNode } from "react";
 import ListPagination from "@/components/shared/ui/ListPagination";
 import type { PropertySearchCriteria } from "@/lib/property-search-url/searchUrl.types";
-import type { PublicOtherLocalityStats } from "@/services/propertySearch.service";
+import type { PublicOtherLocalityStats } from "@/services/landing/propertySearch.service";
 import { PropertySearchListExplorePrompt } from "./PropertySearchListExplorePrompt";
 import { PropertySearchListingCard } from "./PropertySearchListingCard";
 import type { PublicSearchListing } from "./publicSearchListing.types";

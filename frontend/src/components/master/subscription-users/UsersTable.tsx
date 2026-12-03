@@ -1,7 +1,7 @@
 import { Eye } from "lucide-react";
 import { formatRupees } from "@/lib/currency";
 import { ORDER_STATUS_TONES, formatDate } from "@/components/user/dashboard/subscription/subscriptionShared";
-import type { AdminUserRow } from "@/services/adminSubscription.service";
+import type { AdminUserRow } from "@/services/master/adminSubscription.service";
 import {
   PACKAGE_LABELS,
   USER_GRID_CLASS,

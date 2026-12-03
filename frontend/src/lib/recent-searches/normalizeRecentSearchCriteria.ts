@@ -1,5 +1,5 @@
 import type { PropertySearchCriteria } from "@/lib/property-search-url/searchUrl.types";
-import type { RecentSearchCriteria } from "@/services/recentSearches.service";
+import type { RecentSearchCriteria } from "@/services/shared/recentSearches.service";
 
 type Plain = Record<string, unknown>;
 

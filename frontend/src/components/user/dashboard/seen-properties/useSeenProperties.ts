@@ -3,7 +3,7 @@
 import { useRouter } from "next/navigation";
 import { useEffect, useState } from "react";
 import { ApiError } from "@/services/apiClient";
-import { fetchSeenProperties, type SeenProperty } from "@/services/seenProperties.service";
+import { fetchSeenProperties, type SeenProperty } from "@/services/shared/seenProperties.service";
 import { getToken } from "@/services/session";
 import { getLastPage, SEEN_PAGE_SIZE } from "./seenPropertiesShared";
 

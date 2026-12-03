@@ -4,7 +4,7 @@ import { useCallback, useEffect, useState } from "react";
 import {
   searchProperties,
   type PublicSearchResponse,
-} from "@/services/propertySearch.service";
+} from "@/services/landing/propertySearch.service";
 
 type SearchResult = {
   key: string;

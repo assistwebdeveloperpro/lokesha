@@ -4,7 +4,7 @@ import { BellOff, X } from "lucide-react";
 import { useEffect } from "react";
 import { useIsClient } from "@/hooks/useIsClient";
 import { createPortal } from "react-dom";
-import type { NotificationStatus, UserNotification } from "@/services/userNotifications.service";
+import type { NotificationStatus, UserNotification } from "@/services/shared/userNotifications.service";
 import NotificationItem from "./NotificationItem";
 import type { useNotifications } from "./useNotifications";
 

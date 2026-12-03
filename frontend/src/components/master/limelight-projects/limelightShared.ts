@@ -1,6 +1,6 @@
 import type { DropdownOption } from "@/components/shared/CustomDropdown";
 import { formatBudgetOption } from "@/components/landing/property-search/search-filter-bar/budgetOptions";
-import type { LimelightProjectSummary, LimelightSearchQuery } from "@/services/adminLimelightProjects.service";
+import type { LimelightProjectSummary, LimelightSearchQuery } from "@/services/master/adminLimelightProjects.service";
 
 export const LIMELIGHT_SEARCH_PAGE_SIZE = 12;
 export const ADMIN_LOGIN_PATH = "/backend/login";

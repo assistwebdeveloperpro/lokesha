@@ -8,7 +8,7 @@ import {
   sendLeadToLister,
   type AdminLead,
   type AdminLeadsQuery,
-} from "@/services/adminLeads.service";
+} from "@/services/master/adminLeads.service";
 import { ApiError } from "@/services/apiClient";
 import { applySentLead, DEFAULT_LEAD_FILTERS, LEADS_PAGE_SIZE, type LeadFilters } from "./leadsShared";
 

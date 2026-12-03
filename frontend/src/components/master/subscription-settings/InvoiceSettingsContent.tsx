@@ -4,7 +4,7 @@ import { AlertTriangle, CheckCircle2, FileText, Loader2 } from "lucide-react";
 import { useState } from "react";
 import FloatingInput from "@/components/shared/FloatingInput";
 import { useToast } from "@/components/shared/ui/ToastProvider";
-import type { InvoiceSettings } from "@/services/adminSubscription.service";
+import type { InvoiceSettings } from "@/services/master/adminSubscription.service";
 import InvoiceSettingsSkeleton from "./InvoiceSettingsSkeleton";
 import {
   buildNumberExample,

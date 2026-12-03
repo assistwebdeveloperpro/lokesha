@@ -1,4 +1,4 @@
-import { syncSeenProperties, type GuestSeenEntry } from "@/services/seenProperties.service";
+import { syncSeenProperties, type GuestSeenEntry } from "@/services/shared/seenProperties.service";
 import { clearGuestHistory, readGuestHistory } from "./guestSeenHistory";
 
 export type GuestSyncResult = "synced" | "skipped" | "failed";

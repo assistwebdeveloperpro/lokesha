@@ -2,7 +2,7 @@ import { Undo2 } from "lucide-react";
 import AdminDocumentDownloadButton from "@/components/master/subscription-actions/AdminDocumentDownloadButton";
 import { ORDER_STATUS_TONES, describeOrderQuantity, formatDateTime } from "@/components/user/dashboard/subscription/subscriptionShared";
 import { formatRupees } from "@/lib/currency";
-import type { PaymentRecord } from "@/services/userSubscription.service";
+import type { PaymentRecord } from "@/services/shared/userSubscription.service";
 
 type AdminPaymentsListProps = {
   payments: PaymentRecord[];

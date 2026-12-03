@@ -1,4 +1,4 @@
-import type { LedgerEntry } from "@/services/userSubscription.service";
+import type { LedgerEntry } from "@/services/shared/userSubscription.service";
 import { LEDGER_TONES, formatCreditChange, formatDateTimeWithSeconds } from "./subscriptionShared";
 
 function LedgerRow({ entry }: { entry: LedgerEntry }) {

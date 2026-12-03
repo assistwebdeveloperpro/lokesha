@@ -1,5 +1,5 @@
 import { CheckCheck, Clock, Loader2, Lock, Send } from "lucide-react";
-import type { AdminLead } from "@/services/adminLeads.service";
+import type { AdminLead } from "@/services/master/adminLeads.service";
 import { LEAD_LIMIT_REACHED_LABEL, LEAD_LIMIT_REACHED_MESSAGE, formatRelativeTime, getLeadSendState } from "./leadsShared";
 
 type LeadSendActionProps = {

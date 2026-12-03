@@ -3,8 +3,8 @@
 import { AlertTriangle } from "lucide-react";
 import { useState } from "react";
 import { formatRupees } from "@/lib/currency";
-import { refundOrder } from "@/services/adminSubscription.service";
-import type { OrderType } from "@/services/userSubscription.service";
+import { refundOrder } from "@/services/master/adminSubscription.service";
+import type { OrderType } from "@/services/shared/userSubscription.service";
 import { ActionModal, ReasonField } from "./ActionModal";
 import { validateRefund, type ActionErrors } from "./subscriptionActionsShared";
 import { useAdminActionRunner } from "./useAdminActionRunner";

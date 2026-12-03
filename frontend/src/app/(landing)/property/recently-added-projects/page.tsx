@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 import { RecentlyAddedProjectsContent } from "@/components/landing/recently-added-projects/RecentlyAddedProjectsContent";
 import Header from "@/components/shared/layout/Header";
-import type { LimelightProjectsFilters } from "@/services/limelightProjects.service";
+import type { LimelightProjectsFilters } from "@/services/landing/limelightProjects.service";
 import { buildPageMetadata } from "@/lib/seo/pageMetadata";
 
 export const metadata: Metadata = buildPageMetadata({

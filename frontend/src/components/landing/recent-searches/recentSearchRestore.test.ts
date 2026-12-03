@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
 import { EMPTY_MORE_FILTERS } from "@/lib/property-search-url/moreFilters.types";
 import { parseSearchUrl } from "@/lib/property-search-url/parseSearchUrl";
-import type { RecentSearchCriteria } from "@/services/recentSearches.service";
+import type { RecentSearchCriteria } from "@/services/shared/recentSearches.service";
 import { getRecentSearchHref } from "./recentSearchRestore";
 
 const buildCriteria = (overrides: Partial<RecentSearchCriteria> = {}): RecentSearchCriteria => ({

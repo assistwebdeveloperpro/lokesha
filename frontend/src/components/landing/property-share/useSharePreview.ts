@@ -2,7 +2,7 @@
 
 import { useEffect, useState } from "react";
 import { ApiError } from "@/services/apiClient";
-import { getPropertyShare, type PropertyShare } from "@/services/propertyShare.service";
+import { getPropertyShare, type PropertyShare } from "@/services/landing/propertyShare.service";
 
 const LOAD_ERROR = "We could not load this property. Please try again.";
 const UNAVAILABLE_ERROR = "This property is no longer available to share.";

@@ -3,8 +3,8 @@
 import { ArrowRight, Star } from "lucide-react";
 import Link from "next/link";
 import { useState } from "react";
-import { fetchAllFeaturedProjects } from "@/services/featuredProjects.service";
-import type { LimelightProjectsFilters } from "@/services/limelightProjects.service";
+import { fetchAllFeaturedProjects } from "@/services/landing/featuredProjects.service";
+import type { LimelightProjectsFilters } from "@/services/landing/limelightProjects.service";
 import { ProjectSlider } from "@/components/shared/ui/ProjectSlider";
 import { useSelectedProjects } from "../limelight-projects/useLimelightProjects";
 import { FeaturedCard } from "./FeaturedCard";

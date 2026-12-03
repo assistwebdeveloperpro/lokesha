@@ -1,4 +1,4 @@
-import type { DraftSummary } from "@/services/property.service";
+import type { DraftSummary } from "@/services/shared/property.service";
 import {
   FORM_STEPS,
   LISTING_TYPES,

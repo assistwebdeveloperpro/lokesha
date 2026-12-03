@@ -1,4 +1,4 @@
-import type { PublicAmenityItem } from "@/services/propertySearch.service";
+import type { PublicAmenityItem } from "@/services/landing/propertySearch.service";
 import type {
   PublicSearchListing,
   PublicSearchPostedBy,

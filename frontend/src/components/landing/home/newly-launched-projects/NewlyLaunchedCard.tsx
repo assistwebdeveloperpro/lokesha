@@ -4,7 +4,7 @@ import { Building2, IndianRupee, MapPin, Rocket, type LucideIcon } from "lucide-
 import Image from "next/image";
 import Link from "next/link";
 import { useState } from "react";
-import type { LimelightProject } from "@/services/limelightProjects.service";
+import type { LimelightProject } from "@/services/landing/limelightProjects.service";
 import {
   buildLimelightDetailsHref,
   formatLimelightLocation,

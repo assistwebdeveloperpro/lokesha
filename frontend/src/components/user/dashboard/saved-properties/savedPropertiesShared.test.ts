@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import type { SavedProperty, SavedPropertyListing } from "@/services/savedProperties.service";
+import type { SavedProperty, SavedPropertyListing } from "@/services/shared/savedProperties.service";
 import {
   getPageAfterRemoval,
   getSavedImages,

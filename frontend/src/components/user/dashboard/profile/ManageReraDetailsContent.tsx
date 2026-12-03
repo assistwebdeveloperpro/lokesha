@@ -23,7 +23,7 @@ import {
   getReraDetails,
   updateReraDetail,
   type ReraDetail,
-} from "@/services/userRera.service";
+} from "@/services/user/userRera.service";
 
 function toReraEntry(detail: ReraDetail): ReraEntry {
   return {

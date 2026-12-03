@@ -1,5 +1,5 @@
 import { formatRupees } from "@/lib/currency";
-import type { PaymentRecord } from "@/services/userSubscription.service";
+import type { PaymentRecord } from "@/services/shared/userSubscription.service";
 import InvoiceDownloadButton from "./InvoiceDownloadButton";
 import { PAYMENT_GRID_CLASS, PAYMENT_TABLE_COLUMNS, PAYMENT_TABLE_MIN_WIDTH_CLASS } from "./paymentsTableLayout";
 import { ORDER_STATUS_TONES, describeOrderQuantity, formatDateTime, getOrderTitle } from "./subscriptionShared";

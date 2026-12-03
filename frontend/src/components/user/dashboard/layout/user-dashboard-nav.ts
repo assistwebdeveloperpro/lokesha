@@ -20,7 +20,7 @@ import {
   UserRound,
   Users,
 } from "lucide-react";
-import type { Role } from "@/services/auth.service";
+import type { Role } from "@/services/shared/auth.service";
 
 export type UserDashboardNavChild = {
   label: string;

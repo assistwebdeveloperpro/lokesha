@@ -1,7 +1,7 @@
 import type { DropdownOption } from "@/components/shared/CustomDropdown";
 import { PROPERTY_DETAILS_BASE } from "@/lib/property-search-url/propertyDetailsUrl";
 import { toUrlSegment } from "@/lib/property-search-url/slug";
-import type { AdminLead, SentLeadResult } from "@/services/adminLeads.service";
+import type { AdminLead, SentLeadResult } from "@/services/master/adminLeads.service";
 
 export const LEADS_PATH = "/backend/leads";
 export const LEAD_QUERY_PARAM = "lead";

@@ -4,7 +4,7 @@ import { FileClock, Trash2 } from "lucide-react";
 import Link from "next/link";
 import { useState } from "react";
 import ConfirmDeleteModal from "@/components/shared/ui/ConfirmDeleteModal";
-import type { DraftSummary } from "@/services/property.service";
+import type { DraftSummary } from "@/services/shared/property.service";
 import { FORM_STEPS } from "../config/postPropertyForm.shared";
 import { usePostPropertyMode } from "../config/postPropertyMode";
 import { getDraftSubtitle, getDraftTitle, getResumeHref } from "../utils/draftListLabels";

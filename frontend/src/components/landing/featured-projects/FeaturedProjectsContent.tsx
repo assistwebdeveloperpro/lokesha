@@ -1,8 +1,8 @@
 "use client";
 
 import { Star } from "lucide-react";
-import { fetchFeaturedProjects } from "@/services/featuredProjects.service";
-import type { LimelightProjectsFilters } from "@/services/limelightProjects.service";
+import { fetchFeaturedProjects } from "@/services/landing/featuredProjects.service";
+import type { LimelightProjectsFilters } from "@/services/landing/limelightProjects.service";
 import {
   LimelightProjectsContent,
   type ProjectsPageConfig,

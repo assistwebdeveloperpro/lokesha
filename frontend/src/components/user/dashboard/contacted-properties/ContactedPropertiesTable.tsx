@@ -15,7 +15,7 @@ import {
   humanizeSlug,
   isSearchListing,
 } from "@/components/user/dashboard/shared/propertyActivityShared";
-import type { ContactedProperty } from "@/services/userContactedProperties.service";
+import type { ContactedProperty } from "@/services/user/userContactedProperties.service";
 import {
   CONTACTED_GRID_CLASS,
   CONTACTED_TABLE_COLUMNS,

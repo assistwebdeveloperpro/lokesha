@@ -4,7 +4,7 @@ import { useRouter } from "next/navigation";
 import { useCallback, useEffect, useState } from "react";
 import { clearAdminSession, getAdminToken } from "@/services/adminSession";
 import { ApiError } from "@/services/apiClient";
-import { getReviewProperty, type ReviewDetailResponse } from "@/services/propertyReview.service";
+import { getReviewProperty, type ReviewDetailResponse } from "@/services/master/propertyReview.service";
 
 const LOGIN_PATH = "/backend/login";
 const LOAD_ERROR = "We could not load this property. Please try again.";

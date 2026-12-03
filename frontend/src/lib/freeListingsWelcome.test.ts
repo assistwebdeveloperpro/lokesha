@@ -3,7 +3,7 @@ import { buildFreeListingsWelcome, loadFreeListingsWelcome } from "./freeListing
 
 const mocks = vi.hoisted(() => ({ fetchCreditAvailability: vi.fn() }));
 
-vi.mock("@/services/userSubscription.service", () => ({ fetchCreditAvailability: mocks.fetchCreditAvailability }));
+vi.mock("@/services/shared/userSubscription.service", () => ({ fetchCreditAvailability: mocks.fetchCreditAvailability }));
 
 describe("buildFreeListingsWelcome", () => {
   it("states how many free listings the user has", () => {

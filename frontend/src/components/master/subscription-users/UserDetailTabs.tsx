@@ -5,8 +5,8 @@ import CreditLedgerList from "@/components/user/dashboard/subscription/CreditLed
 import { CreditLedgerSkeleton } from "@/components/user/dashboard/subscription/PackageUsageSkeletons";
 import SubscriptionHistoryList from "@/components/user/dashboard/subscription/SubscriptionHistoryList";
 import SubscriptionHistorySkeleton from "@/components/user/dashboard/subscription/SubscriptionHistorySkeleton";
-import { fetchUserActions, fetchUserLedger, fetchUserPayments, fetchUserSubscriptionHistory } from "@/services/adminSubscription.service";
-import type { PaymentRecord } from "@/services/userSubscription.service";
+import { fetchUserActions, fetchUserLedger, fetchUserPayments, fetchUserSubscriptionHistory } from "@/services/master/adminSubscription.service";
+import type { PaymentRecord } from "@/services/shared/userSubscription.service";
 import AdminActionsList from "./AdminActionsList";
 import AdminPaymentsList from "./AdminPaymentsList";
 import { ActionsListSkeleton, PaymentsListSkeleton } from "./UserDetailSkeletons";

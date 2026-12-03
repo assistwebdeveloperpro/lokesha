@@ -6,7 +6,7 @@ import { createPortal } from "react-dom";
 import { authOtpDigitClassName } from "@/components/shared/auth/authForm.styles";
 import { useToast } from "@/components/shared/ui/ToastProvider";
 import { ApiError } from "@/services/apiClient";
-import { connectSeller, verifyOtp } from "@/services/auth.service";
+import { connectSeller, verifyOtp } from "@/services/shared/auth.service";
 import { setSession } from "@/services/session";
 
 const OTP_LENGTH = 4;

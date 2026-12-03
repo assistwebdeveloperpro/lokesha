@@ -17,7 +17,7 @@ import MathCaptcha, { type MathCaptchaHandle } from "@/components/shared/auth/Ma
 import { validateWithSchema } from "@/lib/validation/joi";
 import { signupSchema } from "@/lib/validation/schemas/auth.schema";
 import { ApiError } from "@/services/apiClient";
-import { signup } from "@/services/auth.service";
+import { signup } from "@/services/shared/auth.service";
 import { setRedirectToast } from "@/components/shared/ui/redirectToast";
 import { useToast } from "@/components/shared/ui/ToastProvider";
 

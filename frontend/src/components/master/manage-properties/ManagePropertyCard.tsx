@@ -27,7 +27,7 @@ import {
   getStatusAction,
   getSubtitle,
 } from "@/components/user/dashboard/manage-properties/managePropertiesShared";
-import type { ManageListItem } from "@/services/adminManageProperties.service";
+import type { ManageListItem } from "@/services/master/adminManageProperties.service";
 import { getAssetUrl } from "@/services/apiClient";
 
 const EDIT_PATH = "/backend/properties/post-property";

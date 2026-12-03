@@ -1,7 +1,7 @@
 import { formatSearchListingPrice } from "@/components/landing/property-search/property-list/buildSearchListingFacts";
 import type { PublicSearchListing } from "@/components/landing/property-search/property-list/publicSearchListing.types";
 import type { ShareListItem } from "@/components/landing/property-share/SharePropertiesModal";
-import type { SavedProperty, SavedPropertyListing } from "@/services/savedProperties.service";
+import type { SavedProperty, SavedPropertyListing } from "@/services/shared/savedProperties.service";
 
 export const SAVED_PAGE_SIZE = 12;
 

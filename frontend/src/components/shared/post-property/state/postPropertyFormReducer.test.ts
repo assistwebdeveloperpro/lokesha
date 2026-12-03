@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import type { PropertyMedia } from "@/services/property.service";
+import type { PropertyMedia } from "@/services/shared/property.service";
 import {
   DEFAULT_RENT_AGE_OF_CONSTRUCTION,
   RESIDENTIAL_SUB_TYPES,

@@ -1,5 +1,5 @@
 import { formatPriceAmount } from "@/components/user/dashboard/manage-properties/managePropertiesShared";
-import type { PayloadFields, PropertyListingPayload, PropertyMediaFileDto } from "@/services/property.service";
+import type { PayloadFields, PropertyListingPayload, PropertyMediaFileDto } from "@/services/shared/property.service";
 
 export type FactRow = { label: string; value: string };
 

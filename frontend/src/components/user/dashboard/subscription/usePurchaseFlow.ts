@@ -8,7 +8,7 @@ import {
   requestQuote,
   type PurchasablePackage,
   type SubscriptionQuote,
-} from "@/services/userSubscription.service";
+} from "@/services/shared/userSubscription.service";
 import {
   calculatePreview,
   clampQuantity,

@@ -2,7 +2,7 @@
 
 import { useState } from "react";
 import FloatingInput from "@/components/shared/FloatingInput";
-import { giftCredits } from "@/services/adminSubscription.service";
+import { giftCredits } from "@/services/master/adminSubscription.service";
 import { ActionModal, ReasonField } from "./ActionModal";
 import { toWholeNumber, validateGift, type ActionErrors } from "./subscriptionActionsShared";
 import { useAdminActionRunner } from "./useAdminActionRunner";

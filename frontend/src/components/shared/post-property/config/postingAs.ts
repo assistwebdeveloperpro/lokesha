@@ -1,4 +1,4 @@
-import type { Role } from "@/services/auth.service";
+import type { Role } from "@/services/shared/auth.service";
 
 export type PostingAsId = "buyer_owner_tenant" | "agent" | "builder";
 

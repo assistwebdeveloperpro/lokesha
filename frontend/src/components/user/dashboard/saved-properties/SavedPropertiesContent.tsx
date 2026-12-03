@@ -4,7 +4,7 @@ import { Heart, Share2 } from "lucide-react";
 import { useCallback, useState } from "react";
 import { SharePropertiesModal } from "@/components/landing/property-share/SharePropertiesModal";
 import ListPagination from "@/components/shared/ui/ListPagination";
-import type { SavedProperty } from "@/services/savedProperties.service";
+import type { SavedProperty } from "@/services/shared/savedProperties.service";
 import SavedPropertiesEmptyState from "./SavedPropertiesEmptyState";
 import SavedPropertiesShareBar from "./SavedPropertiesShareBar";
 import SavedPropertiesSkeleton from "./SavedPropertiesSkeleton";

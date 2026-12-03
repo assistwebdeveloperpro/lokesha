@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import type { AdminLead } from "@/services/adminLeads.service";
+import type { AdminLead } from "@/services/master/adminLeads.service";
 import { applySentLead, getLeadSendState } from "./leadsShared";
 
 const lead = (overrides: Partial<Parameters<typeof getLeadSendState>[0]> = {}) => ({

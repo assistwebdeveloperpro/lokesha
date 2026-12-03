@@ -10,7 +10,7 @@ import {
   getReviewProperties,
   rejectReviewProperty,
   type ReviewListItem,
-} from "@/services/propertyReview.service";
+} from "@/services/master/propertyReview.service";
 import { PAGE_SIZE } from "./reviewPropertiesShared";
 
 // Decided listings move to manage properties, so only pending ones are reviewed here

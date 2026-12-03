@@ -1,4 +1,4 @@
-import type { InvoiceSettings, UpdateInvoiceSettingsInput } from "@/services/adminSubscription.service";
+import type { InvoiceSettings, UpdateInvoiceSettingsInput } from "@/services/master/adminSubscription.service";
 
 export type SettingsFormState = {
   legalName: string;

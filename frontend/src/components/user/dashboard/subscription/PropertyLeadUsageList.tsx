@@ -1,7 +1,7 @@
 import { AlertTriangle, ArrowUpRight, Building2, CalendarClock, CircleCheck, Gauge, Hash, Inbox, PlusCircle, Target } from "lucide-react";
 import type { ComponentType } from "react";
 import Link from "next/link";
-import type { PropertyLeadUsage } from "@/services/userSubscription.service";
+import type { PropertyLeadUsage } from "@/services/shared/userSubscription.service";
 import { canBuyMoreLeads, formatDate } from "./subscriptionShared";
 
 const UPGRADE_PATH = "/user/subscription/subscribed-services#buy-standard";

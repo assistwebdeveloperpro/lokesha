@@ -4,7 +4,7 @@ import { useRouter } from "next/navigation";
 import { useEffect, useRef, useState } from "react";
 import { ApiError } from "@/services/apiClient";
 import { getToken } from "@/services/session";
-import { fetchUserLeads, type UserLead } from "@/services/userLeads.service";
+import { fetchUserLeads, type UserLead } from "@/services/user/userLeads.service";
 import { LEADS_PAGE_SIZE } from "./leadsShared";
 
 const LOGIN_PATH = "/login";

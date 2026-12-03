@@ -2,7 +2,7 @@
 
 import { useEffect, useState } from "react";
 import { ApiError } from "@/services/apiClient";
-import { getPropertyById, type PropertyDetailResponse } from "@/services/property.service";
+import { getPropertyById, type PropertyDetailResponse } from "@/services/shared/property.service";
 import { usePostPropertyMode } from "../config/postPropertyMode";
 
 type LoadResult = { id: string; detail: PropertyDetailResponse | null; error: string };

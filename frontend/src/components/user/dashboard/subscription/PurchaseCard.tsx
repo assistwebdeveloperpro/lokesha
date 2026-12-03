@@ -1,4 +1,4 @@
-import type { PurchasablePackage } from "@/services/userSubscription.service";
+import type { PurchasablePackage } from "@/services/shared/userSubscription.service";
 import CheckoutPanel from "./CheckoutPanel";
 import StandardPackageCard from "./StandardPackageCard";
 import type { usePurchaseFlow } from "./usePurchaseFlow";

@@ -3,8 +3,8 @@
 import { ArrowRight, Clock } from "lucide-react";
 import Link from "next/link";
 import { useState } from "react";
-import { fetchAllRecentlyAddedProjects } from "@/services/recentlyAddedProjects.service";
-import type { LimelightProjectsFilters } from "@/services/limelightProjects.service";
+import { fetchAllRecentlyAddedProjects } from "@/services/landing/recentlyAddedProjects.service";
+import type { LimelightProjectsFilters } from "@/services/landing/limelightProjects.service";
 import { ProjectSlider } from "@/components/shared/ui/ProjectSlider";
 import { useSelectedProjects } from "../limelight-projects/useLimelightProjects";
 import { RecentlyAddedCard } from "./RecentlyAddedCard";

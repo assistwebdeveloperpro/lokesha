@@ -6,7 +6,7 @@ import { useState, type MouseEvent } from "react";
 import { useHeaderCity } from "@/components/shared/layout/city-selector/useHeaderCity";
 import { buildSearchUrl } from "@/lib/property-search-url/buildSearchUrl";
 import { toSearchApiQuery } from "@/lib/property-search-url/toSearchApiQuery";
-import { searchProperties } from "@/services/propertySearch.service";
+import { searchProperties } from "@/services/landing/propertySearch.service";
 import { ProjectSlider } from "@/components/shared/ui/ProjectSlider";
 import { useLandingUrlCriteria } from "../limelight-projects/useLandingUrlCriteria";
 import { ResidentialCategoryCard } from "../residential-properties/ResidentialCategoryCard";

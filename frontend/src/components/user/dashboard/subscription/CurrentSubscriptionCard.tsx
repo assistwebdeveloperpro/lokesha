@@ -1,6 +1,6 @@
 import { CalendarDays, Crown, Gift, Users } from "lucide-react";
 import type { ReactNode } from "react";
-import type { UserSubscription } from "@/services/userSubscription.service";
+import type { UserSubscription } from "@/services/shared/userSubscription.service";
 import { SOURCE_LABELS, formatDate, formatDaysLeft, plural } from "./subscriptionShared";
 
 const URGENT_DAYS = 7;

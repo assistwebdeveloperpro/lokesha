@@ -28,7 +28,7 @@ import type {
   PropertyListingPayload,
   PropertyMediaFileDto,
   PropertyPayload,
-} from "@/services/property.service";
+} from "@/services/shared/property.service";
 import { getBhkAreaTabKey } from "../builder/bhkAreaDetails";
 import type { PostingAsId } from "../config/postingAs";
 import {

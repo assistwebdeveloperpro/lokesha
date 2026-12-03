@@ -1,5 +1,5 @@
 import { getLeadsHref } from "@/components/user/dashboard/leads/leadsShared";
-import type { UserNotification } from "@/services/userNotifications.service";
+import type { UserNotification } from "@/services/shared/userNotifications.service";
 
 const LEAD_RECEIVED_TYPE = "lead_received";
 

@@ -1,4 +1,4 @@
-import { fetchCreditAvailability } from "@/services/userSubscription.service";
+import { fetchCreditAvailability } from "@/services/shared/userSubscription.service";
 
 // The count comes from the account, because the admin can change how many free listings a new user gets
 export function buildFreeListingsWelcome(available: number): string | null {

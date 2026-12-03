@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import type { ReportsOverview } from "@/services/adminSubscription.service";
+import type { ReportsOverview } from "@/services/master/adminSubscription.service";
 import { buildReportGroups, describeRange } from "./reportsShared";
 
 const overview: ReportsOverview = {

@@ -1,6 +1,6 @@
 import { MapPin } from "lucide-react";
 import Link from "next/link";
-import type { TopLocality } from "@/services/topLocalities.service";
+import type { TopLocality } from "@/services/landing/topLocalities.service";
 
 type TopLocalityCardProps = {
   locality: TopLocality;

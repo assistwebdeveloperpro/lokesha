@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import type { LimelightProject } from "@/services/limelightProjects.service";
+import type { LimelightProject } from "@/services/landing/limelightProjects.service";
 import { buildLimelightDetails, formatLimelightLocation } from "./limelightFormat";
 
 const project = {

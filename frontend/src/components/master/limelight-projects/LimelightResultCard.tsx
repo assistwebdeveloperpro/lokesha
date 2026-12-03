@@ -6,7 +6,7 @@ import { Check, Clock, MapPin } from "lucide-react";
 import { formatTimeAgo } from "@/components/user/dashboard/notifications/formatTimeAgo";
 import { cn } from "@/lib/utils";
 import { buildPropertyDetailsUrl } from "@/lib/property-search-url/propertyDetailsUrl";
-import type { LimelightSearchResult } from "@/services/adminLimelightProjects.service";
+import type { LimelightSearchResult } from "@/services/master/adminLimelightProjects.service";
 import LimelightProjectThumb from "./LimelightProjectThumb";
 import { formatProjectLocation, formatProjectPrice } from "./limelightShared";
 

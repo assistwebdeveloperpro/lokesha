@@ -3,7 +3,7 @@
 import { AlertTriangle, Loader2, Plus, Trash2, X } from "lucide-react";
 import { useEffect, useMemo, useState } from "react";
 import FloatingInput from "@/components/shared/FloatingInput";
-import type { SubscriptionPackage } from "@/services/adminSubscription.service";
+import type { SubscriptionPackage } from "@/services/master/adminSubscription.service";
 import type { SavePackageResult } from "./useSubscriptionPackages";
 import {
   MAX_BENEFITS,

@@ -7,7 +7,7 @@ import {
   fetchPropertyLeadUsage,
   type PropertyLeadUsage,
   type SubscriptionOverview,
-} from "@/services/userSubscription.service";
+} from "@/services/shared/userSubscription.service";
 import BuyMoreLeadsModal from "./BuyMoreLeadsModal";
 import CreditLedgerList from "./CreditLedgerList";
 import CreditSummaryTiles from "./CreditSummaryTiles";

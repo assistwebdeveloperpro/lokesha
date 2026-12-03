@@ -1,8 +1,8 @@
 "use client";
 
 import { Clock } from "lucide-react";
-import { fetchRecentlyAddedProjects } from "@/services/recentlyAddedProjects.service";
-import type { LimelightProjectsFilters } from "@/services/limelightProjects.service";
+import { fetchRecentlyAddedProjects } from "@/services/landing/recentlyAddedProjects.service";
+import type { LimelightProjectsFilters } from "@/services/landing/limelightProjects.service";
 import {
   LimelightProjectsContent,
   type ProjectsPageConfig,

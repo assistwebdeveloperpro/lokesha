@@ -2,7 +2,7 @@
 
 import { useRouter } from "next/navigation";
 import { useCallback, useEffect, useState } from "react";
-import { fetchSubscriptionUsers, type AdminUserRow } from "@/services/adminSubscription.service";
+import { fetchSubscriptionUsers, type AdminUserRow } from "@/services/master/adminSubscription.service";
 import { clearAdminSession, getAdminToken } from "@/services/adminSession";
 import { ApiError } from "@/services/apiClient";
 import { DEFAULT_USER_FILTERS, toUsersQuery, type UserFilters } from "./usersShared";

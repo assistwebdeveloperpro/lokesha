@@ -1,4 +1,4 @@
-import type { Role } from "./auth.service";
+import type { Role } from "./shared/auth.service";
 
 const TOKEN_KEY = "lokesha_user_token";
 const ROLE_KEY = "lokesha_user_role";

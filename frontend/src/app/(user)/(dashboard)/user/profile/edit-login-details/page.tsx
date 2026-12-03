@@ -7,7 +7,7 @@ import { useRouter } from "next/navigation";
 import { useAuth } from "@/hooks/useAuth";
 import { useToast } from "@/components/shared/ui/ToastProvider";
 import { ApiError } from "@/services/apiClient";
-import { getProfileDetails, updateLoginDetails } from "@/services/userProfile.service";
+import { getProfileDetails, updateLoginDetails } from "@/services/user/userProfile.service";
 
 const USER_TYPE_LABELS: Record<string, string> = {
   buyer_owner_tenant: "Buyer/Owner/Tenant",

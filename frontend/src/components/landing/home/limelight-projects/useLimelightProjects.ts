@@ -5,7 +5,7 @@ import {
   fetchAllLimelightProjects,
   type LimelightProject,
   type LimelightProjectsFilters,
-} from "@/services/limelightProjects.service";
+} from "@/services/landing/limelightProjects.service";
 import type { LandingCategory } from "@/lib/property-search-url/landingUrl.config";
 import { useLandingUrlCriteria } from "./useLandingUrlCriteria";
 

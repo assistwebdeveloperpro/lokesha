@@ -9,7 +9,7 @@ import {
   type ContactedAvailability,
   type ContactedProperty,
   type ContactedPropertiesSummary,
-} from "@/services/userContactedProperties.service";
+} from "@/services/user/userContactedProperties.service";
 import { CONTACTED_PAGE_SIZE } from "./contactedPropertiesShared";
 
 const LOGIN_PATH = "/login";

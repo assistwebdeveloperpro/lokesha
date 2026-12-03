@@ -11,7 +11,7 @@ import {
 } from "@/components/shared/auth/authForm.styles";
 import AuthFormHeading from "@/components/shared/auth/AuthFormHeading";
 import { consumePostLoginRedirect } from "@/lib/postLoginRedirect";
-import { verifyOtp } from "@/services/auth.service";
+import { verifyOtp } from "@/services/shared/auth.service";
 import { getDefaultUserDashboardRoute } from "@/components/user/dashboard/layout/user-dashboard-nav";
 import { setSession } from "@/services/session";
 import { useToast } from "@/components/shared/ui/ToastProvider";

@@ -10,7 +10,7 @@ import CreditSummaryTiles from "@/components/user/dashboard/subscription/CreditS
 import CurrentSubscriptionCard from "@/components/user/dashboard/subscription/CurrentSubscriptionCard";
 import { formatDate } from "@/components/user/dashboard/subscription/subscriptionShared";
 import { cn } from "@/lib/utils";
-import type { PaymentRecord, UserSubscription } from "@/services/userSubscription.service";
+import type { PaymentRecord, UserSubscription } from "@/services/shared/userSubscription.service";
 import { ActionsTab, CreditsTab, PaymentsTab, SubscriptionsTab } from "./UserDetailTabs";
 import { UserDetailSkeleton } from "./UserDetailSkeletons";
 import { useUserDetail } from "./useUserDetail";

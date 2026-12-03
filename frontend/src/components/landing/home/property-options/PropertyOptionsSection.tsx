@@ -4,13 +4,13 @@ import { ChevronDown, ChevronUp, ListChecks } from "lucide-react";
 import { useMemo, useState } from "react";
 import { useHeaderCity } from "@/components/shared/layout/city-selector/useHeaderCity";
 import { ProjectSlider } from "@/components/shared/ui/ProjectSlider";
-import type { TopLocalitiesScope } from "@/services/topLocalities.service";
+import type { TopLocalitiesScope } from "@/services/landing/topLocalities.service";
 import { useLandingUrlCriteria } from "../limelight-projects/useLandingUrlCriteria";
 import { useTopLocalities } from "../top-localities/useTopLocalities";
 import { PropertyOptionsColumn } from "./PropertyOptionsColumn";
 import { PropertyOptionsSkeleton } from "./PropertyOptionsSkeleton";
 import { SLIDE_COLUMN_CLASS_NAME } from "./propertyOptionsSlider.shared";
-import { PG_FOOD_AVAILABLE_OPTIONS } from "../pg-type-cards/pgTypeCategories";
+import { PG_FOOD_AVAILABLE_OPTIONS } from "../pg/type-cards/pgTypeCategories";
 import {
   buildCommercialOptionsColumns,
   buildPgOptionsColumns,

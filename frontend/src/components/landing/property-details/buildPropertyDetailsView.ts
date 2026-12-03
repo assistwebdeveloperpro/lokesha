@@ -23,7 +23,7 @@ import type {
   PublicPropertyDetails,
   PublicPropertyProject,
   PublicPropertyVariant,
-} from "@/services/propertySearch.service";
+} from "@/services/landing/propertySearch.service";
 import { formatPropertyConfigurationLabel } from "./propertyDetailsConfigurationLabel";
 import { resolveCarParkingLabel } from "./propertyDetailsCarParking";
 import { normalizePropertyGalleryCategories } from "./propertyDetailsGallery.utils";

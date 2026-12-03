@@ -2,7 +2,7 @@
 
 import { ArrowLeft, ArrowRight, Clock, MapPin, Trash2 } from "lucide-react";
 import { formatTimeAgo } from "@/components/user/dashboard/notifications/formatTimeAgo";
-import type { LimelightEntry } from "@/services/adminLimelightProjects.service";
+import type { LimelightEntry } from "@/services/master/adminLimelightProjects.service";
 import LimelightProjectThumb from "./LimelightProjectThumb";
 import { formatProjectLocation, formatProjectPrice } from "./limelightShared";
 

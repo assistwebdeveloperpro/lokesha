@@ -1,6 +1,6 @@
 import { AlertTriangle, CheckCircle2, Clock, Info, XCircle } from "lucide-react";
 import type { ComponentType } from "react";
-import type { PaymentNotice, SubscriptionOverview } from "@/services/userSubscription.service";
+import type { PaymentNotice, SubscriptionOverview } from "@/services/shared/userSubscription.service";
 import { plural } from "./subscriptionShared";
 
 type Banner = {

@@ -3,7 +3,7 @@
 import { ArrowRight, Trash2 } from "lucide-react";
 import Link from "next/link";
 import { getRecentSearchHref } from "@/components/landing/recent-searches/recentSearchRestore";
-import type { RecentSearch } from "@/services/recentSearches.service";
+import type { RecentSearch } from "@/services/shared/recentSearches.service";
 import { RECENT_SEARCH_ROW_CLASS } from "./recentSearchesShared";
 
 type RecentSearchCardProps = {

@@ -19,7 +19,7 @@ import {
   getSavedMessages,
   saveMessage as saveMessageRequest,
   type SavedMessageCategory,
-} from "@/services/userSavedMessages.service";
+} from "@/services/user/userSavedMessages.service";
 
 const MAX_MESSAGE_LENGTH = 1000;
 

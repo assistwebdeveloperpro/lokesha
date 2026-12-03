@@ -2,7 +2,7 @@ import { formatSearchListingArea } from "@/components/landing/property-search/pr
 import { formatSearchListingPrice } from "@/components/landing/property-search/property-list/buildSearchListingFacts";
 import type { PublicSearchListing } from "@/components/landing/property-search/property-list/publicSearchListing.types";
 import { buildPropertyDetailsUrl } from "@/lib/property-search-url/propertyDetailsUrl";
-import type { LimelightProject } from "@/services/limelightProjects.service";
+import type { LimelightProject } from "@/services/landing/limelightProjects.service";
 
 const EMPTY_VALUE = "—";
 

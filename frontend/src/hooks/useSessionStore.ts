@@ -2,7 +2,7 @@
 
 import { useSyncExternalStore } from "react";
 import { ADMIN_SESSION_CHANGE_EVENT, getAdminToken } from "@/services/adminSession";
-import type { Role } from "@/services/auth.service";
+import type { Role } from "@/services/shared/auth.service";
 import { getRole, getToken, SESSION_CHANGE_EVENT } from "@/services/session";
 
 const subscribeTo = (eventName: string) => (onChange: () => void) => {

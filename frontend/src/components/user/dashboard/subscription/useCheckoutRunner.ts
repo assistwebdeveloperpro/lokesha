@@ -6,7 +6,7 @@ import { useToast } from "@/components/shared/ui/ToastProvider";
 import { useRazorpayCheckout } from "@/hooks/useRazorpayCheckout";
 import { ApiError } from "@/services/apiClient";
 import { getToken } from "@/services/session";
-import { verifySubscriptionPayment, type CheckoutDetails } from "@/services/userSubscription.service";
+import { verifySubscriptionPayment, type CheckoutDetails } from "@/services/shared/userSubscription.service";
 
 const LOGIN_PATH = "/login";
 const GENERIC_ERROR = "Something went wrong. Please try again.";

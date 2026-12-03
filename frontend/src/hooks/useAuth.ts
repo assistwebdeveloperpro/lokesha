@@ -1,7 +1,7 @@
 "use client";
 
 import { useCallback, useEffect, useState } from "react";
-import { getMe, type Role } from "@/services/auth.service";
+import { getMe, type Role } from "@/services/shared/auth.service";
 import { clearSession } from "@/services/session";
 import { useIsClient } from "./useIsClient";
 import { useSessionRole, useSessionToken } from "./useSessionStore";

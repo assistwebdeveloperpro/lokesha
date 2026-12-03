@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import type { InvoiceSettings } from "@/services/adminSubscription.service";
+import type { InvoiceSettings } from "@/services/master/adminSubscription.service";
 import {
   buildNumberExample,
   buildSettingsUpdate,

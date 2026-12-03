@@ -4,7 +4,7 @@ import { AlertTriangle, Ticket } from "lucide-react";
 import Link from "next/link";
 import { useEffect, useState } from "react";
 import { getToken } from "@/services/session";
-import { fetchCreditAvailability, type CreditAvailability } from "@/services/userSubscription.service";
+import { fetchCreditAvailability, type CreditAvailability } from "@/services/shared/userSubscription.service";
 
 const BUY_PATH = "/user/subscription/subscribed-services#buy-standard";
 

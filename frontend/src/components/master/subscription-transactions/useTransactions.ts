@@ -7,7 +7,7 @@ import {
   exportAdminTransactions,
   fetchAdminTransactions,
   type AdminTransaction,
-} from "@/services/adminSubscription.service";
+} from "@/services/master/adminSubscription.service";
 import { clearAdminSession, getAdminToken } from "@/services/adminSession";
 import { ApiError } from "@/services/apiClient";
 import {
@@ -73,7 +73,9 @@ export function useTransactions() {
   const applyFilters = (next: TransactionFilters) => {
     setIsLoading(true);
     setPage(1);
-    setFilters(next);
+    // Same reference means no state change, so force the refetch
+    if (next === filters) setReloadToken((current) => current + 1);
+    else setFilters(next);
   };
 
   const changePage = (next: number) => {

@@ -2,7 +2,7 @@ import { buildSearchUrl } from "@/lib/property-search-url/buildSearchUrl";
 import type { PropertySearchCriteria } from "@/lib/property-search-url/searchUrl.types";
 import { toRecentSearchCriteria } from "@/lib/recent-searches/normalizeRecentSearchCriteria";
 import { ApiError } from "@/services/apiClient";
-import { createRecentSearch } from "@/services/recentSearches.service";
+import { createRecentSearch } from "@/services/shared/recentSearches.service";
 import { getToken } from "@/services/session";
 import { addGuestSearch } from "./guestRecentSearches";
 import { notifyRecentSearchRecorded } from "./recentSearchesStore";

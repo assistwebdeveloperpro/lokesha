@@ -1,5 +1,5 @@
-import type { AdminTransaction, AdminTransactionsQuery } from "@/services/adminSubscription.service";
-import type { OrderStatus } from "@/services/userSubscription.service";
+import type { AdminTransaction, AdminTransactionsQuery } from "@/services/master/adminSubscription.service";
+import type { OrderStatus } from "@/services/shared/userSubscription.service";
 
 export const TRANSACTIONS_PAGE_SIZE = 10;
 

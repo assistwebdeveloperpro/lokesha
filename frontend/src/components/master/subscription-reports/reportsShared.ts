@@ -1,5 +1,5 @@
 import { formatRupees } from "@/lib/currency";
-import type { ReportsOverview } from "@/services/adminSubscription.service";
+import type { ReportsOverview } from "@/services/master/adminSubscription.service";
 
 export type ReportTone = "sky" | "emerald" | "amber" | "red" | "slate";
 

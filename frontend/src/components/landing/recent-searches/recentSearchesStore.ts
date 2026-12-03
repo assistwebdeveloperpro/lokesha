@@ -7,7 +7,7 @@ import {
   deleteRecentSearch as deleteRecentSearchRequest,
   fetchRecentSearches,
   type RecentSearch,
-} from "@/services/recentSearches.service";
+} from "@/services/shared/recentSearches.service";
 import { getToken, SESSION_CHANGE_EVENT } from "@/services/session";
 import {
   clearGuestSearches,

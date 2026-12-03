@@ -18,7 +18,7 @@ import {
   buildTopLocalitiesHref,
 } from "../home/top-localities/topLocalitiesUrl";
 import { useTopLocalities } from "../home/top-localities/useTopLocalities";
-import type { TopLocalitiesScope } from "@/services/topLocalities.service";
+import type { TopLocalitiesScope } from "@/services/landing/topLocalities.service";
 import { getSameStateCityOptions, resolveCityName } from "../limelight-projects/limelightCities";
 
 const TITLE = "Top Localities";

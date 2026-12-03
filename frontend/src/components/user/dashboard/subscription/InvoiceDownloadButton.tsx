@@ -4,7 +4,7 @@ import { Download, Loader2 } from "lucide-react";
 import { useState } from "react";
 import { useToast } from "@/components/shared/ui/ToastProvider";
 import { getToken } from "@/services/session";
-import { downloadInvoicePdf } from "@/services/userSubscription.service";
+import { downloadInvoicePdf } from "@/services/shared/userSubscription.service";
 import { getInvoiceFileName } from "./subscriptionShared";
 
 const DOWNLOAD_ERROR = "We could not download the invoice. Please try again.";

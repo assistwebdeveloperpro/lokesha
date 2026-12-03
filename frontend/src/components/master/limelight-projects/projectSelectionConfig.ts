@@ -8,8 +8,8 @@ import {
   recentlyAddedProjectsApi,
   type LimelightPropertyCategory,
   type ProjectSelectionApi,
-} from "@/services/adminLimelightProjects.service";
-import { pgFeaturedApi, pgRecentlyAddedApi, pgTopOwnersApi } from "@/services/adminPgSelection.service";
+} from "@/services/master/adminLimelightProjects.service";
+import { pgFeaturedApi, pgRecentlyAddedApi, pgTopOwnersApi } from "@/services/master/adminPgSelection.service";
 import type { DropdownOption } from "@/components/shared/CustomDropdown";
 import { ALL_ROLES_LISTED_BY_OPTIONS } from "./limelightShared";
 

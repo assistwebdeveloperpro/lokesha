@@ -1,7 +1,7 @@
 import { Building2, Eye, Hash, Mail, MapPin, Phone } from "lucide-react";
 import Link from "next/link";
 import { useCallback, useEffect, useRef, useState } from "react";
-import type { AdminLead } from "@/services/adminLeads.service";
+import type { AdminLead } from "@/services/master/adminLeads.service";
 import LeadPropertyDrawer from "./LeadPropertyDrawer";
 import LeadSendAction from "./LeadSendAction";
 import LeadStatusBadge from "./LeadStatusBadge";

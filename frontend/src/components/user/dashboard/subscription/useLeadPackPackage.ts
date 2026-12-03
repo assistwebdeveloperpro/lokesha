@@ -2,7 +2,7 @@
 
 import { useEffect, useState } from "react";
 import { getToken } from "@/services/session";
-import { fetchPackages, type PurchasablePackage } from "@/services/userSubscription.service";
+import { fetchPackages, type PurchasablePackage } from "@/services/shared/userSubscription.service";
 
 // Only an active package is listed, so an inactive Buy More Leads package simply never appears
 export function useLeadPackPackage() {

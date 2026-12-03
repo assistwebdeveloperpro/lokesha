@@ -1,5 +1,5 @@
 import { ApiError } from "@/services/apiClient";
-import { recordPropertyView } from "@/services/seenProperties.service";
+import { recordPropertyView } from "@/services/shared/seenProperties.service";
 import { getToken } from "@/services/session";
 import { addGuestView } from "./guestSeenHistory";
 

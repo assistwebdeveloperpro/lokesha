@@ -4,7 +4,7 @@ import { useRouter } from "next/navigation";
 import { useEffect, useState } from "react";
 import { ApiError } from "@/services/apiClient";
 import { getToken } from "@/services/session";
-import type { PagedResponse, PagingQuery } from "@/services/userSubscription.service";
+import type { PagedResponse, PagingQuery } from "@/services/shared/userSubscription.service";
 import { SUBSCRIPTION_PAGE_SIZE } from "./subscriptionShared";
 
 const LOGIN_PATH = "/login";

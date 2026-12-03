@@ -3,8 +3,8 @@
 import { ArrowRight, Rocket } from "lucide-react";
 import Link from "next/link";
 import { useState } from "react";
-import { fetchAllNewlyLaunchedProjects } from "@/services/newlyLaunchedProjects.service";
-import type { LimelightProjectsFilters } from "@/services/limelightProjects.service";
+import { fetchAllNewlyLaunchedProjects } from "@/services/landing/newlyLaunchedProjects.service";
+import type { LimelightProjectsFilters } from "@/services/landing/limelightProjects.service";
 import { ProjectSlider } from "@/components/shared/ui/ProjectSlider";
 import { useSelectedProjects } from "../limelight-projects/useLimelightProjects";
 import { NewlyLaunchedCard } from "./NewlyLaunchedCard";

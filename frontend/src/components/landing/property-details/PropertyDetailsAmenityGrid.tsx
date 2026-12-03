@@ -3,7 +3,7 @@
 import { ChevronDown, ChevronUp, Sparkles } from "lucide-react";
 import Image from "next/image";
 import { useState } from "react";
-import type { PublicAmenityItem } from "@/services/propertySearch.service";
+import type { PublicAmenityItem } from "@/services/landing/propertySearch.service";
 
 const COLLAPSED_ITEM_COUNT = 11;
 

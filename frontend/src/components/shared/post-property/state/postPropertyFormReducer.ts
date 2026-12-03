@@ -5,7 +5,7 @@ import {
   getUnitTypeConfig,
   type ProjectDetailsValues,
 } from "@/components/master/post-property/postPropertyProjectDetails";
-import type { PropertyMedia } from "@/services/property.service";
+import type { PropertyMedia } from "@/services/shared/property.service";
 import { getBuilderConfig } from "../builder/builderConfig";
 import type { BuilderFieldErrors } from "../builder/builderValidation";
 import {

@@ -8,7 +8,7 @@ import {
 } from "@/components/master/post-property/postPropertyProjectDetails";
 import { useToast } from "@/components/shared/ui/ToastProvider";
 import { ApiError } from "@/services/apiClient";
-import { SUBSCRIPTION_ERROR_CODES } from "@/services/userSubscription.service";
+import { SUBSCRIPTION_ERROR_CODES } from "@/services/shared/userSubscription.service";
 import {
   closeProperty,
   completeDraft,
@@ -18,7 +18,7 @@ import {
   updateProperty,
   type PropertyStatus,
   type SaveDraftInput,
-} from "@/services/property.service";
+} from "@/services/shared/property.service";
 import { getBhkAreaErrorSubTypes, getBhkAreaTabs } from "../builder/bhkAreaDetails";
 import { getBuilderConfig, getMergedBuilderConfig } from "../builder/builderConfig";
 import {

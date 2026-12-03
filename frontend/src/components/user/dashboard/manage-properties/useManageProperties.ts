@@ -10,7 +10,7 @@ import {
   getMyProperties,
   submitProperty,
   type PropertyListItem,
-} from "@/services/property.service";
+} from "@/services/shared/property.service";
 import { getToken } from "@/services/session";
 import { PAGE_SIZE, type ManageListFilter, type StatusAction } from "./managePropertiesShared";
 

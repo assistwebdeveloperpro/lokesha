@@ -4,7 +4,7 @@ import {
   getPublicPropertyDetails,
   getPublicPropertyDetailsByShortCode,
   type PublicPropertyDetails,
-} from "@/services/propertySearch.service";
+} from "@/services/landing/propertySearch.service";
 import { buildPropertyDetailsView } from "./buildPropertyDetailsView";
 
 // A missing or unpublished property is null; cache lets metadata and page share one request

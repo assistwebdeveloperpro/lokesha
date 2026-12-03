@@ -7,7 +7,7 @@ import { createPortal } from "react-dom";
 import { useToast } from "@/components/shared/ui/ToastProvider";
 import { loadFreeListingsWelcome } from "@/lib/freeListingsWelcome";
 import { ApiError } from "@/services/apiClient";
-import { registerWithOtp, sendMobileOtp, verifyMobileOtp } from "@/services/auth.service";
+import { registerWithOtp, sendMobileOtp, verifyMobileOtp } from "@/services/shared/auth.service";
 import { setSession } from "@/services/session";
 import { SAVE_PROPERTY_MESSAGES, SAVE_PROPERTY_MODAL_COPY } from "./savePropertyModal.copy";
 import { SavePropertyMobileStep } from "./SavePropertyMobileStep";

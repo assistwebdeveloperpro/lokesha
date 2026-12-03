@@ -1,4 +1,4 @@
-import type { ReviewStatus } from "@/services/propertyReview.service";
+import type { ReviewStatus } from "@/services/master/propertyReview.service";
 
 export const PAGE_SIZE = 12;
 

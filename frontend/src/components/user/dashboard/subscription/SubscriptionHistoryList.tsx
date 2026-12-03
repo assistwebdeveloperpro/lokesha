@@ -1,5 +1,5 @@
 import { Crown, Gift } from "lucide-react";
-import type { UserSubscription } from "@/services/userSubscription.service";
+import type { UserSubscription } from "@/services/shared/userSubscription.service";
 import { SOURCE_LABELS, SUBSCRIPTION_STATUS_TONES, formatDate, plural } from "./subscriptionShared";
 
 function HistoryItem({ subscription }: { subscription: UserSubscription }) {

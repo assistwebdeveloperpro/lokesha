@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import type { SubscriptionPackage } from "@/services/adminSubscription.service";
+import type { SubscriptionPackage } from "@/services/master/adminSubscription.service";
 import { formatRupees } from "@/lib/currency";
 import {
   buildUpdateInput,

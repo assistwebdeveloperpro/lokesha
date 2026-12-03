@@ -8,7 +8,7 @@ import { CitySnapshotStatCardSkeleton } from "./CitySnapshotStatCardSkeleton";
 import { buildSnapshotSearchUrl } from "./citySnapshotUrl";
 import { getCityDescription, getSnapshotTitle } from "./citySnapshotContent";
 import { useCitySnapshot } from "./useCitySnapshot";
-import type { CitySnapshot, CitySnapshotCategory } from "@/services/citySnapshot.service";
+import type { CitySnapshot, CitySnapshotCategory } from "@/services/landing/citySnapshot.service";
 
 const STAT_SKELETON_COUNT = 4;
 

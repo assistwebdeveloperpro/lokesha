@@ -3,7 +3,7 @@ import { LANDING_CATEGORY_SLUGS } from "@/lib/property-search-url/landingUrl.con
 import { buildSearchUrl } from "@/lib/property-search-url/buildSearchUrl";
 import { normalizeSearchCriteria } from "@/lib/property-search-url/normalizeSearchCriteria";
 import type { PropertySearchCriteria } from "@/lib/property-search-url/searchUrl.types";
-import type { CitySnapshot, CitySnapshotCategory } from "@/services/citySnapshot.service";
+import type { CitySnapshot, CitySnapshotCategory } from "@/services/landing/citySnapshot.service";
 
 type SnapshotFilters = Pick<PropertySearchCriteria, "budgetMax" | "constructionStatuses">;
 

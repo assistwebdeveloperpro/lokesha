@@ -8,7 +8,7 @@ import {
   type DraftFileKind,
   type DraftFileMeta,
   type PropertyScope,
-} from "@/services/property.service";
+} from "@/services/shared/property.service";
 
 // A file that already lives on the server; id is its stored file name, or its row id on a posted property
 export type UploadedFileRef = { id: string; path: string; kind?: DraftFileKind };

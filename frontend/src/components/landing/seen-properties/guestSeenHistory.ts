@@ -1,4 +1,4 @@
-import type { GuestSeenEntry } from "@/services/seenProperties.service";
+import type { GuestSeenEntry } from "@/services/shared/seenProperties.service";
 
 export const GUEST_SEEN_STORAGE_KEY = "lokesha_recently_viewed_properties";
 export const MAX_GUEST_SEEN_PROPERTIES = 50;

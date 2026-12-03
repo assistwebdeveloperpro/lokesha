@@ -2,7 +2,7 @@
 
 import { Handshake } from "lucide-react";
 import ListPagination from "@/components/shared/ui/ListPagination";
-import type { ContactedAvailability, ContactedPropertiesSummary as Summary } from "@/services/userContactedProperties.service";
+import type { ContactedAvailability, ContactedPropertiesSummary as Summary } from "@/services/user/userContactedProperties.service";
 import ContactedPropertiesEmptyState from "./ContactedPropertiesEmptyState";
 import ContactedPropertiesSummary from "./ContactedPropertiesSummary";
 import ContactedPropertiesTable from "./ContactedPropertiesTable";

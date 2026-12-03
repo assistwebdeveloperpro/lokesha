@@ -3,8 +3,8 @@
 import { ArrowRight, Gem } from "lucide-react";
 import Link from "next/link";
 import { useState } from "react";
-import { fetchAllIconicProjects } from "@/services/iconicProjects.service";
-import type { LimelightProjectsFilters } from "@/services/limelightProjects.service";
+import { fetchAllIconicProjects } from "@/services/landing/iconicProjects.service";
+import type { LimelightProjectsFilters } from "@/services/landing/limelightProjects.service";
 import { ProjectSlider } from "@/components/shared/ui/ProjectSlider";
 import { useSelectedProjects } from "../limelight-projects/useLimelightProjects";
 import { IconicCard } from "./IconicCard";

@@ -1,5 +1,5 @@
 import { ArrowRight, Loader2, Lock, ShoppingCart } from "lucide-react";
-import type { PurchasablePackage } from "@/services/userSubscription.service";
+import type { PurchasablePackage } from "@/services/shared/userSubscription.service";
 import PriceBreakdown from "./PriceBreakdown";
 import { plural } from "./subscriptionShared";
 import type { usePurchaseFlow } from "./usePurchaseFlow";

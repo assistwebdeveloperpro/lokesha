@@ -7,7 +7,7 @@ import FloatingInput from "@/components/shared/FloatingInput";
 import AuthFormHeading from "@/components/shared/auth/AuthFormHeading";
 import MathCaptcha, { type MathCaptchaHandle } from "@/components/shared/auth/MathCaptcha";
 import AdminVerifyForm from "./AdminVerifyForm";
-import { adminLogin } from "@/services/adminAuth.service";
+import { adminLogin } from "@/services/master/adminAuth.service";
 import { getAdminToken } from "@/services/adminSession";
 import { MASTER_DEFAULT_ROUTE } from "@/components/master/layout/master-dashboard-nav";
 import { useToast } from "@/components/shared/ui/ToastProvider";

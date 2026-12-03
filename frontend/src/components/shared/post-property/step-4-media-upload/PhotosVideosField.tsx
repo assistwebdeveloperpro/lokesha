@@ -2,7 +2,7 @@
 
 import { AlertTriangle, ImagePlus, Loader2, Play, RotateCw, Upload } from "lucide-react";
 import { useEffect, useRef, useState } from "react";
-import type { PropertyMedia } from "@/services/property.service";
+import type { PropertyMedia } from "@/services/shared/property.service";
 import type { MediaUploader } from "../utils/mediaUploader";
 import {
   MAX_PARALLEL_UPLOADS,

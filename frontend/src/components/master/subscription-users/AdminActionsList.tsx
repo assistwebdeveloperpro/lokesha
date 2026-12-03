@@ -1,6 +1,6 @@
 import { CalendarPlus, Gift, Undo2, type LucideIcon } from "lucide-react";
 import { formatDateTime } from "@/components/user/dashboard/subscription/subscriptionShared";
-import type { AdminAction, AdminActionType } from "@/services/adminSubscription.service";
+import type { AdminAction, AdminActionType } from "@/services/master/adminSubscription.service";
 import { describeAction } from "./usersShared";
 
 const ACTION_STYLES: Record<AdminActionType, { Icon: LucideIcon; className: string }> = {

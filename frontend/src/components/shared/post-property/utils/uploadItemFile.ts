@@ -1,4 +1,4 @@
-import type { DraftFileKind, DraftFileMeta } from "@/services/property.service";
+import type { DraftFileKind, DraftFileMeta } from "@/services/shared/property.service";
 import type { MediaUploader, UploadedFileRef } from "./mediaUploader";
 
 const UPLOAD_FAILED_MESSAGE = "Upload failed. Please try again.";

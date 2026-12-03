@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useState } from "react";
-import type { AmenityOptionsQuery } from "@/services/property.service";
+import type { AmenityOptionsQuery } from "@/services/shared/property.service";
 import { usePostPropertyMode } from "../config/postPropertyMode";
 import {
   EMPTY_AMENITY_OPTIONS,

@@ -1,8 +1,8 @@
 "use client";
 
 import { Gem } from "lucide-react";
-import { fetchIconicProjects } from "@/services/iconicProjects.service";
-import type { LimelightProjectsFilters } from "@/services/limelightProjects.service";
+import { fetchIconicProjects } from "@/services/landing/iconicProjects.service";
+import type { LimelightProjectsFilters } from "@/services/landing/limelightProjects.service";
 import {
   LimelightProjectsContent,
   type ProjectsPageConfig,

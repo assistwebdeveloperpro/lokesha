@@ -1,5 +1,5 @@
 import { BadgeCheck, Clock } from "lucide-react";
-import type { LeadVerificationStatus } from "@/services/adminLeads.service";
+import type { LeadVerificationStatus } from "@/services/master/adminLeads.service";
 
 const STATUS_CONFIG = {
   verified: { label: "Verified", Icon: BadgeCheck, className: "bg-emerald-50 text-emerald-700 ring-emerald-200" },

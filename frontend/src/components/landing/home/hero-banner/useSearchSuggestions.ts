@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useMemo, useState } from "react";
-import { getSearchSuggestions as getRemoteSearchSuggestions } from "@/services/propertySearch.service";
+import { getSearchSuggestions as getRemoteSearchSuggestions } from "@/services/landing/propertySearch.service";
 import {
   getSearchSuggestions,
   isSuggestionQuery,

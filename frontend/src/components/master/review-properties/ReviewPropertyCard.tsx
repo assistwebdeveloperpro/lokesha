@@ -4,7 +4,7 @@ import { Building2, Check, Eye, Mail, Phone, X } from "lucide-react";
 import { useEffect, useRef, useState } from "react";
 import { getAssetUrl } from "@/services/apiClient";
 import PropertyListPrice from "@/components/user/dashboard/manage-properties/PropertyListPrice";
-import type { ReviewListItem } from "@/services/propertyReview.service";
+import type { ReviewListItem } from "@/services/master/propertyReview.service";
 import {
   STATUS_BADGE_CLASSES,
   STATUS_LABELS,

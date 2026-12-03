@@ -1,6 +1,6 @@
 import { LANDING_CATEGORY_SLUGS, type LandingCategory } from "@/lib/property-search-url/landingUrl.config";
 import type { PropertySearchCriteria, TransactionSlug } from "@/lib/property-search-url/searchUrl.types";
-import type { TopLocalitiesScope, TopLocalitiesListingType } from "@/services/topLocalities.service";
+import type { TopLocalitiesScope, TopLocalitiesListingType } from "@/services/landing/topLocalities.service";
 
 export const DEFAULT_TOP_LOCALITIES_SCOPE: TopLocalitiesScope = {
   category: "residential",

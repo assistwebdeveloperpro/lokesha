@@ -3,7 +3,7 @@
 import { ArrowRight, Sparkles } from "lucide-react";
 import Link from "next/link";
 import { useState } from "react";
-import type { LimelightProjectsFilters } from "@/services/limelightProjects.service";
+import type { LimelightProjectsFilters } from "@/services/landing/limelightProjects.service";
 import { LimelightCard } from "./LimelightCard";
 import { LimelightCardSkeleton } from "./LimelightCardSkeleton";
 import { ProjectSlider } from "@/components/shared/ui/ProjectSlider";

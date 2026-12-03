@@ -8,7 +8,7 @@ import {
   MANAGE_STATUS_FILTER_OPTIONS,
   type ListedByRoleFilter,
 } from "./managePropertiesFilterOptions";
-import type { ManageFilterOptions } from "@/services/adminManageProperties.service";
+import type { ManageFilterOptions } from "@/services/master/adminManageProperties.service";
 import type { ManagePropertyFilters } from "./useManageProperties";
 
 type ManagePropertiesFilterPanelProps = {

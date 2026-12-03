@@ -12,10 +12,10 @@ import {
   type ManageListedBy,
   type ManageListItem,
   type ManageListQuery,
-} from "@/services/adminManageProperties.service";
+} from "@/services/master/adminManageProperties.service";
 import type { ListedByRoleFilter } from "./managePropertiesFilterOptions";
 import { ApiError } from "@/services/apiClient";
-import { closeProperty, deleteProperty, submitProperty } from "@/services/property.service";
+import { closeProperty, deleteProperty, submitProperty } from "@/services/shared/property.service";
 import type { ListingModalAction } from "@/components/user/dashboard/manage-properties/ListingActionModal";
 
 export type ListingStatusFilter = ManageListStatus | "all";

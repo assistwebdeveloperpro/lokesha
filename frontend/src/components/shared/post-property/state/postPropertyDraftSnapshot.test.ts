@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { createInitialProjectDetails } from "@/components/master/post-property/postPropertyProjectDetails";
-import type { DraftFormData } from "@/services/property.service";
+import type { DraftFormData } from "@/services/shared/property.service";
 import { EMPTY_SUB_TYPE_FORMS_SNAPSHOT } from "../hooks/useSubTypeForms";
 import {
   DRAFT_SNAPSHOT_VERSION,

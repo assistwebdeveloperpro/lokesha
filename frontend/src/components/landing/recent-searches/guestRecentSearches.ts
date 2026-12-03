@@ -12,7 +12,7 @@ import type {
   GuestSearchEntry,
   RecentSearch,
   RecentSearchCriteria,
-} from "@/services/recentSearches.service";
+} from "@/services/shared/recentSearches.service";
 
 export const GUEST_RECENT_SEARCHES_STORAGE_KEY = "lokesha_recent_searches";
 export const MAX_GUEST_RECENT_SEARCHES = 20;

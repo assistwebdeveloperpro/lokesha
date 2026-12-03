@@ -10,7 +10,7 @@ import SubscribedServicesSkeleton from "./SubscribedServicesSkeleton";
 import SubscriptionStateBanner from "./SubscriptionStateBanner";
 import { usePurchaseFlow } from "./usePurchaseFlow";
 import { useSubscriptionOverview } from "./useSubscriptionOverview";
-import type { PurchasablePackage } from "@/services/userSubscription.service";
+import type { PurchasablePackage } from "@/services/shared/userSubscription.service";
 
 function PurchaseArea({ pkg, onCompleted }: { pkg: PurchasablePackage; onCompleted: () => void }) {
   const flow = usePurchaseFlow({ pkg, onCompleted });

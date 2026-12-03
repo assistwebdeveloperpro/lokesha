@@ -1,4 +1,4 @@
-import type { ContactedAvailability } from "@/services/userContactedProperties.service";
+import type { ContactedAvailability } from "@/services/user/userContactedProperties.service";
 
 export const CONTACTED_PAGE_SIZE = 10;
 

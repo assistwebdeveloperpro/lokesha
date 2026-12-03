@@ -3,8 +3,8 @@
 import { ArrowRight, Flame } from "lucide-react";
 import Link from "next/link";
 import { useState } from "react";
-import { fetchAllPopularProjects } from "@/services/popularProjects.service";
-import type { LimelightProjectsFilters } from "@/services/limelightProjects.service";
+import { fetchAllPopularProjects } from "@/services/landing/popularProjects.service";
+import type { LimelightProjectsFilters } from "@/services/landing/limelightProjects.service";
 import { ProjectSlider } from "@/components/shared/ui/ProjectSlider";
 import { useSelectedProjects } from "../limelight-projects/useLimelightProjects";
 import { PopularCard } from "./PopularCard";

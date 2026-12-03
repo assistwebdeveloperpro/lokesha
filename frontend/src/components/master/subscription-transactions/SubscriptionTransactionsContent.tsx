@@ -5,7 +5,7 @@ import { useState } from "react";
 import RefundOrderModal from "@/components/master/subscription-actions/RefundOrderModal";
 import ListPagination from "@/components/shared/ui/ListPagination";
 import { useToast } from "@/components/shared/ui/ToastProvider";
-import type { AdminTransaction } from "@/services/adminSubscription.service";
+import type { AdminTransaction } from "@/services/master/adminSubscription.service";
 import TransactionsFilterBar from "./TransactionsFilterBar";
 import TransactionsTable from "./TransactionsTable";
 import TransactionsTableSkeleton from "./TransactionsTableSkeleton";

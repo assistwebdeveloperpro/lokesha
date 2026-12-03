@@ -2,9 +2,9 @@ import { ALL_INDIA_LABEL } from "@/components/shared/layout/city-selector/citySe
 import { buildSearchUrl } from "@/lib/property-search-url/buildSearchUrl";
 import { normalizeSearchCriteria } from "@/lib/property-search-url/normalizeSearchCriteria";
 import type { PropertySearchCriteria } from "@/lib/property-search-url/searchUrl.types";
-import type { TopLocality } from "@/services/topLocalities.service";
+import type { TopLocality } from "@/services/landing/topLocalities.service";
 import type { PropertySearchMoreFilters } from "@/lib/property-search-url/moreFilters.types";
-import { PG_FOOD_AVAILABLE_OPTIONS } from "../pg-type-cards/pgTypeCategories";
+import { PG_FOOD_AVAILABLE_OPTIONS } from "../pg/type-cards/pgTypeCategories";
 
 export type PropertyOption = {
   label: string;

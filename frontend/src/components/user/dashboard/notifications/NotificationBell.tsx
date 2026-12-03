@@ -4,7 +4,7 @@ import { Bell } from "lucide-react";
 import { useRouter } from "next/navigation";
 import NotificationSidebar from "./NotificationSidebar";
 import { useNotifications, userNotificationSource, type NotificationSource } from "./useNotifications";
-import type { UserNotification } from "@/services/userNotifications.service";
+import type { UserNotification } from "@/services/shared/userNotifications.service";
 
 const MAX_BADGE_COUNT = 99;
 

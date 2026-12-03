@@ -1,4 +1,4 @@
-import type { DraftFileKind, DraftFileMeta } from "@/services/property.service";
+import type { DraftFileKind, DraftFileMeta } from "@/services/shared/property.service";
 import {
   PHOTO_CATEGORY_OPTIONS,
   type PhotoCategoryId,

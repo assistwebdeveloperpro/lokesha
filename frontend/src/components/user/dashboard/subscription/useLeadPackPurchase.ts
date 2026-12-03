@@ -10,7 +10,7 @@ import {
   type LeadPackQuote,
   type PropertyLeadUsage,
   type PurchasablePackage,
-} from "@/services/userSubscription.service";
+} from "@/services/shared/userSubscription.service";
 import { clampQuantity, getLeadChoices, isValidGstin } from "./subscriptionShared";
 import { useCheckoutRunner } from "./useCheckoutRunner";
 

@@ -8,7 +8,7 @@ import type {
   PropertyDetailResponse,
   PropertyFloorPlanDto,
   PropertyMediaFileDto,
-} from "@/services/property.service";
+} from "@/services/shared/property.service";
 import {
   createEmptyPhotosVideosValues,
   type PropertyMediaFile,

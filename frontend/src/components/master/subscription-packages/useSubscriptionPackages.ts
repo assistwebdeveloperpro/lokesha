@@ -8,7 +8,7 @@ import {
   updateSubscriptionPackage,
   type SubscriptionPackage,
   type UpdateSubscriptionPackageInput,
-} from "@/services/adminSubscription.service";
+} from "@/services/master/adminSubscription.service";
 import { ApiError } from "@/services/apiClient";
 
 const LOGIN_PATH = "/backend/login";

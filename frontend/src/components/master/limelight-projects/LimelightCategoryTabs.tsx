@@ -2,7 +2,7 @@
 
 import { BedDouble, Building2, Store, type LucideIcon } from "lucide-react";
 import { cn } from "@/lib/utils";
-import type { LimelightPropertyCategory } from "@/services/adminLimelightProjects.service";
+import type { LimelightPropertyCategory } from "@/services/master/adminLimelightProjects.service";
 
 export type LimelightTab = LimelightPropertyCategory | "pg";
 

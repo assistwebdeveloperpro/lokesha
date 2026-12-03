@@ -1,4 +1,4 @@
-import type { ReviewStatus } from "@/services/propertyReview.service";
+import type { ReviewStatus } from "@/services/master/propertyReview.service";
 import { Archive, BadgeCheck, ClipboardList, ShieldX } from "lucide-react";
 import type { LucideIcon } from "lucide-react";
 import { REVIEW_EMPTY_STATES } from "./reviewPropertiesShared";

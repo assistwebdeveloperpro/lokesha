@@ -3,7 +3,7 @@ import { TopLocalitiesContent } from "@/components/landing/top-localities/TopLoc
 import Header from "@/components/shared/layout/Header";
 import { LANDING_CATEGORY_SLUGS } from "@/lib/property-search-url/landingUrl.config";
 import { buildPageMetadata } from "@/lib/seo/pageMetadata";
-import type { TopLocalitiesScope } from "@/services/topLocalities.service";
+import type { TopLocalitiesScope } from "@/services/landing/topLocalities.service";
 
 export const metadata: Metadata = buildPageMetadata({
   title: "Top Localities | Lokesha",

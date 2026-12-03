@@ -1,4 +1,4 @@
-import { syncRecentSearches, type GuestSearchEntry } from "@/services/recentSearches.service";
+import { syncRecentSearches, type GuestSearchEntry } from "@/services/shared/recentSearches.service";
 import { clearGuestSearches, readGuestSearches, toGuestSearchEntry } from "./guestRecentSearches";
 import { refreshRecentSearches } from "./recentSearchesStore";
 

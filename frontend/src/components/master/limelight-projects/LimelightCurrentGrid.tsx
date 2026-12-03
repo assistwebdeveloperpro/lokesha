@@ -1,7 +1,7 @@
 "use client";
 
 import { Save } from "lucide-react";
-import type { LimelightEntry } from "@/services/adminLimelightProjects.service";
+import type { LimelightEntry } from "@/services/master/adminLimelightProjects.service";
 import LimelightCurrentCard from "./LimelightCurrentCard";
 import LimelightEmptyState from "./LimelightEmptyState";
 import { LIMELIGHT_GRID_CLASS, LimelightEntriesSkeleton } from "./LimelightSkeletons";

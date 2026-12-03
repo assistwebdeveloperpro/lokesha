@@ -1,8 +1,8 @@
 "use client";
 
 import { Rocket } from "lucide-react";
-import { fetchNewlyLaunchedProjects } from "@/services/newlyLaunchedProjects.service";
-import type { LimelightProjectsFilters } from "@/services/limelightProjects.service";
+import { fetchNewlyLaunchedProjects } from "@/services/landing/newlyLaunchedProjects.service";
+import type { LimelightProjectsFilters } from "@/services/landing/limelightProjects.service";
 import {
   LimelightProjectsContent,
   type ProjectsPageConfig,

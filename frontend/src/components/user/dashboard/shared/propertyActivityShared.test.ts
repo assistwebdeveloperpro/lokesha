@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import type { PublicSearchListing } from "@/components/landing/property-search/property-list/publicSearchListing.types";
-import type { ActivityProperty } from "@/services/userPropertyActivity.types";
+import type { ActivityProperty } from "@/services/user/userPropertyActivity.types";
 import {
   getListingTypeLabel,
   getPropertyLocation,

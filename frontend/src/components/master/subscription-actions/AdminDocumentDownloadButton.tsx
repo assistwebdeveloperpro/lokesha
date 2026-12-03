@@ -4,7 +4,7 @@ import { Download, Loader2 } from "lucide-react";
 import { useState } from "react";
 import { useToast } from "@/components/shared/ui/ToastProvider";
 import { getInvoiceFileName } from "@/components/user/dashboard/subscription/subscriptionShared";
-import { downloadAdminInvoicePdf } from "@/services/adminSubscription.service";
+import { downloadAdminInvoicePdf } from "@/services/master/adminSubscription.service";
 import { getAdminToken } from "@/services/adminSession";
 
 const DOWNLOAD_ERROR = "We could not download the document. Please try again.";

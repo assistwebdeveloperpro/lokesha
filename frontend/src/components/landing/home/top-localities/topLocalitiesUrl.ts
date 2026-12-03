@@ -2,7 +2,7 @@ import { ALL_INDIA_LABEL } from "@/components/shared/layout/city-selector/citySe
 import { buildSearchUrl } from "@/lib/property-search-url/buildSearchUrl";
 import { normalizeSearchCriteria } from "@/lib/property-search-url/normalizeSearchCriteria";
 import type { PropertySearchCriteria } from "@/lib/property-search-url/searchUrl.types";
-import type { TopLocalitiesScope } from "@/services/topLocalities.service";
+import type { TopLocalitiesScope } from "@/services/landing/topLocalities.service";
 import {
   DEFAULT_TOP_LOCALITIES_SCOPE,
   getScopeCategorySlug,

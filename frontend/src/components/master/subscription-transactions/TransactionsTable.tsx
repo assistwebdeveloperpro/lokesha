@@ -1,6 +1,6 @@
 import { Undo2 } from "lucide-react";
 import { formatRupees } from "@/lib/currency";
-import type { AdminTransaction } from "@/services/adminSubscription.service";
+import type { AdminTransaction } from "@/services/master/adminSubscription.service";
 import { ORDER_STATUS_TONES, describeOrderQuantity, formatDateTime } from "@/components/user/dashboard/subscription/subscriptionShared";
 import AdminDocumentDownloadButton from "@/components/master/subscription-actions/AdminDocumentDownloadButton";
 import {

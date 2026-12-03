@@ -4,7 +4,7 @@ import { Archive, Building2, Pencil, RotateCcw, Trash2 } from "lucide-react";
 import Link from "next/link";
 import { useState } from "react";
 import { getAssetUrl } from "@/services/apiClient";
-import type { PropertyListItem } from "@/services/property.service";
+import type { PropertyListItem } from "@/services/shared/property.service";
 import PropertyListPrice from "./PropertyListPrice";
 import PropertyRejectionNotice from "./PropertyRejectionNotice";
 import {

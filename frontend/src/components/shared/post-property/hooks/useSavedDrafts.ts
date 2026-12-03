@@ -2,7 +2,7 @@
 
 import { useCallback, useEffect, useState } from "react";
 import { useToast } from "@/components/shared/ui/ToastProvider";
-import { deleteDraft, listDrafts, type DraftSummary } from "@/services/property.service";
+import { deleteDraft, listDrafts, type DraftSummary } from "@/services/shared/property.service";
 import { usePostPropertyMode } from "../config/postPropertyMode";
 
 const DELETE_ERROR = "We could not delete the draft. Please try again.";

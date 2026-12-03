@@ -6,7 +6,7 @@ import type {
   PropertyPayload,
   PropertyProjectPayload,
   PropertyVariantPayload,
-} from "@/services/property.service";
+} from "@/services/shared/property.service";
 import {
   PHOTO_CATEGORY_OPTIONS,
   SUB_TYPES_BY_PROPERTY_TYPE,

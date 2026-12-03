@@ -8,7 +8,7 @@ import {
   contactPropertyLister,
   type PropertyContactResult,
   type PropertyContactRole,
-} from "@/services/propertyContact.service";
+} from "@/services/shared/propertyContact.service";
 import { clearSession, getToken } from "@/services/session";
 import { markPropertyContacted, useIsPropertyContacted } from "./contactedPropertiesStore";
 

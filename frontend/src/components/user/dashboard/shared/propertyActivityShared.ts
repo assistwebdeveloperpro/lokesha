@@ -1,7 +1,7 @@
 import type { PublicSearchListing } from "@/components/landing/property-search/property-list/publicSearchListing.types";
 import { buildPropertyDetailsUrl } from "@/lib/property-search-url/propertyDetailsUrl";
-import type { PropertyContactRole } from "@/services/propertyContact.service";
-import type { ActivityProperty } from "@/services/userPropertyActivity.types";
+import type { PropertyContactRole } from "@/services/shared/propertyContact.service";
+import type { ActivityProperty } from "@/services/user/userPropertyActivity.types";
 
 export const CONTACT_ROLE_LABEL: Record<PropertyContactRole, string> = {
   owner: "Owner",

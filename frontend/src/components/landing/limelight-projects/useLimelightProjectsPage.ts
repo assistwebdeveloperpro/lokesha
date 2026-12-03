@@ -5,7 +5,7 @@ import {
   fetchLimelightProjects,
   type LimelightProjectsFilters,
   type LimelightProjectsResponse,
-} from "@/services/limelightProjects.service";
+} from "@/services/landing/limelightProjects.service";
 
 export type FetchProjectsPage = typeof fetchLimelightProjects;
 

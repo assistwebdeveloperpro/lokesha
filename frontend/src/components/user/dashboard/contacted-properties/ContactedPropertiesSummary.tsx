@@ -1,5 +1,5 @@
 import { CalendarClock, CheckCircle2, Handshake, PhoneCall, type LucideIcon } from "lucide-react";
-import type { ContactedPropertiesSummary as Summary } from "@/services/userContactedProperties.service";
+import type { ContactedPropertiesSummary as Summary } from "@/services/user/userContactedProperties.service";
 
 type SummaryTile = {
   key: keyof Summary;

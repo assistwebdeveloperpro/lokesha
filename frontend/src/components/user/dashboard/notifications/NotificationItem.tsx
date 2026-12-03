@@ -3,7 +3,7 @@
 import { Check, XCircle } from "lucide-react";
 import { useState } from "react";
 import { getAssetUrl } from "@/services/apiClient";
-import type { UserNotification } from "@/services/userNotifications.service";
+import type { UserNotification } from "@/services/shared/userNotifications.service";
 import { formatTimeAgo } from "./formatTimeAgo";
 
 type NotificationItemProps = {

@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import type { PurchasablePackage } from "@/services/userSubscription.service";
+import type { PurchasablePackage } from "@/services/shared/userSubscription.service";
 import {
   calculatePreview,
   canBuyMoreLeads,

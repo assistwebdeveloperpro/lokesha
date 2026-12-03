@@ -6,7 +6,7 @@ import {
   saveDraft,
   type PropertyScope,
   type SaveDraftInput,
-} from "@/services/property.service";
+} from "@/services/shared/property.service";
 import {
   createDraftSaveQueue,
   type DraftSaveQueue,

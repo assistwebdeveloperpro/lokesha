@@ -1,5 +1,5 @@
 import { createInitialProjectDetails } from "@/components/master/post-property/postPropertyProjectDetails";
-import type { DraftFormData, DraftFormSummary } from "@/services/property.service";
+import type { DraftFormData, DraftFormSummary } from "@/services/shared/property.service";
 import { getBuilderConfig } from "../builder/builderConfig";
 import { isPostingAsId, type PostingAsId } from "../config/postingAs";
 import {

@@ -8,9 +8,9 @@ import {
   getAdminUnreadNotificationCount,
   markAdminNotificationAsRead,
   markAllAdminNotificationsAsRead,
-} from "@/services/adminNotifications.service";
+} from "@/services/master/adminNotifications.service";
 import { getAdminToken } from "@/services/adminSession";
-import type { UserNotification } from "@/services/userNotifications.service";
+import type { UserNotification } from "@/services/shared/userNotifications.service";
 
 const REVIEW_PROPERTIES_PATH = "/backend/properties/review-properties";
 const REVIEW_NOTIFICATION_TYPES = new Set(["property_submitted", "property_resubmitted"]);

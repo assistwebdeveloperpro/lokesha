@@ -9,7 +9,7 @@ import {
   fetchSavedProperties,
   unsavePropertyRequest,
   type SavedProperty,
-} from "@/services/savedProperties.service";
+} from "@/services/shared/savedProperties.service";
 import { getToken } from "@/services/session";
 import { getPageAfterRemoval, SAVED_PAGE_SIZE } from "./savedPropertiesShared";
 

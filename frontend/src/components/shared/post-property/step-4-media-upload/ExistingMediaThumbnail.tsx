@@ -1,6 +1,6 @@
 import { Play } from "lucide-react";
 import { getAssetUrl } from "@/services/apiClient";
-import type { PropertyMedia } from "@/services/property.service";
+import type { PropertyMedia } from "@/services/shared/property.service";
 import MediaRemoveButton from "./MediaRemoveButton";
 
 export default function ExistingMediaThumbnail({

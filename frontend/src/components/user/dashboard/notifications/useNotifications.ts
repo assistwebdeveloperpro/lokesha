@@ -11,7 +11,7 @@ import {
   type NotificationListResponse,
   type NotificationStatus,
   type UserNotification,
-} from "@/services/userNotifications.service";
+} from "@/services/shared/userNotifications.service";
 import { getToken } from "@/services/session";
 import { getUserNotificationHref } from "./notificationHref";
 

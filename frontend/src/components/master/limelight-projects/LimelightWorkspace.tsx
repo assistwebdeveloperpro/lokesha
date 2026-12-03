@@ -2,7 +2,7 @@
 
 import { useState } from "react";
 import ConfirmDeleteModal from "@/components/shared/ui/ConfirmDeleteModal";
-import type { LimelightEntry, LimelightPropertyCategory } from "@/services/adminLimelightProjects.service";
+import type { LimelightEntry, LimelightPropertyCategory } from "@/services/master/adminLimelightProjects.service";
 import LimelightCurrentGrid from "./LimelightCurrentGrid";
 import LimelightFindProjects from "./LimelightFindProjects";
 import { pluralizeProjects } from "./limelightShared";

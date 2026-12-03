@@ -1,6 +1,6 @@
 import { formatRupees } from "@/lib/currency";
 import { formatDate, plural } from "@/components/user/dashboard/subscription/subscriptionShared";
-import type { AdminAction, AdminUserRow, AdminUsersQuery } from "@/services/adminSubscription.service";
+import type { AdminAction, AdminUserRow, AdminUsersQuery } from "@/services/master/adminSubscription.service";
 
 export const USERS_PAGE_SIZE = 10;
 

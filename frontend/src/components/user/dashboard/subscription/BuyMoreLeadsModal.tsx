@@ -2,7 +2,7 @@
 
 import { Building2 } from "lucide-react";
 import { formatRupees } from "@/lib/currency";
-import type { PropertyLeadUsage, PurchasablePackage } from "@/services/userSubscription.service";
+import type { PropertyLeadUsage, PurchasablePackage } from "@/services/shared/userSubscription.service";
 import BuyMoreLeadsModalSkeleton from "./BuyMoreLeadsModalSkeleton";
 import PaymentDialog from "./PaymentDialog";
 import PriceBreakdown from "./PriceBreakdown";

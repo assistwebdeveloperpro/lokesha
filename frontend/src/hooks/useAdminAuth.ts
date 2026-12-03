@@ -1,7 +1,7 @@
 "use client";
 
 import { useCallback, useEffect, useState } from "react";
-import { getAdminMe } from "@/services/adminAuth.service";
+import { getAdminMe } from "@/services/master/adminAuth.service";
 import { clearAdminSession } from "@/services/adminSession";
 import { useIsClient } from "./useIsClient";
 import { useAdminSessionToken } from "./useSessionStore";

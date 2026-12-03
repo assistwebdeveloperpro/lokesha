@@ -1,7 +1,7 @@
 "use client";
 
 import { Heart } from "lucide-react";
-import type { SavedProperty } from "@/services/savedProperties.service";
+import type { SavedProperty } from "@/services/shared/savedProperties.service";
 import PropertyActivityCard, { CARD_ICON_BUTTON_CLASS_NAME } from "./PropertyActivityCard";
 import { isNewSave } from "./savedPropertiesShared";
 

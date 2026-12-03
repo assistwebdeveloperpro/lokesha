@@ -2,7 +2,7 @@
 
 import { useCallback, useEffect, useState } from "react";
 import { useToast } from "@/components/shared/ui/ToastProvider";
-import type { LimelightEntry, LimelightPropertyCategory } from "@/services/adminLimelightProjects.service";
+import type { LimelightEntry, LimelightPropertyCategory } from "@/services/master/adminLimelightProjects.service";
 import { ApiError } from "@/services/apiClient";
 import { moveItem } from "./limelightShared";
 import type { ProjectSelectionConfig } from "./projectSelectionConfig";

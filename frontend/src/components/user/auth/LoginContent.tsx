@@ -16,7 +16,7 @@ import MathCaptcha, { type MathCaptchaHandle } from "@/components/shared/auth/Ma
 import VerifyForm from "./VerifyForm";
 import { validateWithSchema } from "@/lib/validation/joi";
 import { loginSchema } from "@/lib/validation/schemas/auth.schema";
-import { login } from "@/services/auth.service";
+import { login } from "@/services/shared/auth.service";
 import { useToast } from "@/components/shared/ui/ToastProvider";
 
 export default function LoginContent() {

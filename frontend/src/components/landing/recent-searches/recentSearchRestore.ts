@@ -6,7 +6,7 @@ import {
   CATEGORY_TRANSACTIONS,
   isSearchableCombination,
 } from "@/lib/property-search-url/searchUrl.config";
-import type { RecentSearch } from "@/services/recentSearches.service";
+import type { RecentSearch } from "@/services/shared/recentSearches.service";
 
 const HOME_HREF = "/";
 

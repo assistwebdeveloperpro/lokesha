@@ -15,7 +15,7 @@ import {
   humanizeSlug,
   isSearchListing,
 } from "@/components/user/dashboard/shared/propertyActivityShared";
-import type { UserLead } from "@/services/userLeads.service";
+import type { UserLead } from "@/services/user/userLeads.service";
 import {
   getPhoneStatusLabel,
   HIGHLIGHT_ROW_CLASS,

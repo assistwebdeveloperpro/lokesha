@@ -1,5 +1,5 @@
 import { describe, expect, it, vi } from "vitest";
-import type { AmenityOptionsResponse } from "@/services/property.service";
+import type { AmenityOptionsResponse } from "@/services/shared/property.service";
 import {
   createAmenityOptionsLoader,
   getAmenityOptionsKey,

@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useSyncExternalStore } from "react";
-import { fetchSavedPropertyIds } from "@/services/savedProperties.service";
+import { fetchSavedPropertyIds } from "@/services/shared/savedProperties.service";
 import { getToken, SESSION_CHANGE_EVENT } from "@/services/session";
 
 type Listener = () => void;

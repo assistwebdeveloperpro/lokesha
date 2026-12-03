@@ -2,7 +2,7 @@
 
 import { useCallback, useEffect, useState } from "react";
 import { useToast } from "@/components/shared/ui/ToastProvider";
-import type { LimelightPropertyCategory, LimelightSearchResult } from "@/services/adminLimelightProjects.service";
+import type { LimelightPropertyCategory, LimelightSearchResult } from "@/services/master/adminLimelightProjects.service";
 import { ApiError } from "@/services/apiClient";
 import { DEFAULT_LIMELIGHT_FILTERS, pluralizeProjects, toSearchQuery, type LimelightFilters } from "./limelightShared";
 import type { ProjectSelectionConfig } from "./projectSelectionConfig";
@@ -63,17 +63,19 @@ export function useLimelightSearch(
     setReloadToken((current) => current + 1);
   }, []);
 
-  const search = () => {
+  const applyFilters = (next: LimelightFilters) => {
     setIsLoading(true);
     setPage(1);
-    setApplied(draft);
+    // Same reference means no state change, so force the refetch
+    if (next === applied) setReloadToken((current) => current + 1);
+    else setApplied(next);
   };
 
+  const search = () => applyFilters(draft);
+
   const reset = () => {
-    setIsLoading(true);
-    setPage(1);
     setDraft(DEFAULT_LIMELIGHT_FILTERS);
-    setApplied(DEFAULT_LIMELIGHT_FILTERS);
+    applyFilters(DEFAULT_LIMELIGHT_FILTERS);
   };
 
   const changePage = (next: number) => {

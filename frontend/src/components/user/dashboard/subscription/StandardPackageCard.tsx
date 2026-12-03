@@ -1,6 +1,6 @@
 import { Check, Crown, Infinity as InfinityIcon, ListChecks, CalendarClock } from "lucide-react";
 import { formatRupees } from "@/lib/currency";
-import type { PurchasablePackage } from "@/services/userSubscription.service";
+import type { PurchasablePackage } from "@/services/shared/userSubscription.service";
 import QuantityStepper from "./QuantityStepper";
 import { plural } from "./subscriptionShared";
 import type { usePurchaseFlow } from "./usePurchaseFlow";

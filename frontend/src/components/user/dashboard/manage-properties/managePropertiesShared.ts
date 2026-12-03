@@ -1,4 +1,4 @@
-import type { PropertyListItem, PropertyStatus } from "@/services/property.service";
+import type { PropertyListItem, PropertyStatus } from "@/services/shared/property.service";
 
 export const PAGE_SIZE = 12;
 

@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { buildPropertyDetailsView, resolveFloorPlanVariant } from "./buildPropertyDetailsView";
-import type { PublicPropertyDetails, PublicPropertyVariant } from "@/services/propertySearch.service";
+import type { PublicPropertyDetails, PublicPropertyVariant } from "@/services/landing/propertySearch.service";
 
 function variant(
   patch: Partial<PublicPropertyVariant> & Pick<PublicPropertyVariant, "price">,

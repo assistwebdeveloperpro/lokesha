@@ -1,7 +1,7 @@
 "use client";
 
 import { useCallback } from "react";
-import type { CheckoutDetails } from "@/services/userSubscription.service";
+import type { CheckoutDetails } from "@/services/shared/userSubscription.service";
 
 const SCRIPT_URL = "https://checkout.razorpay.com/v1/checkout.js";
 const THEME_COLOR = "#12192b";

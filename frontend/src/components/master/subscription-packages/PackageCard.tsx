@@ -13,7 +13,7 @@ import {
   type LucideIcon,
 } from "lucide-react";
 import type { ComponentType } from "react";
-import type { SubscriptionPackage } from "@/services/adminSubscription.service";
+import type { SubscriptionPackage } from "@/services/master/adminSubscription.service";
 import { formatRupees } from "@/lib/currency";
 import { formatDateTime } from "./subscriptionPackagesShared";
 

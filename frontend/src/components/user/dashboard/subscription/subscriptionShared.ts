@@ -6,7 +6,7 @@ import type {
   PropertyLeadUsage,
   PurchasablePackage,
   UserSubscription,
-} from "@/services/userSubscription.service";
+} from "@/services/shared/userSubscription.service";
 
 export const SUBSCRIPTION_PAGE_SIZE = 8;
 

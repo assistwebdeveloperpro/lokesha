@@ -6,7 +6,7 @@ import {
   fetchTopLocalities,
   type TopLocalitiesScope,
   type TopLocality,
-} from "@/services/topLocalities.service";
+} from "@/services/landing/topLocalities.service";
 
 type TopLocalitiesResult = {
   key: string;

@@ -18,7 +18,7 @@ import {
   PropertySearchListError,
   PropertySearchListSkeleton,
 } from "@/components/landing/property-search/property-list/PropertySearchListStatus";
-import { fetchLimelightProjects, type LimelightProjectsFilters } from "@/services/limelightProjects.service";
+import { fetchLimelightProjects, type LimelightProjectsFilters } from "@/services/landing/limelightProjects.service";
 import { getSameStateCityOptions, resolveCityName } from "./limelightCities";
 import { useLimelightProjectsPage, type FetchProjectsPage } from "./useLimelightProjectsPage";
 

@@ -3,7 +3,7 @@
 import { useCallback, useState } from "react";
 import { useToast } from "@/components/shared/ui/ToastProvider";
 import { ApiError } from "@/services/apiClient";
-import { savePropertyRequest, unsavePropertyRequest } from "@/services/savedProperties.service";
+import { savePropertyRequest, unsavePropertyRequest } from "@/services/shared/savedProperties.service";
 import { clearSession, getToken } from "@/services/session";
 import { SAVE_PROPERTY_MESSAGES } from "./savePropertyModal.copy";
 import { markSaved, markUnsaved, useIsPropertySaved } from "./savedPropertiesStore";

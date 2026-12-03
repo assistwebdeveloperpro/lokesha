@@ -1,4 +1,4 @@
-import type { SaveDraftInput } from "@/services/property.service";
+import type { SaveDraftInput } from "@/services/shared/property.service";
 
 export type DraftSaveStatus = "idle" | "saving" | "saved" | "error";
 

@@ -5,7 +5,7 @@ import { useEffect, useState } from "react";
 import { SUBSCRIPTION_PAGE_SIZE } from "@/components/user/dashboard/subscription/subscriptionShared";
 import { clearAdminSession, getAdminToken } from "@/services/adminSession";
 import { ApiError } from "@/services/apiClient";
-import type { PagedResponse, PagingQuery } from "@/services/userSubscription.service";
+import type { PagedResponse, PagingQuery } from "@/services/shared/userSubscription.service";
 
 const LOGIN_PATH = "/backend/login";
 

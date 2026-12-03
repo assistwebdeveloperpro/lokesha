@@ -25,8 +25,8 @@ import {
   formatPostedDate,
 } from "@/components/user/dashboard/manage-properties/managePropertiesShared";
 import { getAssetUrl } from "@/services/apiClient";
-import type { AdminLead } from "@/services/adminLeads.service";
-import type { ReviewDetailResponse } from "@/services/propertyReview.service";
+import type { AdminLead } from "@/services/master/adminLeads.service";
+import type { ReviewDetailResponse } from "@/services/master/propertyReview.service";
 import LeadPropertyDrawerSkeleton from "./LeadPropertyDrawerSkeleton";
 import {
   getAddressLines,

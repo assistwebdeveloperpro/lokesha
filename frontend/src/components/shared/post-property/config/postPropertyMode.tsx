@@ -3,7 +3,7 @@
 import { createContext, useContext, useSyncExternalStore, type ReactNode } from "react";
 import { useAuth } from "@/hooks/useAuth";
 import { ADMIN_SESSION_CHANGE_EVENT, getAdminToken } from "@/services/adminSession";
-import type { PropertyScope } from "@/services/property.service";
+import type { PropertyScope } from "@/services/shared/property.service";
 import { getToken } from "@/services/session";
 
 export type PostPropertyMode = {

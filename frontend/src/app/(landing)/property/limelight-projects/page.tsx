@@ -5,7 +5,7 @@ import {
   LANDING_CATEGORY_SLUGS,
   type LandingCategory,
 } from "@/lib/property-search-url/landingUrl.config";
-import type { LimelightProjectsFilters } from "@/services/limelightProjects.service";
+import type { LimelightProjectsFilters } from "@/services/landing/limelightProjects.service";
 import { buildPageMetadata } from "@/lib/seo/pageMetadata";
 
 export const metadata: Metadata = buildPageMetadata({

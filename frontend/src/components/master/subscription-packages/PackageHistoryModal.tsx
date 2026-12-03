@@ -5,7 +5,7 @@ import { useRouter } from "next/navigation";
 import { useCallback, useEffect, useState } from "react";
 import ListPagination from "@/components/shared/ui/ListPagination";
 import { clearAdminSession, getAdminToken } from "@/services/adminSession";
-import { fetchPackageAuditLogs, type PackageAuditLog, type SubscriptionPackage } from "@/services/adminSubscription.service";
+import { fetchPackageAuditLogs, type PackageAuditLog, type SubscriptionPackage } from "@/services/master/adminSubscription.service";
 import { ApiError } from "@/services/apiClient";
 import { AUDIT_PAGE_SIZE, formatChangeValue, formatDateTime, getFieldLabel } from "./subscriptionPackagesShared";
 

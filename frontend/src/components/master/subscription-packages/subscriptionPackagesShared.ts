@@ -4,7 +4,7 @@ import type {
   SubscriptionPackageCode,
   SubscriptionPackageStatus,
   UpdateSubscriptionPackageInput,
-} from "@/services/adminSubscription.service";
+} from "@/services/master/adminSubscription.service";
 
 export const AUDIT_PAGE_SIZE = 5;
 export const MAX_BENEFITS = 10;

@@ -3,7 +3,7 @@
 import { MapPin } from "lucide-react";
 import { useMemo } from "react";
 import { buildShortUrl } from "@/lib/property-share/propertyShare";
-import type { PropertyShare } from "@/services/propertyShare.service";
+import type { PropertyShare } from "@/services/landing/propertyShare.service";
 import { CopyLinkField } from "./CopyLinkField";
 import { ShareChannelButtons } from "./ShareChannelButtons";
 import { ShareModalShell } from "./ShareModalShell";

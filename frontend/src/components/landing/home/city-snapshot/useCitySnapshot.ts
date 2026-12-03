@@ -6,7 +6,7 @@ import {
   fetchCitySnapshot,
   type CitySnapshot,
   type CitySnapshotCategory,
-} from "@/services/citySnapshot.service";
+} from "@/services/landing/citySnapshot.service";
 import { useLandingUrlCriteria } from "../limelight-projects/useLandingUrlCriteria";
 
 type SnapshotResult = {

@@ -3,7 +3,7 @@
 import { ReceiptText } from "lucide-react";
 import { useState } from "react";
 import { cn } from "@/lib/utils";
-import { fetchPayments, fetchSubscriptionHistory } from "@/services/userSubscription.service";
+import { fetchPayments, fetchSubscriptionHistory } from "@/services/shared/userSubscription.service";
 import PagedSection from "./PagedSection";
 import PaymentsTable from "./PaymentsTable";
 import PaymentsTableSkeleton from "./PaymentsTableSkeleton";

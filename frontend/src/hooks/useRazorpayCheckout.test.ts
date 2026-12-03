@@ -1,5 +1,5 @@
 import { describe, expect, it, vi } from "vitest";
-import type { CheckoutDetails } from "@/services/userSubscription.service";
+import type { CheckoutDetails } from "@/services/shared/userSubscription.service";
 import { buildCheckoutOptions } from "./useRazorpayCheckout";
 
 const details: CheckoutDetails = {

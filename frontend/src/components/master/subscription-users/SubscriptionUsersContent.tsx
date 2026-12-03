@@ -3,7 +3,7 @@
 import { Users } from "lucide-react";
 import { useState } from "react";
 import ListPagination from "@/components/shared/ui/ListPagination";
-import type { AdminUserRow } from "@/services/adminSubscription.service";
+import type { AdminUserRow } from "@/services/master/adminSubscription.service";
 import UserDetailDrawer from "./UserDetailDrawer";
 import UsersFilterBar from "./UsersFilterBar";
 import UsersTable from "./UsersTable";

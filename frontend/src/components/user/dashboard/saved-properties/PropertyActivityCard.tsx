@@ -4,7 +4,7 @@ import { MapPin } from "lucide-react";
 import Link from "next/link";
 import type { ReactNode } from "react";
 import { SharePropertyButton } from "@/components/landing/property-share/SharePropertyButton";
-import type { SavedProperty } from "@/services/savedProperties.service";
+import type { SavedProperty } from "@/services/shared/savedProperties.service";
 import { getViewPropertyHref, humanizeSlug } from "../shared/propertyActivityShared";
 import SavedPropertyImageSlider from "./SavedPropertyImageSlider";
 import {

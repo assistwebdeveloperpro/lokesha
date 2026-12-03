@@ -3,7 +3,7 @@
 import { Package } from "lucide-react";
 import { useState } from "react";
 import { useToast } from "@/components/shared/ui/ToastProvider";
-import type { SubscriptionPackage } from "@/services/adminSubscription.service";
+import type { SubscriptionPackage } from "@/services/master/adminSubscription.service";
 import EditPackageDrawer from "./EditPackageDrawer";
 import PackageCard from "./PackageCard";
 import PackageHistoryModal from "./PackageHistoryModal";

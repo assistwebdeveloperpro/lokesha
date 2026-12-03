@@ -10,7 +10,7 @@ import {
   authOtpDigitClassName,
 } from "@/components/shared/auth/authForm.styles";
 import AuthFormHeading from "@/components/shared/auth/AuthFormHeading";
-import { adminVerifyOtp } from "@/services/adminAuth.service";
+import { adminVerifyOtp } from "@/services/master/adminAuth.service";
 import { setAdminSession } from "@/services/adminSession";
 import { MASTER_DEFAULT_ROUTE } from "@/components/master/layout/master-dashboard-nav";
 import { useToast } from "@/components/shared/ui/ToastProvider";

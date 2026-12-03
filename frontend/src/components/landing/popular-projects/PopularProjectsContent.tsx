@@ -1,8 +1,8 @@
 "use client";
 
 import { Flame } from "lucide-react";
-import { fetchPopularProjects } from "@/services/popularProjects.service";
-import type { LimelightProjectsFilters } from "@/services/limelightProjects.service";
+import { fetchPopularProjects } from "@/services/landing/popularProjects.service";
+import type { LimelightProjectsFilters } from "@/services/landing/limelightProjects.service";
 import {
   LimelightProjectsContent,
   type ProjectsPageConfig,

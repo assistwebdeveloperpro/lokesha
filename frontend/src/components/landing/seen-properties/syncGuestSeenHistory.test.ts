@@ -1,5 +1,5 @@
 import { describe, expect, it, vi } from "vitest";
-import type { GuestSeenEntry } from "@/services/seenProperties.service";
+import type { GuestSeenEntry } from "@/services/shared/seenProperties.service";
 import { syncGuestSeenHistory, type GuestSyncDeps } from "./syncGuestSeenHistory";
 
 const ENTRIES: GuestSeenEntry[] = [

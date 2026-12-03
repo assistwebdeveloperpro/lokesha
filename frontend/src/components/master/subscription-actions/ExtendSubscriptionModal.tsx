@@ -3,7 +3,7 @@
 import { CalendarDays } from "lucide-react";
 import { useState } from "react";
 import FloatingInput from "@/components/shared/FloatingInput";
-import { extendSubscription } from "@/services/adminSubscription.service";
+import { extendSubscription } from "@/services/master/adminSubscription.service";
 import { ActionModal, ReasonField } from "./ActionModal";
 import { toWholeNumber, validateExtend, type ActionErrors } from "./subscriptionActionsShared";
 import { useAdminActionRunner } from "./useAdminActionRunner";

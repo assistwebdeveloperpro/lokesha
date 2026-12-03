@@ -4,7 +4,7 @@ import {
   type AmenityOptionsQuery,
   type AmenityOptionsResponse,
   type PropertyScope,
-} from "@/services/property.service";
+} from "@/services/shared/property.service";
 import type { ImageTileOption } from "../config/postPropertyForm.shared";
 
 export type AmenityTileOptions = {

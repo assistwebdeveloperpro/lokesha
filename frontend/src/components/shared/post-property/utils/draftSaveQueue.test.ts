@@ -1,5 +1,5 @@
 import { describe, expect, it, vi } from "vitest";
-import type { SaveDraftInput } from "@/services/property.service";
+import type { SaveDraftInput } from "@/services/shared/property.service";
 import { createDraftSaveQueue, type DraftPersistence, type DraftSaveStatus } from "./draftSaveQueue";
 
 const input = (step: number): SaveDraftInput => ({ currentStep: step, formData: { step } });
