@@ -17,7 +17,7 @@ export default function PostPropertyPage() {
   return (
     <div className="post-property-page-bg w-full font-sans">
       <Header />
-      <main className="w-full">
+      <main className="mx-auto w-full max-w-360 px-4 py-6 sm:px-6 lg:px-8">
         <RequireAuth>
           <Suspense>
             <PostPropertyContent />

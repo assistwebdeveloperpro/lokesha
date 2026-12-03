@@ -52,10 +52,8 @@ describe("parseSearchUrl", () => {
       ["commercial-properties-for-sale-in-pune", "property-for-sale", "commercial-real-estate"],
       ["commercial-properties-for-lease-in-pune", "property-for-lease", "commercial-real-estate"],
       ["pg-in-pune", "property-for-rent", "pg-co-living"],
-      ["plots-for-sale-in-pune", "property-for-sale", "plot"],
-      ["plots-for-rent-in-pune", "property-for-rent", "plot"],
-      ["lands-for-sale-in-pune", "property-for-sale", "land"],
-      ["lands-for-rent-in-pune", "property-for-rent", "land"],
+      ["plots-land-for-sale-in-pune", "property-for-sale", "plot-land"],
+      ["plots-land-for-rent-in-pune", "property-for-rent", "plot-land"],
     ];
     for (const [slug, transaction, category] of cases) {
       expect(parseSearchUrl({ slug, searchParams: {} })).toMatchObject({

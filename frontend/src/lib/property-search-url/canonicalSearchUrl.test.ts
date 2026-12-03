@@ -51,7 +51,7 @@ describe("getCanonicalSearchRedirect", () => {
   });
 
   it("keeps plot, land and pg paths canonical without a bedroom param", () => {
-    expect(redirect({}, "plots-for-sale-in-pune")).toBeNull();
+    expect(redirect({}, "plots-land-for-sale-in-pune")).toBeNull();
     expect(redirect({}, "pg-in-india")).toBeNull();
   });
 

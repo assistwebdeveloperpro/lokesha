@@ -60,9 +60,34 @@ const CARD_TYPE_COLUMNS = {
 
 const firstOfGroup = (column, alias) => db.raw(`(array_agg(${column} order by p.listing_number))[1] as ${alias}`);
 
-function baseQuery(dbType) {
+const PLOT_LAND_COLUMNS = [
+  "property_id",
+  "property_transaction",
+  "any_construction",
+  "boundary_wall_made",
+  "corner_plot",
+  "road_facing",
+  "open_sides",
+  "managed_by",
+].join(", ");
+
+// Plots and lands share these columns; lands have no club membership
+const plotLandTable = () =>
+  db.raw(
+    `(select ${PLOT_LAND_COLUMNS}, club_membership from plot_properties
+      union all
+      select ${PLOT_LAND_COLUMNS}, false as club_membership from land_properties) as t`
+  );
+
+const isPlotLand = (dbTypes) => dbTypes.length > 1;
+
+// dbTypes is one type or the list of types a category covers
+function baseQuery(dbTypes) {
+  const types = [].concat(dbTypes);
+  const typeTable = isPlotLand(types) ? plotLandTable() : `${c.TYPE_TABLES[types[0]]} as t`;
+
   return db("properties as p")
-    .join(`${c.TYPE_TABLES[dbType]} as t`, "t.property_id", "p.id")
+    .join(typeTable, "t.property_id", "p.id")
     .join("property_sub_types as st", "st.id", "p.property_sub_type_id")
     .leftJoin("builder_projects as bp", "bp.id", "p.builder_project_id")
     .leftJoin("builder_listing_details as bld", "bld.property_id", "p.id")
@@ -72,7 +97,7 @@ function baseQuery(dbType) {
 }
 
 function filteredQuery(filters, { excludeLocalities = [], excludeIds = [] } = {}) {
-  const query = applySearchFilters(baseQuery(c.CATEGORY_TO_DB[filters.category]), filters);
+  const query = applySearchFilters(baseQuery(c.CATEGORY_DB_TYPES[filters.category]), filters);
 
   if (excludeLocalities.length) {
     query.whereRaw(
@@ -153,7 +178,7 @@ function selectCards(query, dbType) {
 async function findListings(filters, { limit, offset, ...exclusions }) {
   const query = filteredQuery(filters, exclusions);
 
-  return selectCards(query, c.CATEGORY_TO_DB[filters.category])
+  return selectCards(query, c.CATEGORY_DB_TYPES[filters.category][0])
     .orderByRaw(ORDER_BY[filters.sort])
     .orderByRaw(`${GROUP_KEY} desc`)
     .limit(limit)

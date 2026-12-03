@@ -1,5 +1,5 @@
 const { db } = require("../../../config/db");
-const { CATEGORY_TO_DB } = require("../property-search/property-search.constants");
+const { CATEGORY_DB_TYPES } = require("../property-search/property-search.constants");
 const { whereCity } = require("../property-search/property-search.filters");
 
 const TABLE = "limelight_projects";
@@ -8,7 +8,7 @@ const TABLE = "limelight_projects";
 function publishedProperties(filters = {}) {
   const query = db("properties as p").where("p.status", "published");
   if (filters.listingType) query.where("p.listing_type", filters.listingType);
-  if (filters.category) query.where("p.property_type", CATEGORY_TO_DB[filters.category]);
+  if (filters.category) query.whereIn("p.property_type", CATEGORY_DB_TYPES[filters.category]);
   if (filters.city) whereCity(query, filters.city);
   return query;
 }

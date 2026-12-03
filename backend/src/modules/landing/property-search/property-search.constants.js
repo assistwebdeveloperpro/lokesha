@@ -13,13 +13,14 @@ const SORTS = ["recent", "price-asc", "price-desc"];
 const POSTED_SINCE_INTERVALS = { "24h": "24 hours", "3d": "3 days", "7d": "7 days", "15d": "15 days", "30d": "30 days" };
 const AVAILABLE_WITHIN_DAYS = { "15d": 15, "30d": 30, "60d": 60, "90d": 90 };
 
-// Form category id -> database property type
-const CATEGORY_TO_DB = {
-  residential: "residential",
-  commercial: "commercial",
-  "pg-co-living": "pg",
-  plot: "plot",
-  land: "land",
+// Form category id -> database property types it covers
+const CATEGORY_DB_TYPES = {
+  residential: ["residential"],
+  commercial: ["commercial"],
+  "pg-co-living": ["pg"],
+  plot: ["plot"],
+  land: ["land"],
+  "plot-land": ["plot", "land"],
 };
 
 const TYPE_TABLES = {
@@ -96,7 +97,7 @@ module.exports = {
   SORTS,
   POSTED_SINCE_INTERVALS,
   AVAILABLE_WITHIN_DAYS,
-  CATEGORY_TO_DB,
+  CATEGORY_DB_TYPES,
   TYPE_TABLES,
   ROOMED_TYPES,
   SALE_TYPE_TYPES,

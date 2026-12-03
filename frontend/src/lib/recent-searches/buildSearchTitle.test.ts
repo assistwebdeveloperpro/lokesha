@@ -51,17 +51,17 @@ describe("buildRecentSearchTitle", () => {
       "Buy Flat/Apartment in Bopal, Ahmedabad",
     ],
     [
-      { ...base, category: "land" as const, cityName: "Gandhinagar" },
-      "Buy Land property in Gandhinagar",
+      { ...base, category: "plot-land" as const, cityName: "Gandhinagar" },
+      "Buy Plot/Land property in Gandhinagar",
     ],
     [
       {
         ...base,
-        category: "land" as const,
+        category: "plot-land" as const,
         transaction: "property-for-rent" as const,
         cityName: "Gandhinagar",
       },
-      "Rent Land property in Gandhinagar",
+      "Rent Plot/Land property in Gandhinagar",
     ],
     [
       { ...base, category: "pg-co-living" as const, cityName: "Gandhinagar" },

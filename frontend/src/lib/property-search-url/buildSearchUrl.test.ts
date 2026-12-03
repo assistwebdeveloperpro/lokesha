@@ -152,16 +152,17 @@ describe("buildSearchUrl paths", () => {
   });
 
   it("builds plot and land paths for sale and rent", () => {
-    const build = (
-      category: "plot" | "land",
-      transaction: "property-for-sale" | "property-for-rent",
-    ) =>
-      buildSearchUrl({ ...base, category, transaction, propertyTypes: [], cityName: "Pune" });
+    const build = (transaction: "property-for-sale" | "property-for-rent") =>
+      buildSearchUrl({
+        ...base,
+        category: "plot-land",
+        transaction,
+        propertyTypes: [],
+        cityName: "Gandhinagar",
+      });
 
-    expect(build("plot", "property-for-sale")).toBe("/properties/plots-for-sale-in-pune");
-    expect(build("plot", "property-for-rent")).toBe("/properties/plots-for-rent-in-pune");
-    expect(build("land", "property-for-sale")).toBe("/properties/lands-for-sale-in-pune");
-    expect(build("land", "property-for-rent")).toBe("/properties/lands-for-rent-in-pune");
+    expect(build("property-for-sale")).toBe("/properties/plots-land-for-sale-in-gandhinagar");
+    expect(build("property-for-rent")).toBe("/properties/plots-land-for-rent-in-gandhinagar");
   });
 
   it("hyphenates multi-word cities and sorts bedrooms", () => {

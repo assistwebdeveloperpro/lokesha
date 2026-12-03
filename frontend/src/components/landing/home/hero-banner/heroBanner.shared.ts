@@ -58,8 +58,7 @@ export type PropertyCategory =
   | "commercial"
   | "new-projects"
   | "pg-co-living"
-  | "plot"
-  | "land";
+  | "plot-land";
 
 export type SearchTagKind = "city" | "locality" | "project" | "builder";
 
@@ -127,18 +126,11 @@ export const CATEGORIES: {
       "Explore comfortable PGs and co-living spaces near work and college.",
   },
   {
-    id: "plot",
-    label: "Plot",
-    title: "Build Your Future on the Right Plot",  
+    id: "plot-land",
+    label: "Plots/Lands",
+    title: "Build Your Future on the Right Plot or Land",
     description:
-      "Explore residential and commercial plots in promising locations.",
-  },
-  {
-    id: "land",
-    label: "Land",
-    title: "Explore Land with Endless Possibilities",
-    description:
-      "Find the perfect land for agriculture, industry, or investment.",
+      "Explore plots and lands for homes, agriculture, industry, or investment.",
   },
 ];
 
@@ -168,8 +160,10 @@ export const PROPERTY_TYPES: Record<SearchablePropertyCategory, string[]> = {
     "Warehouse/Godown",
     "Co-working Space/Business Centre",
   ],
-  plot: ["Residential Plot", "Industrial Plot", "Commercial Plot"],
-  land: [
+  "plot-land": [
+    "Residential Plot",
+    "Industrial Plot",
+    "Commercial Plot",
     "Agriculture Land",
     "Non-Agriculture Land",
     "Commercial Land",
@@ -184,8 +178,13 @@ const DEFAULT_PROPERTY_TYPE_SET: Record<
 > = {
   residential: ["Flat/Apartment"],
   commercial: ["Shop", "Office", "Showroom"],
-  plot: PROPERTY_TYPES.plot,
-  land: ["Residential Land", "Commercial Land"],
+  "plot-land": [
+    "Residential Plot",
+    "Industrial Plot",
+    "Commercial Plot",
+    "Residential Land",
+    "Commercial Land",
+  ],
 };
 
 export function defaultPropertyTypes(category: PropertyCategory): string[] {
@@ -255,10 +254,8 @@ export function categoryPropertyLabel(category: PropertyCategory): string {
       return "Residential";
     case "commercial":
       return "Commercial";
-    case "plot":
-      return "Plot";
-    case "land":
-      return "Land";
+    case "plot-land":
+      return "Plots/Lands";
     case "pg-co-living":
       return "PG";
     default:
@@ -276,10 +273,8 @@ export function filterSectionsForCategory(
       return ["budget", "occupancy", "gender"];
     case "commercial":
       return ["budget", "area", "saleType"];
-    case "plot":
+    case "plot-land":
       return ["budget", "area", "saleType"];
-    case "land":
-      return ["budget", "area"];
     default:
       return [];
   }

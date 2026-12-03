@@ -8,7 +8,7 @@ export type TopLocality = {
 export type TopLocalitiesListingType = "sale" | "rent-lease";
 
 export type TopLocalitiesScope = {
-  category: "residential" | "commercial" | "pg-co-living" | "plot" | "land";
+  category: "residential" | "commercial" | "pg-co-living" | "plot-land";
   listingType: TopLocalitiesListingType;
   subType?: string;
   // PG only narrowing

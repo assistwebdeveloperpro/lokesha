@@ -13,8 +13,7 @@ export const CATEGORY_TRANSACTIONS: Record<CategorySlug, readonly TransactionSlu
   "residential-real-estate": ["property-for-sale", "property-for-rent"],
   "commercial-real-estate": ["property-for-sale", "property-for-lease"],
   "pg-co-living": ["property-for-rent"],
-  plot: ["property-for-sale", "property-for-rent"],
-  land: ["property-for-sale", "property-for-rent"],
+  "plot-land": ["property-for-sale", "property-for-rent"],
 };
 
 export const isSearchableCombination = (
@@ -55,23 +54,13 @@ export const SEARCH_SLUG_ROUTES: readonly SearchSlugRoute[] = [
   },
   {
     transaction: "property-for-sale",
-    category: "plot",
-    template: "plots-for-sale-in-{city}",
+    category: "plot-land",
+    template: "plots-land-for-sale-in-{city}",
   },
   {
     transaction: "property-for-rent",
-    category: "plot",
-    template: "plots-for-rent-in-{city}",
-  },
-  {
-    transaction: "property-for-sale",
-    category: "land",
-    template: "lands-for-sale-in-{city}",
-  },
-  {
-    transaction: "property-for-rent",
-    category: "land",
-    template: "lands-for-rent-in-{city}",
+    category: "plot-land",
+    template: "plots-land-for-rent-in-{city}",
   },
   {
     transaction: "property-for-rent",

@@ -24,8 +24,7 @@ const TRANSACTION_PREFIX: Record<TransactionSlug, string> = {
 const CATEGORY_NOUN: Partial<Record<CategorySlug, string>> = {
   "residential-real-estate": "Residential property",
   "commercial-real-estate": "Commercial property",
-  plot: "Plot property",
-  land: "Land property",
+  "plot-land": "Plot/Land property",
 };
 
 const PROPERTY_TYPE_BY_SLUG = new Map(

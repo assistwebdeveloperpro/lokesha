@@ -86,22 +86,11 @@ describe("buildMoreFilterNav", () => {
     ]);
   });
 
-  it("matches addressbox plot sale nav labels", () => {
-    expect(labelsFor("plot", "property-for-sale")).toEqual([
+  it("matches addressbox plot and land sale nav labels", () => {
+    expect(labelsFor("plot-land", "property-for-sale")).toEqual([
       "Posted Since",
       "Age of Construction",
       "Amenities",
-      "Facing",
-      "RERA Number",
-      "Corner Plot",
-      "Photos",
-      "Videos",
-    ]);
-  });
-
-  it("matches addressbox land sale nav labels", () => {
-    expect(labelsFor("land", "property-for-sale")).toEqual([
-      "Posted Since",
       "Facing",
       "RERA Number",
       "Corner Plot",

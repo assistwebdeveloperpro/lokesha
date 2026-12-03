@@ -106,25 +106,27 @@ function whereTopPgOwners(query) {
   query.whereRaw("exists (select 1 from pg_top_owners po where po.property_id = p.id)");
 }
 
-function whereColumnFilters(query, filters, dbType) {
+const coversAnyType = (types, dbTypes) => dbTypes.some((type) => types.includes(type));
+
+function whereColumnFilters(query, filters, dbTypes) {
   for (const [key, { column, numeric, types }] of Object.entries(c.COLUMN_FILTERS)) {
     const values = filters[key];
-    if (!values.length || !types.includes(dbType)) continue;
+    if (!values.length || !coversAnyType(types, dbTypes)) continue;
 
     if (numeric) whereAnyOf(query, `t.${column}`, values);
     else whereAnyOf(query, `lower(t.${column})`, values.map(toKey));
   }
 
   for (const [key, { column, types }] of Object.entries(c.FLAG_FILTERS)) {
-    if (filters[key] && types.includes(dbType)) query.whereRaw(`t.${column} = true`);
+    if (filters[key] && coversAnyType(types, dbTypes)) query.whereRaw(`t.${column} = true`);
   }
 }
 
 function applySearchFilters(query, filters) {
-  const dbType = c.CATEGORY_TO_DB[filters.category];
+  const dbTypes = c.CATEGORY_DB_TYPES[filters.category];
+  const [dbType] = dbTypes;
 
-  query.where({ "p.status": "published", "p.listing_type": filters.listingType, "p.property_type": dbType });
-
+  query.where({ "p.status": "published", "p.listing_type": filters.listingType }).whereIn("p.property_type", dbTypes);
   if (filters.city) whereCity(query, filters.city);
   whereAnyOf(query, normalizedSql("p.locality"), filters.localities.map(normalizeText));
   whereAnyOf(query, normalizedSql(PROJECT_NAME_SQL), filters.projects.map(normalizeText));
@@ -135,7 +137,7 @@ function applySearchFilters(query, filters) {
   whereAnyOf(query, c.POSTED_BY_SQL, filters.postedBy);
   whereBedrooms(query, dbType, filters.bedrooms);
 
-  if (c.SALE_TYPE_TYPES.includes(dbType)) {
+  if (coversAnyType(c.SALE_TYPE_TYPES, dbTypes)) {
     whereAnyOf(query, "lower(t.property_transaction)", filters.saleTypes.map(toKey));
   }
   if (dbType === "pg") {
@@ -157,7 +159,7 @@ function applySearchFilters(query, filters) {
   if (filters.hasVideos) whereMedia(query, "video");
   if (filters.hasRera) whereRera(query);
   if (filters.priceNegotiable) wherePriceNegotiable(query);
-  if (filters.carParkingAvailable && c.COLUMN_FILTERS.carParkings.types.includes(dbType)) {
+  if (filters.carParkingAvailable && coversAnyType(c.COLUMN_FILTERS.carParkings.types, dbTypes)) {
     query.whereRaw("t.car_parking_count > 0");
   }
 
@@ -166,7 +168,7 @@ function applySearchFilters(query, filters) {
   for (const [key, group] of Object.entries(c.SELECTION_FILTERS)) {
     whereSelectionIn(query, group, filters[key].map(toKey));
   }
-  whereColumnFilters(query, filters, dbType);
+  whereColumnFilters(query, filters, dbTypes);
 
   return query;
 }

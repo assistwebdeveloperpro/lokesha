@@ -48,7 +48,10 @@ import {
   includesValue,
   type FilterOption,
 } from "../searchFilterOptions";
-import { urlPropertyTypeToSubTypeId } from "../more-filters/moreFilterContext";
+import {
+  propertyTypeIdOfUrlValues,
+  urlPropertyTypeToSubTypeId,
+} from "../more-filters/moreFilterContext";
 import { getCityLocalities } from "../search-filter-bar/searchTopLocalities";
 import {
   clearRequirementDraft,
@@ -105,7 +108,8 @@ const REQUIREMENT_MODAL_COPY: ConnectSellerModalCopy = {
 };
 
 function toRequirementPayload(draft: RequirementDraft): PropertyRequirementPayload {
-  const propertyType = CATEGORY_ID_BY_SLUG[draft.category];
+  const categoryId = CATEGORY_ID_BY_SLUG[draft.category];
+  const propertyType = propertyTypeIdOfUrlValues(categoryId, draft.subtypes);
 
   return {
     listingType: draft.transaction === "property-for-sale" ? "sale" : "rent-lease",
@@ -114,8 +118,7 @@ function toRequirementPayload(draft: RequirementDraft): PropertyRequirementPaylo
     localities: draft.localities,
     subTypes: draft.subtypes.map(
       (value) =>
-        urlPropertyTypeToSubTypeId(propertyType as PropertyTypeId, value) ??
-        value.toLowerCase(),
+        urlPropertyTypeToSubTypeId(categoryId, value) ?? value.toLowerCase(),
     ),
     requirement: draft.description.trim(),
   };

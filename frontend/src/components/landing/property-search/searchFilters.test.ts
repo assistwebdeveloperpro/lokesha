@@ -131,12 +131,12 @@ describe("category specific chips and headings", () => {
 
   it("words plot and land headings", () => {
     const base = { ...criteria, bedrooms: [], cityName: "Pune", localities: [], projects: [] };
-    expect(buildSearchHeading({ ...base, category: "plot" })).toBe(
-      "Plots for Sale in Pune",
+    expect(buildSearchHeading({ ...base, category: "plot-land" })).toBe(
+      "Plots/Lands for Sale in Pune",
     );
     expect(
-      buildSearchHeading({ ...base, category: "land", transaction: "property-for-rent" }),
-    ).toBe("Land for Rent in Pune");
+      buildSearchHeading({ ...base, category: "plot-land", transaction: "property-for-rent" }),
+    ).toBe("Plots/Lands for Rent in Pune");
   });
 });
 

@@ -19,8 +19,8 @@ const AHMEDABAD_BUY_PATH = "/properties/buy-flats-in-ahmedabad";
 const DEFAULT_RESIDENTIAL_TYPES = "proptype=flat-apartment";
 const ALL_COMMERCIAL_TYPES =
   "proptype=shop,office,showroom,cold-storage,industrial-shed,guest-house,hotel-resort,warehouse-godown,co-working-space-business-centre";
-const ALL_LAND_TYPES =
-  "proptype=agriculture-land,non-agriculture-land,commercial-land,residential-land,industrial-land";
+const ALL_PLOT_LAND_TYPES =
+  "proptype=residential-plot,industrial-plot,commercial-plot,agriculture-land,non-agriculture-land,commercial-land,residential-land,industrial-land";
 
 const input: HeroSearchInput = {
   category: "residential",
@@ -183,32 +183,32 @@ describe("buildHeroSearchCriteria extras", () => {
   it("maps sale type on plot", () => {
     expect(
       urlFor({
-        category: "plot",
-        propertyTypeOptions: PROPERTY_TYPES.plot,
+        category: "plot-land",
+        propertyTypeOptions: PROPERTY_TYPES["plot-land"],
         selectedPropertyTypes: ["Residential Plot"],
         selectedSaleTypes: ["New"],
       }),
     ).toBe(
-      "/properties/plots-for-sale-in-ahmedabad?proptype=residential-plot&property-transaction=new",
+      "/properties/plots-land-for-sale-in-ahmedabad?proptype=residential-plot&property-transaction=new",
     );
   });
 
-  it("builds plot and land searches", () => {
+  it("builds one combined plot and land search", () => {
     expect(
       urlFor({
-        category: "plot",
-        propertyTypeOptions: PROPERTY_TYPES.plot,
+        category: "plot-land",
+        propertyTypeOptions: PROPERTY_TYPES["plot-land"],
         selectedPropertyTypes: ["Residential Plot"],
       }),
-    ).toBe("/properties/plots-for-sale-in-ahmedabad?proptype=residential-plot");
+    ).toBe("/properties/plots-land-for-sale-in-ahmedabad?proptype=residential-plot");
     expect(
       urlFor({
-        category: "land",
+        category: "plot-land",
         transaction: "rent",
-        propertyTypeOptions: PROPERTY_TYPES.land,
-        selectedPropertyTypes: PROPERTY_TYPES.land,
+        propertyTypeOptions: PROPERTY_TYPES["plot-land"],
+        selectedPropertyTypes: PROPERTY_TYPES["plot-land"],
       }),
-    ).toBe(`/properties/lands-for-rent-in-ahmedabad?${ALL_LAND_TYPES}`);
+    ).toBe(`/properties/plots-land-for-rent-in-ahmedabad?${ALL_PLOT_LAND_TYPES}`);
   });
 
   it("builds pg searches on the rent route using the pg budget", () => {
@@ -256,14 +256,16 @@ describe("defaultPropertyTypes", () => {
       "Office",
       "Showroom",
     ]);
-    expect(defaultPropertyTypes("land")).toEqual([
+    expect(defaultPropertyTypes("plot-land")).toEqual([
+      "Residential Plot",
+      "Industrial Plot",
+      "Commercial Plot",
       "Commercial Land",
       "Residential Land",
     ]);
   });
 
-  it("selects every plot type and none for categories without chips", () => {
-    expect(defaultPropertyTypes("plot")).toEqual(PROPERTY_TYPES.plot);
+  it("selects none for categories without chips", () => {
     expect(defaultPropertyTypes("pg-co-living")).toEqual([]);
     expect(defaultPropertyTypes("new-projects")).toEqual([]);
   });

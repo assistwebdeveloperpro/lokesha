@@ -25,17 +25,11 @@ describe("buildLandingUrl", () => {
 
   it("follows the transaction for plots and lands", () => {
     expect(
-      buildLandingUrl({ category: "plot", cityName: "Pune", transaction: "buy" }),
-    ).toBe("/plots/plots-for-sale-in-pune");
+      buildLandingUrl({ category: "plot-land", cityName: "Gandhinagar", transaction: "buy" }),
+    ).toBe("/plots-and-lands/plots-lands-for-sale-in-gandhinagar");
     expect(
-      buildLandingUrl({ category: "plot", cityName: "Pune", transaction: "rent" }),
-    ).toBe("/plots/plots-for-rent-in-pune");
-    expect(
-      buildLandingUrl({ category: "land", cityName: "Pune", transaction: "buy" }),
-    ).toBe("/lands/lands-for-sale-in-pune");
-    expect(
-      buildLandingUrl({ category: "land", cityName: "Pune", transaction: "rent" }),
-    ).toBe("/lands/lands-for-rent-in-pune");
+      buildLandingUrl({ category: "plot-land", cityName: "Gandhinagar", transaction: "rent" }),
+    ).toBe("/plots-and-lands/plots-lands-for-rent-in-gandhinagar");
   });
 
   it("ignores the transaction for pg and maps All India to india", () => {
@@ -87,7 +81,7 @@ describe("parseLandingUrl", () => {
     const cases: [string, string][] = [
       ["buy", "residential-property-for-rent-in-ahmedabad"],
       ["rent", "residential-property-for-rent-in-nowhere"],
-      ["plots", "lands-for-sale-in-ahmedabad"],
+      ["plots-and-lands", "plots-for-sale-in-ahmedabad"],
       ["buy", "residential-property-for-sale-in-"],
       ["about-us", "team"],
     ];

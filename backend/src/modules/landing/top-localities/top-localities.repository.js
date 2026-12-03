@@ -1,5 +1,5 @@
 const { db } = require("../../../config/db");
-const { CATEGORY_TO_DB } = require("../property-search/property-search.constants");
+const { CATEGORY_DB_TYPES } = require("../property-search/property-search.constants");
 const { whereCity, whereSelectionIn, toKey, normalizedSql } = require("../property-search/property-search.filters");
 
 const GROUP_KEY = "coalesce(p.listing_group_id, p.builder_project_id, p.id)";
@@ -7,7 +7,8 @@ const LOCALITY_KEY = normalizedSql("p.locality");
 
 async function findLocalityCounts({ listingType, category, subType, gender, foods = [], city, limit }) {
   const query = db("properties as p")
-    .where({ "p.status": "published", "p.listing_type": listingType, "p.property_type": CATEGORY_TO_DB[category] })
+    .where({ "p.status": "published", "p.listing_type": listingType })
+    .whereIn("p.property_type", CATEGORY_DB_TYPES[category])
     .whereRaw(`${LOCALITY_KEY} <> ''`)
     .groupByRaw(LOCALITY_KEY)
     .select(

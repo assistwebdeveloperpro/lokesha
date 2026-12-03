@@ -30,26 +30,49 @@ export function listingTypeFromTransaction(
   return transaction === "property-for-sale" ? "sale" : "rent-lease";
 }
 
+// A search category can span several post-property types, e.g. plot-land
+const PROPERTY_TYPE_IDS_BY_CATEGORY: Record<string, PropertyTypeId[]> = {
+  "plot-land": ["plot", "land"],
+};
+
+export const propertyTypeIdsOf = (categoryId: string): PropertyTypeId[] =>
+  PROPERTY_TYPE_IDS_BY_CATEGORY[categoryId] ?? [categoryId as PropertyTypeId];
+
+const subTypesOf = (categoryId: string) =>
+  propertyTypeIdsOf(categoryId).flatMap((propertyTypeId) =>
+    (SUB_TYPES_BY_PROPERTY_TYPE[propertyTypeId] ?? []).map((item) => ({
+      ...item,
+      propertyTypeId,
+    })),
+  );
+
+// The post-property type of the first picked sub type, e.g. a land sub type under plot-land
+export function propertyTypeIdOfUrlValues(
+  categoryId: string,
+  urlValues: string[],
+): PropertyTypeId {
+  const picked = subTypesOf(categoryId).find((item) =>
+    urlValues.some((value) => sameValue(toUrlSegment(item.label), value)),
+  );
+  return picked?.propertyTypeId ?? propertyTypeIdsOf(categoryId)[0];
+}
+
 export function urlPropertyTypeToSubTypeId(
-  propertyTypeId: PropertyTypeId,
+  categoryId: string,
   urlValue: string,
 ): string | undefined {
-  const subTypes = SUB_TYPES_BY_PROPERTY_TYPE[propertyTypeId] ?? [];
-  return subTypes.find((item) => sameValue(toUrlSegment(item.label), urlValue))
-    ?.id;
+  return subTypesOf(categoryId).find((item) =>
+    sameValue(toUrlSegment(item.label), urlValue),
+  )?.id;
 }
 
 export function resolveSearchSubTypeIds(
   criteria: PropertySearchCriteria,
 ): string[] {
-  const propertyTypeId = CATEGORY_ID_BY_SLUG[
-    criteria.category
-  ] as PropertyTypeId;
-  const allSubTypes = (SUB_TYPES_BY_PROPERTY_TYPE[propertyTypeId] ?? []).map(
-    (item) => item.id,
-  );
+  const categoryId = CATEGORY_ID_BY_SLUG[criteria.category];
+  const allSubTypes = subTypesOf(categoryId).map((item) => item.id);
 
-  if (propertyTypeId === "pg-co-living") {
+  if (categoryId === "pg-co-living") {
     return allSubTypes.length > 0 ? [allSubTypes[0]] : [];
   }
 
@@ -59,7 +82,7 @@ export function resolveSearchSubTypeIds(
     criteria.propertyTypes.length > 0 ? criteria.propertyTypes : allUrlValues;
 
   const ids = selectedUrlValues
-    .map((value) => urlPropertyTypeToSubTypeId(propertyTypeId, value))
+    .map((value) => urlPropertyTypeToSubTypeId(categoryId, value))
     .filter((id): id is string => Boolean(id));
 
   return ids.length > 0 ? [...new Set(ids)] : allSubTypes;
@@ -68,16 +91,22 @@ export function resolveSearchSubTypeIds(
 export function buildMoreFilterContext(
   criteria: PropertySearchCriteria,
 ): MoreFilterContext {
-  const propertyTypeId = CATEGORY_ID_BY_SLUG[
-    criteria.category
-  ] as PropertyTypeId;
+  const categoryId = CATEGORY_ID_BY_SLUG[criteria.category];
+  const [propertyTypeId] = propertyTypeIdsOf(categoryId);
   const listingTypeId = listingTypeFromTransaction(criteria.transaction);
   const subTypeIds = resolveSearchSubTypeIds(criteria);
   const isRent = isRentListing(listingTypeId);
+  const subTypes = subTypesOf(categoryId);
 
   const formConfigs = subTypeIds
     .map((subTypeId) =>
-      getFormConfig(listingTypeId, propertyTypeId, subTypeId, false),
+      getFormConfig(
+        listingTypeId,
+        subTypes.find((item) => item.id === subTypeId)?.propertyTypeId ??
+          propertyTypeId,
+        subTypeId,
+        false,
+      ),
     )
     .filter((config): config is SaleFormConfig => config !== null);
 

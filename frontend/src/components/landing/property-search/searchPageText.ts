@@ -14,8 +14,7 @@ const CATEGORY_NOUNS: Record<CategorySlug, string> = {
   "residential-real-estate": "Properties",
   "commercial-real-estate": "Commercial Properties",
   "pg-co-living": "PG/Co-living",
-  plot: "Plots",
-  land: "Land",
+  "plot-land": "Plots/Lands",
 };
 
 // "shyam swastik" -> "Shyam Swastik"

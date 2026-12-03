@@ -32,7 +32,7 @@ const flagFilters = Object.fromEntries(Object.keys(c.FLAG_FILTERS).map((key) => 
 
 const filterFields = {
   listingType: Joi.string().valid(...c.LISTING_TYPES).required(),
-  category: Joi.string().valid(...Object.keys(c.CATEGORY_TO_DB)).required(),
+  category: Joi.string().valid(...Object.keys(c.CATEGORY_DB_TYPES)).required(),
   city: Joi.string().trim().max(100),
   localities: csvList(textItem),
   projects: csvList(textItem),

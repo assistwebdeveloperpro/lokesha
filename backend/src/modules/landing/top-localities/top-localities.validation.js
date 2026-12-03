@@ -1,5 +1,5 @@
 const Joi = require("joi");
-const { CATEGORY_TO_DB } = require("../property-search/property-search.constants");
+const { CATEGORY_DB_TYPES } = require("../property-search/property-search.constants");
 const { LISTING_TYPES } = require("../../shared/property/constants/property.constants");
 
 const MAX_LIMIT = 200;
@@ -7,7 +7,7 @@ const MAX_FOODS = 10;
 
 const listQuerySchema = Joi.object({
   listingType: Joi.string().valid(...LISTING_TYPES).default("sale"),
-  category: Joi.string().valid(...Object.keys(CATEGORY_TO_DB)).default("residential"),
+  category: Joi.string().valid(...Object.keys(CATEGORY_DB_TYPES)).default("residential"),
   subType: Joi.string().trim().lowercase().max(60),
   // PG only filters, foods arrive as a comma separated list
   gender: Joi.string().trim().lowercase().valid("male", "female", "both"),

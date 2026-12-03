@@ -39,8 +39,7 @@ const CATEGORY_FALLBACK_LABEL: Record<PropertySearchCriteria["category"], string
   "residential-real-estate": "Properties",
   "commercial-real-estate": "Commercial Properties",
   "pg-co-living": "PG/Co-living",
-  plot: "Plots",
-  land: "Land",
+  "plot-land": "Plots/Lands",
 };
 
 function listingTypeLabel(criteria: PropertySearchCriteria): string {

@@ -188,19 +188,10 @@ const RESIDENTIAL_RENT: NavKey[] = [
   "videos",
 ];
 
-const PLOT: NavKey[] = [
+const PLOT_LAND: NavKey[] = [
   "postedSince",
   "ageOfConstruction",
   "amenities",
-  "facing",
-  "rera",
-  "cornerPlot",
-  "photos",
-  "videos",
-];
-
-const LAND: NavKey[] = [
-  "postedSince",
   "facing",
   "rera",
   "cornerPlot",
@@ -236,10 +227,8 @@ function catalogFor(
       return rent ? COMMERCIAL_RENT : COMMERCIAL_SALE;
     case "residential-real-estate":
       return rent ? RESIDENTIAL_RENT : RESIDENTIAL_SALE;
-    case "plot":
-      return PLOT;
-    case "land":
-      return LAND;
+    case "plot-land":
+      return PLOT_LAND;
     case "pg-co-living":
       return PG;
     default:

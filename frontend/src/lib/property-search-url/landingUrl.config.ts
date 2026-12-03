@@ -6,8 +6,7 @@ export const LANDING_CATEGORY_SLUGS = {
   residential: "residential-real-estate",
   commercial: "commercial-real-estate",
   "pg-co-living": "pg-co-living",
-  plot: "plot",
-  land: "land",
+  "plot-land": "plot-land",
 } as const;
 
 export type LandingCategory = keyof typeof LANDING_CATEGORY_SLUGS;
@@ -22,8 +21,7 @@ export type LandingGroup =
   | "rent"
   | "commercial"
   | "pg-and-hostel"
-  | "plots"
-  | "lands";
+  | "plots-and-lands";
 
 export type LandingRoute = {
   group: LandingGroup;
@@ -60,28 +58,16 @@ export const LANDING_ROUTES: readonly LandingRoute[] = [
     template: "pg-hostels-for-rent-in-{city}",
   },
   {
-    group: "plots",
-    category: "plot",
+    group: "plots-and-lands",
+    category: "plot-land",
     transactions: ["buy"],
-    template: "plots-for-sale-in-{city}",
+    template: "plots-lands-for-sale-in-{city}",
   },
   {
-    group: "plots",
-    category: "plot",
+    group: "plots-and-lands",
+    category: "plot-land",
     transactions: ["rent"],
-    template: "plots-for-rent-in-{city}",
-  },
-  {
-    group: "lands",
-    category: "land",
-    transactions: ["buy"],
-    template: "lands-for-sale-in-{city}",
-  },
-  {
-    group: "lands",
-    category: "land",
-    transactions: ["rent"],
-    template: "lands-for-rent-in-{city}",
+    template: "plots-lands-for-rent-in-{city}",
   },
 ];
 

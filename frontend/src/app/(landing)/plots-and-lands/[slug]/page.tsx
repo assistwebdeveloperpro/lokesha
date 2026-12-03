@@ -4,11 +4,11 @@ import {
   type LandingRouteProps,
 } from "@/components/landing/home/LandingRoutePage";
 
-const GROUP = "lands";
+const GROUP = "plots-and-lands";
 
 export const generateMetadata = (props: LandingRouteProps) =>
   generateLandingMetadata(GROUP, props);
 
-export default function LandsLandingPage(props: LandingRouteProps) {
+export default function PlotsAndLandsLandingPage(props: LandingRouteProps) {
   return <LandingRoutePage group={GROUP} {...props} />;
 }

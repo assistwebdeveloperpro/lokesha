@@ -61,10 +61,10 @@ describe("getRecentSearchHref", () => {
 
   it("uses the plots path for plots", () => {
     const href = getRecentSearchHref({
-      searchCriteria: buildCriteria({ category: "plot", bedrooms: [], propertyTypes: [] }),
+      searchCriteria: buildCriteria({ category: "plot-land", bedrooms: [], propertyTypes: [] }),
     });
 
-    expect(href.startsWith("/properties/plots-for-sale-in-ahmedabad")).toBe(true);
+    expect(href.startsWith("/properties/plots-land-for-sale-in-ahmedabad")).toBe(true);
   });
 
   it("falls back to the category landing page for an unsearchable combination", () => {

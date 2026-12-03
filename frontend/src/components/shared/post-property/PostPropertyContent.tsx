@@ -44,7 +44,7 @@ export default function PostPropertyContent() {
     <PostPropertyReadOnlyProvider readOnly={isViewMode}>
       <div
         data-post-property-form
-        className="mx-auto w-full max-w-360 px-3 py-8 sm:px-4 sm:py-10 lg:px-4"
+        className="mx-auto w-full max-w-360"
       >
         {isViewMode ? (
           <div className="mb-6">
