@@ -30,7 +30,7 @@ function getErrorMessage(error: unknown, fallback: string) {
 
 export function SavePropertyLoginModal({ onClose, onAuthenticated }: SavePropertyLoginModalProps) {
   const headingId = useId();
-  const { showToast } = useToast();
+  const { showToast, showOtpToast } = useToast();
   const [step, setStep] = useState<Step>("mobile");
   const [mobile, setMobile] = useState("");
   const [registrationToken, setRegistrationToken] = useState<string | null>(null);
@@ -60,8 +60,9 @@ export function SavePropertyLoginModal({ onClose, onAuthenticated }: SavePropert
     }
 
     try {
-      await sendMobileOtp({ mobile_number: mobile });
+      const response = await sendMobileOtp({ mobile_number: mobile });
       showToast(SAVE_PROPERTY_MESSAGES.otpSent);
+      if (response.otp) showOtpToast(response.otp);
       return true;
     } catch (error) {
       showToast(getErrorMessage(error, SAVE_PROPERTY_MESSAGES.otpSendFailed), "error");

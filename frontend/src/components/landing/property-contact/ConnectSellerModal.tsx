@@ -58,7 +58,7 @@ function validate({ name, email, mobile, agreed }: FormValues) {
 
 export function ConnectSellerModal({ onClose, onVerified, copy = DEFAULT_COPY }: ConnectSellerModalProps) {
   const headingId = useId();
-  const { showToast } = useToast();
+  const { showToast, showOtpToast } = useToast();
   const firstFieldRef = useRef<HTMLInputElement>(null);
   const [values, setValues] = useState<FormValues>({ name: "", email: "", mobile: "", agreed: false });
   const [otp, setOtp] = useState<string[]>(Array(OTP_LENGTH).fill(""));
@@ -84,13 +84,14 @@ export function ConnectSellerModal({ onClose, onVerified, copy = DEFAULT_COPY }:
   }, [onClose]);
 
   const sendOtp = async () => {
-    await connectSeller({
+    const response = await connectSeller({
       name: values.name.trim(),
       email: values.email.trim(),
       mobile_number: values.mobile,
       agreed_to_terms: values.agreed,
     });
     setStep("otp");
+    return response.otp;
   };
 
   const handleDetailsSubmit = async (event: FormEvent) => {
@@ -103,8 +104,9 @@ export function ConnectSellerModal({ onClose, onVerified, copy = DEFAULT_COPY }:
 
     setIsSubmitting(true);
     try {
-      await sendOtp();
+      const otp = await sendOtp();
       showToast("OTP sent successfully.");
+      if (otp) showOtpToast(otp);
     } catch (error) {
       showToast(getErrorMessage(error, "Unable to send OTP. Please try again."), "error");
     } finally {

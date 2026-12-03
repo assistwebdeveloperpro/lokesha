@@ -248,7 +248,7 @@ body:has(.post-property-page-bg) {
   position: fixed;
   top: 1em;
   right: 1em;
-  z-index: var(--z-index-toast);
+  z-index: 2147483647;
   display: flex;
   width: 320px;
   max-width: calc(100vw - 2em);
@@ -283,6 +283,54 @@ body:has(.post-property-page-bg) {
 
 .app-toast--error {
   background-color: #dc3545;
+}
+
+.app-toast--otp {
+  flex-direction: column;
+  align-items: stretch;
+  gap: 4px;
+  min-height: 0;
+  overflow: hidden;
+  padding: 10px 40px 12px 14px;
+  background-color: #1e293b;
+  cursor: default;
+}
+
+.app-toast__otp-label {
+  font-size: 13px;
+  opacity: 0.8;
+}
+
+.app-toast__otp-code {
+  align-self: flex-start;
+  padding: 2px 12px;
+  border-radius: 8px;
+  background-color: rgba(251, 191, 36, 0.16);
+  color: #fbbf24;
+  font-size: 24px;
+  line-height: 1.3;
+  font-weight: 700;
+  letter-spacing: 0.35em;
+}
+
+.app-toast__otp-progress {
+  position: absolute;
+  bottom: 0;
+  left: 0;
+  height: 4px;
+  width: 100%;
+  background-color: #fbbf24;
+  transform-origin: left;
+  animation: app-toast-otp-progress linear forwards;
+}
+
+@keyframes app-toast-otp-progress {
+  from {
+    transform: scaleX(1);
+  }
+  to {
+    transform: scaleX(0);
+  }
 }
 
 .app-toast__icon {

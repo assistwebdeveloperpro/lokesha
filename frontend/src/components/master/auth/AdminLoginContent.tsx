@@ -14,7 +14,7 @@ import { useToast } from "@/components/shared/ui/ToastProvider";
 
 export default function AdminLoginContent() {
   const router = useRouter();
-  const { showToast } = useToast();
+  const { showToast, showOtpToast } = useToast();
   const mathCaptchaRef = useRef<MathCaptchaHandle>(null);
   const [step, setStep] = useState<"login" | "verify">("login");
   const [mobile, setMobile] = useState("");
@@ -36,6 +36,7 @@ export default function AdminLoginContent() {
     const response = await adminLogin({ mobile_number: mobileDigits });
     setOtpExpiresIn(response.otp_expires_in);
     showToast("OTP sent successfully.");
+    if (response.otp) showOtpToast(response.otp);
     return response.otp_expires_in;
   };
 

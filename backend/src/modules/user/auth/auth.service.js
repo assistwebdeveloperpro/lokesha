@@ -1,6 +1,6 @@
 const repository = require("./auth.repository");
 const { grantFreePackage } = require("../../shared/subscription/services/subscription-grant.service");
-const { generateOtp, getOtpExpiry, OTP_EXPIRY_SECONDS } = require("../../../utils/otp");
+const { generateOtp, getOtpExpiry, buildOtpDelivery, OTP_EXPIRY_SECONDS } = require("../../../utils/otp");
 const {
   signToken,
   signRegistrationToken,
@@ -77,7 +77,7 @@ async function issueOtp(mobile_number) {
   const otpExpiresAt = getOtpExpiry();
   await repository.setOtp(mobile_number, otpCode, otpExpiresAt);
 
-  return { message: "OTP sent successfully.", otp_expires_in: OTP_EXPIRY_SECONDS };
+  return { message: "OTP sent successfully.", ...buildOtpDelivery(otpCode) };
 }
 
 async function login({ mobile_number }) {
@@ -111,7 +111,7 @@ async function connectSeller({ name, email, mobile_number, agreed_to_terms }) {
     otpExpiresAt,
   });
 
-  return { message: "OTP sent successfully.", otp_expires_in: OTP_EXPIRY_SECONDS };
+  return { message: "OTP sent successfully.", ...buildOtpDelivery(otpCode) };
 }
 
 async function verifyPendingRegistration({ mobile_number, otp }) {
@@ -204,15 +204,16 @@ async function sendOtp({ mobile_number }) {
   const pendingOtp = await repository.findMobileOtp(mobile_number);
   assertResendAllowed(pendingOtp?.last_sent_at);
 
+  const otpCode = generateOtp();
   await repository.upsertMobileOtp({
     mobile_number,
-    otpCode: generateOtp(),
+    otpCode,
     otpExpiresAt: getOtpExpiry(),
   });
 
   return {
     message: "OTP sent successfully.",
-    otp_expires_in: OTP_EXPIRY_SECONDS,
+    ...buildOtpDelivery(otpCode),
     is_registered: false,
   };
 }

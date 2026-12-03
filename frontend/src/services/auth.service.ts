@@ -36,6 +36,7 @@ export type LoginPayload = {
 export type LoginResponse = {
   message: string;
   otp_expires_in: number;
+  otp?: string;
 };
 
 export type ConnectSellerPayload = {

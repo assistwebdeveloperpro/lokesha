@@ -16,11 +16,12 @@ type ToastType = "success" | "error";
 type Toast = {
   id: number;
   message: string;
-  type: ToastType;
+  type: ToastType | "otp";
 };
 
 type ToastContextValue = {
   showToast: (message: string, type?: ToastType) => void;
+  showOtpToast: (otp: string) => void;
 };
 
 type ToastTimer = {
@@ -31,6 +32,7 @@ type ToastTimer = {
 
 const ToastContext = createContext<ToastContextValue | undefined>(undefined);
 const TOAST_DURATION_MS = 3000;
+const OTP_TOAST_DURATION_MS = 15000;
 
 function SuccessIcon() {
   return (
@@ -62,8 +64,13 @@ function CloseIcon() {
 export function ToastProvider({ children }: { children: React.ReactNode }) {
   const pathname = usePathname();
   const [toasts, setToasts] = useState<Toast[]>([]);
+  const toastsRef = useRef<Toast[]>([]);
   const nextId = useRef(0);
   const timers = useRef(new Map<number, ToastTimer>());
+
+  useEffect(() => {
+    toastsRef.current = toasts;
+  }, [toasts]);
 
   const dismissToast = useCallback((id: number) => {
     const timer = timers.current.get(id);
@@ -111,6 +118,18 @@ export function ToastProvider({ children }: { children: React.ReactNode }) {
     [startTimer],
   );
 
+  const showOtpToast = useCallback(
+    (otp: string) => {
+      const previousOtpToasts = toastsRef.current.filter((toast) => toast.type === "otp");
+      previousOtpToasts.forEach((toast) => dismissToast(toast.id));
+
+      const id = nextId.current++;
+      setToasts((prev) => [{ id, message: otp, type: "otp" }, ...prev]);
+      startTimer(id, OTP_TOAST_DURATION_MS);
+    },
+    [dismissToast, startTimer],
+  );
+
   useEffect(() => {
     const redirectToast = consumeRedirectToast();
     if (redirectToast) {
@@ -119,10 +138,32 @@ export function ToastProvider({ children }: { children: React.ReactNode }) {
   }, [pathname, showToast]);
 
   return (
-    <ToastContext.Provider value={{ showToast }}>
+    <ToastContext.Provider value={{ showToast, showOtpToast }}>
       {children}
       <div className="app-toast-container">
-        {toasts.map((toast) => (
+        {toasts.map((toast) =>
+          toast.type === "otp" ? (
+            <div
+              key={toast.id}
+              role="status"
+              className="app-toast app-toast--otp"
+            >
+              <span className="app-toast__otp-label">Your verification code</span>
+              <span className="app-toast__otp-code">{toast.message}</span>
+              <button
+                type="button"
+                aria-label="Cancel OTP"
+                className="app-toast__close"
+                onClick={() => dismissToast(toast.id)}
+              >
+                <CloseIcon />
+              </button>
+              <span
+                className="app-toast__otp-progress"
+                style={{ animationDuration: `${OTP_TOAST_DURATION_MS}ms` }}
+              />
+            </div>
+          ) : (
           <div
             key={toast.id}
             role="status"
@@ -147,7 +188,8 @@ export function ToastProvider({ children }: { children: React.ReactNode }) {
               <CloseIcon />
             </button>
           </div>
-        ))}
+          ),
+        )}
       </div>
     </ToastContext.Provider>
   );

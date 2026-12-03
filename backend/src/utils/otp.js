@@ -8,4 +8,9 @@ function getOtpExpiry() {
   return new Date(Date.now() + OTP_EXPIRY_SECONDS * 1000);
 }
 
-module.exports = { generateOtp, getOtpExpiry, OTP_EXPIRY_SECONDS };
+// Until SMS delivery exists, the OTP is returned so the UI can show it in a toast.
+function buildOtpDelivery(otpCode) {
+  return { otp_expires_in: OTP_EXPIRY_SECONDS, otp: otpCode };
+}
+
+module.exports = { generateOtp, getOtpExpiry, buildOtpDelivery, OTP_EXPIRY_SECONDS };

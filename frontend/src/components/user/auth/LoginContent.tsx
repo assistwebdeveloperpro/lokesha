@@ -20,7 +20,7 @@ import { login } from "@/services/auth.service";
 import { useToast } from "@/components/shared/ui/ToastProvider";
 
 export default function LoginContent() {
-  const { showToast } = useToast();
+  const { showToast, showOtpToast } = useToast();
   const mathCaptchaRef = useRef<MathCaptchaHandle>(null);
   const [step, setStep] = useState<"login" | "verify">("login");
   const [mobile, setMobile] = useState("");
@@ -36,6 +36,7 @@ export default function LoginContent() {
     const response = await login({ mobile_number: mobileDigits });
     setOtpExpiresIn(response.otp_expires_in);
     showToast("OTP sent successfully.");
+    if (response.otp) showOtpToast(response.otp);
     return response.otp_expires_in;
   };
 

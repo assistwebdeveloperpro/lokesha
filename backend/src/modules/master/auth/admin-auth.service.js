@@ -1,5 +1,5 @@
 const repository = require("./admin-auth.repository");
-const { generateOtp, getOtpExpiry, OTP_EXPIRY_SECONDS } = require("../../../utils/otp");
+const { generateOtp, getOtpExpiry, buildOtpDelivery } = require("../../../utils/otp");
 const { signToken } = require("../../../utils/jwt");
 const { AppError } = require("../../user/auth/auth.service");
 
@@ -16,7 +16,7 @@ async function login({ mobile_number }) {
   const otpExpiresAt = getOtpExpiry();
   await repository.setOtp(mobile_number, otpCode, otpExpiresAt);
 
-  return { message: "OTP sent successfully.", otp_expires_in: OTP_EXPIRY_SECONDS };
+  return { message: "OTP sent successfully.", ...buildOtpDelivery(otpCode) };
 }
 
 async function verifyOtp({ mobile_number, otp }) {
