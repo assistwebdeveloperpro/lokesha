@@ -1,11 +1,11 @@
 const { db } = require("../../../config/db");
 const { CATEGORY_TO_DB } = require("../property-search/property-search.constants");
-const { whereCity, normalizedSql } = require("../property-search/property-search.filters");
+const { whereCity, whereSelectionIn, toKey, normalizedSql } = require("../property-search/property-search.filters");
 
 const GROUP_KEY = "coalesce(p.listing_group_id, p.builder_project_id, p.id)";
 const LOCALITY_KEY = normalizedSql("p.locality");
 
-async function findLocalityCounts({ listingType, category, subType, city, limit }) {
+async function findLocalityCounts({ listingType, category, subType, gender, foods = [], city, limit }) {
   const query = db("properties as p")
     .where({ "p.status": "published", "p.listing_type": listingType, "p.property_type": CATEGORY_TO_DB[category] })
     .whereRaw(`${LOCALITY_KEY} <> ''`)
@@ -20,6 +20,11 @@ async function findLocalityCounts({ listingType, category, subType, city, limit 
   if (subType) {
     query.join("property_sub_types as st", "st.id", "p.property_sub_type_id").where("st.slug", subType);
   }
+  // Gender is a PG only column
+  if (gender) {
+    query.join("pg_properties as pg", "pg.property_id", "p.id").where("pg.pg_gender", gender);
+  }
+  whereSelectionIn(query, "food", foods.map(toKey));
   if (city) whereCity(query, city);
   if (limit) query.limit(limit);
   return query;

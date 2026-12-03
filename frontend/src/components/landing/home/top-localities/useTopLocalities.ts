@@ -19,8 +19,11 @@ export function useTopLocalities(city: string, limit?: number, scope?: TopLocali
   const category = scope?.category;
   const listingType = scope?.listingType;
   const subType = scope?.subType;
+  const gender = scope?.gender;
+  // The list is keyed by its text so a new array with the same foods never refetches
+  const foodsKey = scope?.foods?.join(",") ?? "";
   const isSkipped = scope === null;
-  const requestKey = `${city}:${limit ?? ""}:${category ?? ""}:${listingType ?? ""}:${subType ?? ""}`;
+  const requestKey = `${city}:${limit ?? ""}:${category ?? ""}:${listingType ?? ""}:${subType ?? ""}:${gender ?? ""}:${foodsKey}`;
   const [result, setResult] = useState<TopLocalitiesResult | null>(null);
 
   useEffect(() => {
@@ -28,7 +31,10 @@ export function useTopLocalities(city: string, limit?: number, scope?: TopLocali
     const controller = new AbortController();
     const cityFilter = city === ALL_INDIA_LABEL ? undefined : city;
 
-    fetchTopLocalities({ city: cityFilter, limit, category, listingType, subType }, controller.signal)
+    fetchTopLocalities(
+      { city: cityFilter, limit, category, listingType, subType, gender, foods: foodsKey ? foodsKey.split(",") : undefined },
+      controller.signal,
+    )
       .then((localities) => setResult({ key: requestKey, localities }))
       .catch((error: unknown) => {
         if (controller.signal.aborted) return;
@@ -37,7 +43,7 @@ export function useTopLocalities(city: string, limit?: number, scope?: TopLocali
       });
 
     return () => controller.abort();
-  }, [city, limit, category, listingType, subType, requestKey, isSkipped]);
+  }, [city, limit, category, listingType, subType, gender, foodsKey, requestKey, isSkipped]);
 
   const isCurrent = result?.key === requestKey;
 

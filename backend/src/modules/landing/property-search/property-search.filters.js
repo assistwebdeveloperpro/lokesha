@@ -171,4 +171,4 @@ function applySearchFilters(query, filters) {
   return query;
 }
 
-module.exports = { applySearchFilters, whereCity, normalizedSql, normalizeText, PRICE_MIN_SQL, PRICE_MAX_SQL, PROJECT_NAME_SQL, BUILDER_NAME_SQL };
+module.exports = { applySearchFilters, whereCity, whereSelectionIn, toKey, normalizedSql, normalizeText, PRICE_MIN_SQL, PRICE_MAX_SQL, PROJECT_NAME_SQL, BUILDER_NAME_SQL };

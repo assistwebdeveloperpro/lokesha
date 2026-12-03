@@ -3,6 +3,8 @@ import { buildSearchUrl } from "@/lib/property-search-url/buildSearchUrl";
 import { normalizeSearchCriteria } from "@/lib/property-search-url/normalizeSearchCriteria";
 import type { PropertySearchCriteria } from "@/lib/property-search-url/searchUrl.types";
 import type { TopLocality } from "@/services/topLocalities.service";
+import type { PropertySearchMoreFilters } from "@/lib/property-search-url/moreFilters.types";
+import { PG_FOOD_AVAILABLE_OPTIONS } from "../pg-type-cards/pgTypeCategories";
 
 export type PropertyOption = {
   label: string;
@@ -177,5 +179,68 @@ export function buildCommercialOptionsColumns(
     buildCommercialLocalityColumn(city, "commercial-localities", "Popular Commercial Locality", "Commercial Property In", [], all),
     buildCommercialLocalityColumn(city, "shop-localities", "Explore Shops by Locality", "Shops for Sale in", ["shop"], shop),
     buildCommercialLocalityColumn(city, "showroom-localities", "Explore Showrooms by Locality", "Showrooms for Sale in", ["showroom"], showroom),
+  ];
+}
+
+export type PgLocalities = {
+  boysWithFood: TopLocality[];
+  girlsWithFood: TopLocality[];
+};
+
+const PG_CATEGORY = "pg-co-living";
+const PG_GENDERS = { boys: "male", girls: "female" } as const;
+
+function buildPgUrl(
+  city: string,
+  criteria: Partial<PropertySearchCriteria>,
+  more: Partial<PropertySearchMoreFilters> = {},
+) {
+  return buildUrl(city, { transaction: "property-for-rent", ...criteria, more } as Partial<PropertySearchCriteria>, PG_CATEGORY);
+}
+
+function buildPgLocalityColumn(
+  city: string,
+  id: string,
+  title: string,
+  label: "Boys" | "Girls",
+  gender: string,
+  localities: TopLocality[],
+): PropertyOptionsColumn {
+  return {
+    id,
+    title,
+    options: localities.map(({ locality }) => ({
+      label: `${label} PG in ${locality} with Food`,
+      href: buildPgUrl(city, { localities: [locality], genders: [gender] }, { foods: PG_FOOD_AVAILABLE_OPTIONS }),
+    })),
+  };
+}
+
+export function buildPgOptionsColumns(city: string, { boysWithFood, girlsWithFood }: PgLocalities): PropertyOptionsColumn[] {
+  const place = city === ALL_INDIA_LABEL ? "India" : city;
+
+  return [
+    {
+      id: "pg-searches",
+      title: "Popular PG Searches",
+      options: [
+        { label: `Boys PG in ${place}`, href: buildPgUrl(city, { genders: [PG_GENDERS.boys] }) },
+        { label: `Girls PG in ${place}`, href: buildPgUrl(city, { genders: [PG_GENDERS.girls] }) },
+        {
+          label: `Boys PG in ${place} with Food`,
+          href: buildPgUrl(city, { genders: [PG_GENDERS.boys] }, { foods: PG_FOOD_AVAILABLE_OPTIONS }),
+        },
+        {
+          label: `Girls PG in ${place} with Food`,
+          href: buildPgUrl(city, { genders: [PG_GENDERS.girls] }, { foods: PG_FOOD_AVAILABLE_OPTIONS }),
+        },
+        {
+          label: `Student PG Accommodation in ${place}`,
+          href: buildPgUrl(city, {}, { tenantPreferences: ["student"] }),
+        },
+      ],
+    },
+    buildPgLocalityColumn(city, "pg-boys-localities", "Popular Boys PG Searches by Locality", "Boys", PG_GENDERS.boys, boysWithFood),
+    buildPgLocalityColumn(city, "pg-girls-localities", "Popular Girls PG Searches by Locality", "Girls", PG_GENDERS.girls, girlsWithFood),
   ];
 }

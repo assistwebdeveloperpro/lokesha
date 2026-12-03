@@ -31,8 +31,10 @@ const GRID_CLASS_NAME = "grid grid-cols-1 md:grid-cols-2 gap-3 sm:gap-4 lg:grid-
 
 export function CitySnapshotSection() {
   const city = useHeaderCity();
-  const { category, snapshot, isLoading } = useCitySnapshot(city);
+  const { isHidden, category, snapshot, isLoading } = useCitySnapshot(city);
   const title = getSnapshotTitle(city);
+
+  if (isHidden) return null;
 
   return (
     <section aria-label={title} className="w-full">

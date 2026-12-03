@@ -10,8 +10,10 @@ import { useTopLocalities } from "../top-localities/useTopLocalities";
 import { PropertyOptionsColumn } from "./PropertyOptionsColumn";
 import { PropertyOptionsSkeleton } from "./PropertyOptionsSkeleton";
 import { SLIDE_COLUMN_CLASS_NAME } from "./propertyOptionsSlider.shared";
+import { PG_FOOD_AVAILABLE_OPTIONS } from "../pg-type-cards/pgTypeCategories";
 import {
   buildCommercialOptionsColumns,
+  buildPgOptionsColumns,
   buildPropertyOptionsColumns,
   getOptionsTitle,
 } from "./propertyOptionsContent";
@@ -23,11 +25,22 @@ const OFFICE_SCOPE: TopLocalitiesScope = { ...COMMERCIAL_SCOPE, subType: "office
 const SHOP_SCOPE: TopLocalitiesScope = { ...COMMERCIAL_SCOPE, subType: "shop" };
 const SHOWROOM_SCOPE: TopLocalitiesScope = { ...COMMERCIAL_SCOPE, subType: "showroom" };
 
+const PG_FOOD_SCOPE: TopLocalitiesScope = {
+  category: "pg-co-living",
+  listingType: "rent-lease",
+  foods: PG_FOOD_AVAILABLE_OPTIONS,
+};
+const BOYS_PG_SCOPE: TopLocalitiesScope = { ...PG_FOOD_SCOPE, gender: "male" };
+const GIRLS_PG_SCOPE: TopLocalitiesScope = { ...PG_FOOD_SCOPE, gender: "female" };
+
 export function PropertyOptionsSection() {
   const city = useHeaderCity();
   const criteria = useLandingUrlCriteria();
   const isCommercial = criteria?.category === "commercial-real-estate";
-  const residential = useTopLocalities(city, undefined, isCommercial ? null : undefined);
+  const isPg = criteria?.category === "pg-co-living";
+  const residential = useTopLocalities(city, undefined, isCommercial || isPg ? null : undefined);
+  const boysPg = useTopLocalities(city, undefined, isPg ? BOYS_PG_SCOPE : null);
+  const girlsPg = useTopLocalities(city, undefined, isPg ? GIRLS_PG_SCOPE : null);
   const commercial = useTopLocalities(city, undefined, isCommercial ? COMMERCIAL_SCOPE : null);
   const office = useTopLocalities(city, undefined, isCommercial ? OFFICE_SCOPE : null);
   const shop = useTopLocalities(city, undefined, isCommercial ? SHOP_SCOPE : null);
@@ -37,28 +50,35 @@ export function PropertyOptionsSection() {
 
   const isLoading = isCommercial
     ? commercial.isLoading || office.isLoading || shop.isLoading || showroom.isLoading
-    : residential.isLoading;
+    : isPg
+      ? boysPg.isLoading || girlsPg.isLoading
+      : residential.isLoading;
 
-  const columns = useMemo(
-    () =>
-      isCommercial
-        ? buildCommercialOptionsColumns(city, {
-            all: commercial.localities,
-            office: office.localities,
-            shop: shop.localities,
-            showroom: showroom.localities,
-          })
-        : buildPropertyOptionsColumns(city, residential.localities),
-    [
-      city,
-      isCommercial,
-      residential.localities,
-      commercial.localities,
-      office.localities,
-      shop.localities,
-      showroom.localities,
-    ],
-  );
+  const columns = useMemo(() => {
+    if (isCommercial) {
+      return buildCommercialOptionsColumns(city, {
+        all: commercial.localities,
+        office: office.localities,
+        shop: shop.localities,
+        showroom: showroom.localities,
+      });
+    }
+    if (isPg) {
+      return buildPgOptionsColumns(city, { boysWithFood: boysPg.localities, girlsWithFood: girlsPg.localities });
+    }
+    return buildPropertyOptionsColumns(city, residential.localities);
+  }, [
+    city,
+    isCommercial,
+    isPg,
+    boysPg.localities,
+    girlsPg.localities,
+    residential.localities,
+    commercial.localities,
+    office.localities,
+    shop.localities,
+    showroom.localities,
+  ]);
   const isExpanded = expandedCity === city;
   const hasMore = columns.some((column) => column.options.length > COLLAPSED_LIMIT);
   const visibleColumns = columns

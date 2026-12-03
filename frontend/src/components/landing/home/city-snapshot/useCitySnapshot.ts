@@ -14,9 +14,10 @@ type SnapshotResult = {
   snapshot: CitySnapshot | null;
 };
 
-// Any category other than commercial keeps the residential snapshot
+// PG has no snapshot, any other category than commercial keeps the residential snapshot
 export function useCitySnapshot(city: string) {
   const criteria = useLandingUrlCriteria();
+  const isHidden = criteria?.category === "pg-co-living";
   const category: CitySnapshotCategory =
     criteria?.category === "commercial-real-estate" ? "commercial" : "residential";
   const requestKey = `${category}:${city}`;
@@ -24,6 +25,7 @@ export function useCitySnapshot(city: string) {
 
   // A failed request only hides the numbers, the description stays visible
   useEffect(() => {
+    if (isHidden) return;
     const controller = new AbortController();
     const cityFilter = city === ALL_INDIA_LABEL ? undefined : city;
 
@@ -36,11 +38,12 @@ export function useCitySnapshot(city: string) {
       });
 
     return () => controller.abort();
-  }, [category, city, requestKey]);
+  }, [category, city, requestKey, isHidden]);
 
   const isCurrent = result?.key === requestKey;
 
   return {
+    isHidden,
     category,
     snapshot: isCurrent ? result.snapshot : null,
     isLoading: !isCurrent,

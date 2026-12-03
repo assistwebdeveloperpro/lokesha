@@ -30,8 +30,8 @@ export function HomePageContent(initialSelection: HeroBannerInitialSelection) {
         <IconicSection />
         <RecentlyAddedSection />
         <PgRecentlyAddedSection />
-        <PgFeaturedSection />
         <PgTypeCardsSection />
+        <PgFeaturedSection />
         <ResidentialPropertiesSection />
         <CommercialPropertiesSection />
         <TopLocalitiesSection />

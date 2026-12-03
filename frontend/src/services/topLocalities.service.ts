@@ -11,6 +11,9 @@ export type TopLocalitiesScope = {
   category: "residential" | "commercial" | "pg-co-living" | "plot" | "land";
   listingType: TopLocalitiesListingType;
   subType?: string;
+  // PG only narrowing
+  gender?: "male" | "female";
+  foods?: string[];
 };
 
 export type TopLocalitiesQuery = Partial<TopLocalitiesScope> & {
@@ -24,6 +27,8 @@ export async function fetchTopLocalities(query: TopLocalitiesQuery = {}, signal?
   if (query.category) params.set("category", query.category);
   if (query.listingType) params.set("listingType", query.listingType);
   if (query.subType) params.set("subType", query.subType);
+  if (query.gender) params.set("gender", query.gender);
+  if (query.foods?.length) params.set("foods", query.foods.join(","));
   if (query.limit) params.set("limit", String(query.limit));
   const queryString = params.toString();
 
