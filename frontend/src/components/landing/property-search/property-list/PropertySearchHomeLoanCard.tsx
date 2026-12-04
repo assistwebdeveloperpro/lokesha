@@ -35,7 +35,7 @@ export function PropertySearchHomeLoanCard() {
           </button>
           <button
             type="button"
-            className="inline-flex min-h-10 w-full items-center justify-center rounded-lg border-2 border-navy-blue bg-white text-sm font-semibold text-navy-blue transition hover:bg-slate-50"
+            className="inline-flex min-h-10 w-full items-center justify-center rounded-lg border-2 border-navy-blue bg-white text-sm font-semibold text-navy-blue transition hover:cursor-pointer hover:bg-navy-blue hover:text-white"
           >
             EMI calculator
           </button>

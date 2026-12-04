@@ -19,6 +19,13 @@ const TAB_DETAILS: Record<LimelightTab, { label: string; icon: LucideIcon }> = {
   "plot-land": { label: "Plots/Lands", icon: LandPlot },
 };
 
+// Two columns on phones when there are four tabs, so the labels never get squeezed
+const TAB_GRID_COLUMNS: Record<number, string> = {
+  2: "grid-cols-2",
+  3: "grid-cols-3",
+  4: "grid-cols-2 sm:grid-cols-4",
+};
+
 export default function LimelightCategoryTabs({ value, tabs, onChange }: LimelightCategoryTabsProps) {
   return (
     <div
@@ -26,7 +33,7 @@ export default function LimelightCategoryTabs({ value, tabs, onChange }: Limelig
       aria-label="Property category"
       className={cn(
         "grid w-full gap-1 rounded-2xl border border-slate-200/80 bg-white p-1.5 shadow-sm sm:inline-grid sm:w-auto",
-        tabs.length === 3 ? "grid-cols-3" : "grid-cols-2",
+        TAB_GRID_COLUMNS[tabs.length] ?? "grid-cols-2",
       )}
     >
       {tabs.map((tab) => {

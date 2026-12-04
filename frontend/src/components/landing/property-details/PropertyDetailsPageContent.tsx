@@ -51,6 +51,8 @@ type PropertyDetailsPageContentProps = {
 export function PropertyDetailsPageContent({ details }: PropertyDetailsPageContentProps) {
   const { listing } = details;
   const isProject = details.kind === "project";
+  const isBuilderListing = isProject || listing.postedBy === "builder";
+  const companyName = listing.builderName || details.poster.name;
   const summaryTitle = isProject ? "Project Details" : "Property Details";
   const summaryGroups = isProject
     ? [{ rows: withoutPriceNegotiable([...details.overviewRows, ...details.pricingRows]) }]
@@ -73,16 +75,16 @@ export function PropertyDetailsPageContent({ details }: PropertyDetailsPageConte
     <div className="bg-slate-50/60 pb-10">
       <PropertyViewTracker propertyId={listing.id} />
       <div className={`${PAGE_CONTAINER} pt-3 sm:pt-4`}>
-        <PropertyDetailsBreadcrumbs items={details.breadcrumbs} />
+        {!isBuilderListing ? <PropertyDetailsBreadcrumbs items={details.breadcrumbs} /> : null}
 
         <div className="mt-3 flex flex-col gap-3 lg:mt-4 lg:flex-row lg:items-start lg:justify-between lg:gap-6">
           <header className="min-w-0 flex-1 space-y-1.5">
             <h1 className="font-display text-xl font-bold leading-tight text-navy-blue sm:text-2xl lg:text-2xl">
               {details.headlineTitle}
             </h1>
-            {isProject && listing.builderName ? (
+            {isBuilderListing && companyName ? (
               <p className="text-xs font-semibold uppercase tracking-wide text-slate-500 sm:text-sm">
-                By {listing.builderName}
+                By {companyName}
               </p>
             ) : null}
             <p className="flex items-center gap-1.5 text-sm text-slate-600">
@@ -91,8 +93,8 @@ export function PropertyDetailsPageContent({ details }: PropertyDetailsPageConte
                 {listing.locality}, {listing.city}
               </span>
             </p>
-            {!isProject ? (
-              <p className="text-sm text-slate-600 sm:text-base">{details.headlineSubtitle}</p>
+            {!isBuilderListing ? (
+              <p className="text-sm text-slate-600 sm:text-sm">{details.headlineSubtitle}</p>
             ) : null}
           </header>
 

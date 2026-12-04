@@ -54,8 +54,14 @@ const pgRecentlyAddedRoutes = require("./modules/landing/pg-recently-added/pg-re
 const adminPgRecentlyAddedRoutes = require("./modules/master/dashboard/pg-recently-added/pg-recently-added.routes");
 const plotLandRecentlyAddedRoutes = require("./modules/landing/plot-land-recently-added/plot-land-recently-added.routes");
 const adminPlotLandRecentlyAddedRoutes = require("./modules/master/dashboard/plot-land-recently-added/plot-land-recently-added.routes");
-const pgFeaturedRoutes = require("./modules/landing/pg-featured/pg-featured.routes");
-const adminPgFeaturedRoutes = require("./modules/master/dashboard/pg-featured/pg-featured.routes");
+const {
+  pgFeaturedRoutes,
+  plotLandFeaturedRoutes,
+} = require("./modules/landing/featured-properties/featured-properties.routes");
+const {
+  adminPgFeaturedRoutes,
+  adminPlotLandFeaturedRoutes,
+} = require("./modules/master/dashboard/featured-properties/featured-properties.routes");
 const pgTopOwnersRoutes = require("./modules/landing/pg-top-owners/pg-top-owners.routes");
 const adminPgTopOwnersRoutes = require("./modules/master/dashboard/pg-top-owners/pg-top-owners.routes");
 const razorpayWebhookRoutes =require("./modules/landing/razorpay-webhook/razorpay-webhook.routes");
@@ -110,6 +116,7 @@ app.use("/api/newly-launched-projects", newlyLaunchedProjectsRoutes);
 app.use("/api/recently-added-projects", recentlyAddedProjectsRoutes);
 app.use("/api/pg-recently-added", pgRecentlyAddedRoutes);
 app.use("/api/plot-land-recently-added", plotLandRecentlyAddedRoutes);
+app.use("/api/plot-land-featured", plotLandFeaturedRoutes);
 app.use("/api/pg-featured", pgFeaturedRoutes);
 app.use("/api/pg-top-owners", pgTopOwnersRoutes);
 app.use("/api/top-localities", topLocalitiesRoutes);
@@ -129,6 +136,7 @@ app.use("/api/master/newly-launched-projects", adminNewlyLaunchedProjectsRoutes)
 app.use("/api/master/recently-added-projects", adminRecentlyAddedProjectsRoutes);
 app.use("/api/master/pg-recently-added", adminPgRecentlyAddedRoutes);
 app.use("/api/master/plot-land-recently-added", adminPlotLandRecentlyAddedRoutes);
+app.use("/api/master/plot-land-featured", adminPlotLandFeaturedRoutes);
 app.use("/api/master/pg-featured", adminPgFeaturedRoutes);
 app.use("/api/master/pg-top-owners", adminPgTopOwnersRoutes);
 app.use("/api/master/subscription/packages", subscriptionPackagesRoutes);

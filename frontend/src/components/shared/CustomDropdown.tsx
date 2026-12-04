@@ -244,7 +244,7 @@ export default function CustomDropdown({
           onClick={toggleMenu}
           className={`${fieldClasses} ${fieldTopPadding} relative cursor-pointer ${isBoxed ? "pr-10" : "pr-6"}`}
         >
-          <span className={!selectedValue ? placeholderClassName : fieldTextColor}>
+          <span className={`${isBoxed ? "min-w-0 truncate" : ""} ${!selectedValue ? placeholderClassName : fieldTextColor}`}>
             {selectedOption?.label ?? selectedOption?.value}
           </span>
           <ChevronDown

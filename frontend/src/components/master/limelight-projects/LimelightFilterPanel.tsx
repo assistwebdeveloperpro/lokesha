@@ -33,10 +33,10 @@ const LISTED_BY_CHAR_WIDTH = 0.95;
 const LISTED_BY_CONTROL_CHROME = "3.5rem";
 
 const inputClassName =
-  "w-full min-h-11 rounded-xl border border-slate-200/90 bg-white px-3.5 py-2.5 text-sm font-medium text-slate-900 shadow-sm transition placeholder:font-normal placeholder:text-slate-400 focus:border-sky-500 focus:outline-none focus:ring-2 focus:ring-sky-500/20";
+  "w-full min-h-11 min-w-0 truncate rounded-xl border border-slate-200/90 bg-white px-3 py-2.5 text-base font-medium sm:px-3.5 sm:text-sm text-slate-900 shadow-sm transition placeholder:text-xs placeholder:font-normal placeholder:text-slate-400 sm:placeholder:text-sm focus:border-sky-500 focus:outline-none focus:ring-2 focus:ring-sky-500/20";
 
 const TEXT_FIELDS: { key: TextKey; label: string; placeholder: string }[] = [
-  { key: "keyword", label: "Search", placeholder: " Search project name, builder or listing number" },
+  { key: "keyword", label: "Search", placeholder: "Search project name, builder or listing number" },
   { key: "city", label: "City", placeholder: "e.g. Ahmedabad" },
   { key: "locality", label: "Locality", placeholder: "e.g. Bopal" },
 ];
@@ -82,7 +82,7 @@ export default function LimelightFilterPanel({
   return (
     <form
       onSubmit={handleSubmit}
-      className="overflow-hidden rounded-2xl border border-slate-200/80 bg-linear-to-br from-white via-slate-50/80 to-sky-50/40 p-4 shadow-[0_1px_3px_rgba(15,23,42,.06),0_8px_24px_rgba(15,23,42,.04)] sm:p-6"
+      className="overflow-hidden rounded-2xl border border-slate-200/80 bg-linear-to-br from-white via-slate-50/80 to-sky-50/40 p-3.5 shadow-[0_1px_3px_rgba(15,23,42,.06),0_8px_24px_rgba(15,23,42,.04)] min-[420px]:p-4 sm:p-6"
     >
       <div className="mb-4 flex items-center gap-3 border-b border-slate-200/70 pb-4 sm:mb-5 sm:border-b-0 sm:pb-0">
         <span className="bg-linear-to-r-navy-blue flex h-10 w-10 shrink-0 items-center justify-center rounded-xl text-white shadow-md sm:h-9 sm:w-9">
@@ -98,31 +98,39 @@ export default function LimelightFilterPanel({
         </div>
       </div>
 
-      <div className="grid grid-cols-2 gap-3 sm:flex sm:flex-wrap sm:items-start sm:gap-4 xl:flex-nowrap xl:items-end">
+      <div className="grid grid-cols-1 gap-3 min-[420px]:grid-cols-2 sm:flex sm:flex-wrap sm:items-start sm:gap-4 xl:flex-nowrap xl:items-end">
         {TEXT_FIELDS.map(({ key, label, placeholder }) => (
           <div
             key={key}
-            className={`min-w-0 ${key === "keyword" ? "col-span-2 sm:min-w-96 sm:flex-2 xl:min-w-0" : "col-span-1 sm:w-auto sm:min-w-52 sm:flex-1 xl:min-w-0"}`}
+            className={`min-w-0 ${key === "keyword" ? "min-[420px]:col-span-2 sm:min-w-96 sm:flex-2 xl:min-w-0" : "sm:w-auto sm:min-w-52 sm:flex-1 xl:min-w-0"}`}
           >
             <label htmlFor={`limelight-filter-${key}`} className="mb-1.5 block text-sm font-medium text-slate-700">
               {label}
             </label>
-            <input
-              id={`limelight-filter-${key}`}
-              type="text"
-              value={filters[key]}
-              maxLength={150}
-              autoComplete="off"
-              placeholder={key === "keyword" ? (config.searchPlaceholder ?? placeholder) : placeholder}
-              onChange={(event) => onChange({ ...filters, [key]: event.target.value })}
-              className={`${inputClassName} ${key === "keyword" && !config.highlightSearchOnFocus ? "focus:border-slate-200/90! focus:ring-0!" : ""}`}
-            />
+            <div className="relative">
+              {key === "keyword" ? (
+                <Search
+                  className="pointer-events-none absolute left-3.5 top-1/2 h-4 w-4 -translate-y-1/2 text-slate-400"
+                  aria-hidden
+                />
+              ) : null}
+              <input
+                id={`limelight-filter-${key}`}
+                type="text"
+                value={filters[key]}
+                maxLength={150}
+                autoComplete="off"
+                placeholder={key === "keyword" ? (config.searchPlaceholder ?? placeholder) : placeholder}
+                onChange={(event) => onChange({ ...filters, [key]: event.target.value })}
+                className={`${inputClassName} ${key === "keyword" ? "pl-10 sm:pl-10" : ""}`}
+              />
+            </div>
           </div>
         ))}
 
         {config.showPriceFilter
           ? PRICE_FIELDS.map(({ key, label, placeholder }) => (
-              <div key={key} className="col-span-1 min-w-0 sm:w-auto sm:min-w-36 sm:flex-1 xl:min-w-0">
+              <div key={key} className="min-w-0 sm:w-auto sm:min-w-36 sm:flex-1 xl:min-w-0">
                 <label htmlFor={`limelight-filter-${key}`} className="mb-1.5 block text-sm font-medium text-slate-700">
                   {label} (₹)
                 </label>
@@ -143,7 +151,7 @@ export default function LimelightFilterPanel({
         {selectFields.map(({ key, label, options }, index) => (
           <div
             key={key}
-            className={`min-w-0 sm:w-(--filter-width) sm:max-w-full ${hasOddSelects && index === selectFields.length - 1 ? "col-span-2" : "col-span-1"}`}
+            className={`min-w-0 sm:w-(--filter-width) sm:max-w-full ${hasOddSelects && index === selectFields.length - 1 ? "min-[420px]:col-span-2" : ""}`}
             style={{ "--filter-width": getDropdownFilterStyle(
                 label,
                 options,
@@ -163,12 +171,12 @@ export default function LimelightFilterPanel({
           </div>
         ))}
 
-        <div className="col-span-2 mt-2 grid grid-cols-2 gap-3 sm:mt-1 sm:flex sm:w-full sm:justify-end xl:mt-0 xl:w-auto xl:shrink-0">
+        <div className="mt-2 grid grid-cols-2 gap-3 min-[420px]:col-span-2 sm:mt-1 sm:flex sm:w-full sm:justify-end xl:mt-0 xl:w-auto xl:shrink-0">
           <button
             type="button"
             onClick={onReset}
             disabled={isLoading}
-            className="inline-flex min-h-11 cursor-pointer items-center justify-center gap-1.5 rounded-xl border border-slate-200 bg-white px-4 sm:min-h-11 text-sm font-semibold text-slate-600 transition hover:bg-slate-50 disabled:cursor-not-allowed disabled:opacity-60"
+            className="inline-flex min-h-11 cursor-pointer items-center justify-center gap-1.5 rounded-xl border border-slate-200 bg-white px-3 text-sm font-semibold text-slate-600 sm:px-4 transition hover:bg-slate-50 disabled:cursor-not-allowed disabled:opacity-60"
           >
             <RotateCcw className="h-4 w-4" aria-hidden />
             Reset Filters

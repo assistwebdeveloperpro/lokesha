@@ -10,7 +10,7 @@ import {
   type ProjectSelectionApi,
 } from "@/services/master/adminLimelightProjects.service";
 import { pgFeaturedApi, pgRecentlyAddedApi, pgTopOwnersApi } from "@/services/master/adminPgSelection.service";
-import { plotLandRecentlyAddedApi } from "@/services/master/adminPlotLandSelection.service";
+import { plotLandFeaturedApi, plotLandRecentlyAddedApi } from "@/services/master/adminPlotLandSelection.service";
 import type { DropdownOption } from "@/components/shared/CustomDropdown";
 import type { LimelightTab } from "./LimelightCategoryTabs";
 import { ALL_ROLES_LISTED_BY_OPTIONS } from "./limelightShared";
@@ -45,8 +45,6 @@ export type ProjectSelectionConfig = {
   pgConfig?: ProjectSelectionConfig;
   // Adds a Plots/Lands tab that works on its own selection of plots and lands
   plotLandConfig?: ProjectSelectionConfig;
-  // Highlights the search box border while it is focused
-  highlightSearchOnFocus?: boolean;
   api: ProjectSelectionApi;
 };
 
@@ -76,16 +74,32 @@ const PG_FEATURED_SELECTION: ProjectSelectionConfig = {
   api: pgFeaturedApi,
 };
 
+const PLOT_LAND_FEATURED_SELECTION: ProjectSelectionConfig = {
+  name: "Featured Projects",
+  pageTitle: "Featured Projects",
+  pageSubtitle: "Manage and organize plots and lands featured on the homepage.",
+  currentTitle: "Selected Featured Projects",
+  icon: Star,
+  showListedByFilter: true,
+  listedByOptions: ALL_ROLES_LISTED_BY_OPTIONS,
+  itemName: "Plot/Land",
+  searchPlaceholder: "Search plot or land name or listing number",
+  hideProjectFilters: true,
+  api: plotLandFeaturedApi,
+};
+
 export const FEATURED_SELECTION: ProjectSelectionConfig = {
   name: "Featured Projects",
   pageTitle: "Featured Projects",
   pageSubtitle:
-    "Manage and organize residential, commercial and PG/Co-living listings featured on the homepage.",
+    "Manage and organize residential, commercial, PG/Co-living and plot/land listings featured on the homepage.",
   currentTitle: "Selected Featured Projects",
   icon: Star,
   showListedByFilter: true,
   showCategoryTabs: true,
+  tabs: ["residential", "commercial", "pg", "plot-land"],
   pgConfig: PG_FEATURED_SELECTION,
+  plotLandConfig: PLOT_LAND_FEATURED_SELECTION,
   api: featuredProjectsApi,
 };
 
@@ -136,7 +150,6 @@ const PLOT_LAND_RECENTLY_ADDED_SELECTION: ProjectSelectionConfig = {
   itemName: "Plot/Land",
   searchPlaceholder: "Search plot or land name or listing number",
   hideProjectFilters: true,
-  highlightSearchOnFocus: true,
   api: plotLandRecentlyAddedApi,
 };
 

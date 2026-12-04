@@ -99,7 +99,9 @@ function whereRecentlyAddedPg(query) {
 }
 
 function whereFeaturedPg(query) {
-  query.whereRaw("exists (select 1 from pg_featured pf where pf.property_id = p.id)");
+  query.whereRaw(
+    "exists (select 1 from featured_properties fp where fp.property_id = p.id and fp.property_type = 'pg')"
+  );
 }
 
 function whereTopPgOwners(query) {

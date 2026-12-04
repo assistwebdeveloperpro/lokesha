@@ -5,7 +5,7 @@ import postPropertyBanner from "../../../../../public/assets/images/banner-image
 export function PropertySearchPostPropertyCard() {
   return (
     <div className="overflow-hidden rounded-xl border border-slate-200 bg-white shadow-sm">
-      <div className="relative aspect-[6/3] w-full bg-slate-100">
+      <div className="relative aspect-6/3 w-full bg-slate-100">
         <Image
           src={postPropertyBanner}
           alt="Handing over house keys after listing a property for sale or rent"
@@ -28,7 +28,7 @@ export function PropertySearchPostPropertyCard() {
         </p>
         <Link
           href="/post-property"
-          className="mt-4 inline-flex min-h-10 w-full items-center justify-center rounded-lg border-2 border-navy-blue bg-white text-sm font-semibold text-navy-blue transition hover:bg-slate-50"
+          className="mt-4 inline-flex min-h-10 w-full items-center justify-center rounded-lg bg-emerald-600 text-sm font-semibold text-white shadow-sm transition hover:bg-emerald-700 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-emerald-600"
         >
           Post property
         </Link>

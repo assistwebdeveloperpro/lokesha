@@ -1,19 +1,22 @@
-const repository = require("./pg-featured.repository");
+const repository = require("./featured-properties.repository");
 const searchRepository = require("../property-search/property-search.repository");
 const mapper = require("../property-search/property-search.mapper");
+const { FEATURED_TYPES } = require("./featured-properties.config");
 
-const PG_DB_TYPE = "pg";
-
-async function listPgFeatured({ page, pageSize, city }) {
-  const filters = { city };
+async function listFeatured(featuredType, { page, pageSize, listingType, city }) {
+  const { propertyTypes } = FEATURED_TYPES[featuredType];
+  const filters = { listingType, city };
   const [total, entries] = await Promise.all([
-    repository.countVisibleEntries(filters),
-    repository.findVisibleEntries(filters, { limit: pageSize, offset: (page - 1) * pageSize }),
+    repository.countVisibleEntries(featuredType, propertyTypes, filters),
+    repository.findVisibleEntries(featuredType, propertyTypes, filters, {
+      limit: pageSize,
+      offset: (page - 1) * pageSize,
+    }),
   ]);
 
   const cards = await searchRepository.findCardsByPropertyIds(
     entries.map((entry) => entry.property_id),
-    PG_DB_TYPE
+    propertyTypes
   );
   const cardByProperty = new Map(cards.flatMap((card) => card.member_ids.map((id) => [id, card])));
   const ordered = entries.map((entry) => cardByProperty.get(entry.property_id)).filter(Boolean);
@@ -22,4 +25,4 @@ async function listPgFeatured({ page, pageSize, city }) {
   return { items: ordered.map((card) => mapper.toListing(card, extras)), page, pageSize, total };
 }
 
-module.exports = { listPgFeatured };
+module.exports = { listFeatured };

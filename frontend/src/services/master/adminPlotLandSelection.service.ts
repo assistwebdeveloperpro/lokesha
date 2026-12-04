@@ -28,8 +28,6 @@ type PlotLandEntriesResponse = Omit<LimelightEntriesResponse, "items"> & {
   items: (PlotLandSummary & { position: number; isVisible: boolean })[];
 };
 
-const PLOT_LAND_RECENTLY_ADDED_PATH = "/master/plot-land-recently-added";
-
 const authHeaders = (token: string) => ({ Authorization: `Bearer ${token}` });
 
 // The selection screens are shaped around projects, so a plot or land is presented as one
@@ -44,14 +42,15 @@ const toSummary = (property: PlotLandSummary) => ({
   mainImage: property.mainImage ? getAssetUrl(property.mainImage) : null,
 });
 
-export const plotLandRecentlyAddedApi: ProjectSelectionApi = {
+// One client per plot and land selection section, they all share the same admin endpoints
+const createPlotLandSelectionApi = (basePath: string): ProjectSelectionApi => ({
   async search(query: LimelightSearchQuery, token: string) {
     const params = new URLSearchParams();
     Object.entries(query).forEach(([key, value]) => {
       if (value !== undefined && value !== "") params.set(key, String(value));
     });
 
-    const response = await apiFetch<PlotLandSearchResponse>(`${PLOT_LAND_RECENTLY_ADDED_PATH}/search?${params}`, {
+    const response = await apiFetch<PlotLandSearchResponse>(`${basePath}/search?${params}`, {
       method: "GET",
       headers: authHeaders(token),
     });
@@ -68,7 +67,7 @@ export const plotLandRecentlyAddedApi: ProjectSelectionApi = {
   },
 
   async fetchEntries(token: string) {
-    const response = await apiFetch<PlotLandEntriesResponse>(PLOT_LAND_RECENTLY_ADDED_PATH, {
+    const response = await apiFetch<PlotLandEntriesResponse>(basePath, {
       method: "GET",
       headers: authHeaders(token),
     });
@@ -84,7 +83,7 @@ export const plotLandRecentlyAddedApi: ProjectSelectionApi = {
   },
 
   addProjects(propertyIds: string[], token: string) {
-    return apiFetch<AddLimelightResult>(PLOT_LAND_RECENTLY_ADDED_PATH, {
+    return apiFetch<AddLimelightResult>(basePath, {
       method: "POST",
       headers: authHeaders(token),
       body: { propertyIds },
@@ -92,17 +91,20 @@ export const plotLandRecentlyAddedApi: ProjectSelectionApi = {
   },
 
   removeProject(propertyId: string, token: string) {
-    return apiFetch<null>(`${PLOT_LAND_RECENTLY_ADDED_PATH}/${propertyId}`, {
+    return apiFetch<null>(`${basePath}/${propertyId}`, {
       method: "DELETE",
       headers: authHeaders(token),
     });
   },
 
   saveOrder(propertyIds: string[], token: string) {
-    return apiFetch<null>(`${PLOT_LAND_RECENTLY_ADDED_PATH}/order`, {
+    return apiFetch<null>(`${basePath}/order`, {
       method: "PUT",
       headers: authHeaders(token),
       body: { propertyIds },
     });
   },
-};
+});
+
+export const plotLandRecentlyAddedApi = createPlotLandSelectionApi("/master/plot-land-recently-added");
+export const plotLandFeaturedApi = createPlotLandSelectionApi("/master/plot-land-featured");
