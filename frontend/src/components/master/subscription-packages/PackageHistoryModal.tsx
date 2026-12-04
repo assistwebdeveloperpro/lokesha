@@ -1,6 +1,6 @@
 "use client";
 
-import { ArrowRight, History, X } from "lucide-react";
+import { ArrowRight, FileClock, History, X } from "lucide-react";
 import { useRouter } from "next/navigation";
 import { useCallback, useEffect, useState } from "react";
 import ListPagination from "@/components/shared/ui/ListPagination";
@@ -190,7 +190,15 @@ export default function PackageHistoryModal({ pkg, onClose }: { pkg: Subscriptio
               </button>
             </div>
           ) : logs.length === 0 ? (
-            <p className="py-10 text-center text-sm font-medium text-slate-500">No changes have been made to this package yet.</p>
+            <div className="flex flex-col items-center rounded-2xl border border-dashed border-slate-300 bg-white px-6 py-10 text-center">
+              <span className="flex h-16 w-16 items-center justify-center rounded-full bg-sky-50 text-sky-600 ring-8 ring-sky-50/60">
+                <FileClock className="h-7 w-7" strokeWidth={1.75} aria-hidden />
+              </span>
+              <h3 className="font-display mt-4 text-base font-bold text-slate-800">No changes yet</h3>
+              <p className="mt-1 max-w-xs text-sm leading-relaxed text-slate-500">
+                This package has not been edited so far. Once an admin updates it, every change will appear here.
+              </p>
+            </div>
           ) : (
             <>
               <ul className="space-y-3">
