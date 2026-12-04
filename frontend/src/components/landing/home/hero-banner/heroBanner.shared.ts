@@ -18,12 +18,12 @@ export const CHIP_SELECTED =
   "border-navy-blue bg-sky-50 text-navy-blue shadow-sm ring-1 ring-sky-100";
 
 export const CHIP_DEFAULT =
-  "border-slate-200 bg-white text-slate-700 hover:border-sky-200 hover:bg-slate-50";
+  "border-slate-200 bg-white text-slate-700 hover:cursor-pointer hover:border-sky-200 hover:bg-sky-50";
 
 export const MENU_ITEM_ACTIVE = "bg-sky-50 text-navy-blue font-semibold";
 
 export const MENU_ITEM_DEFAULT =
-  "text-slate-700 hover:bg-slate-50 hover:text-navy-blue";
+  "text-slate-700 hover:cursor-pointer hover:bg-sky-50 hover:text-navy-blue";
 
 export const FILTER_TAB_ACTIVE =
   "-mb-px border-b-2 border-b-navy-blue text-navy-blue bg-sky-100 font-semibold hover:bg-sky-100";
@@ -42,16 +42,16 @@ export const FILTER_SECTION_SELECTED =
   "border border-navy-blue bg-sky-50 text-navy-blue shadow-sm";
 
 export const FILTER_SECTION_DEFAULT =
-  "border border-slate-300 bg-white text-slate-700 shadow-sm hover:border-slate-400 hover:bg-slate-50";
+  "border border-slate-300 bg-white text-slate-700 shadow-sm hover:border-sky-200 hover:bg-sky-50";
 
 export const CATEGORY_TAB_DEFAULT =
-  "-mb-px border-b-2 border-b-transparent text-slate-600 hover:text-navy-blue";
+  "-mb-px border-b-2 border-b-transparent text-slate-600 hover:cursor-pointer hover:bg-sky-50 hover:text-navy-blue";
 
 export const BAR_HEIGHT =
   "h-12 min-h-12 shrink-0 lg:h-full lg:min-h-12";
 
 export const BAR_CONTROL =
-  `inline-flex ${BAR_HEIGHT} w-full items-center justify-between gap-2 bg-white px-2 sm:px-3.5 text-sm font-semibold text-slate-800 transition hover:bg-slate-50/80 hover:cursor-pointer lg:min-w-[5.5rem]`;
+  `inline-flex ${BAR_HEIGHT} w-full items-center justify-between gap-2 bg-white px-2 sm:px-3.5 text-sm font-semibold text-slate-800 transition hover:bg-sky-50 hover:cursor-pointer lg:min-w-[5.5rem]`;
 
 export type PropertyCategory =
   | "residential"
@@ -77,6 +77,7 @@ export const TRANSACTION_LABELS: Record<TransactionType, string> = {
 
 export const COMMERCIAL_TRANSACTION_OPTIONS: TransactionType[] = ["buy", "lease"];
 export const DEFAULT_TRANSACTION_OPTIONS: TransactionType[] = ["buy", "rent"];
+export const PLOT_LAND_TRANSACTION_OPTIONS: TransactionType[] = ["buy"];
 
 export type FilterSection =
   | "bedroom"

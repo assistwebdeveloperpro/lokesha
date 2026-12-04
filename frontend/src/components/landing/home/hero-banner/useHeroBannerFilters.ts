@@ -36,6 +36,7 @@ import {
   DEFAULT_HERO_TITLE,
   COMMERCIAL_TRANSACTION_OPTIONS,
   DEFAULT_TRANSACTION_OPTIONS,
+  PLOT_LAND_TRANSACTION_OPTIONS,
   DEFAULT_BUDGET,
   NEW_PROJECTS_HREF,
   PG_BUDGET,
@@ -84,7 +85,9 @@ export function useHeroBannerFilters({
   const transactionOptions =
     activeCategory === "commercial"
       ? COMMERCIAL_TRANSACTION_OPTIONS
-      : DEFAULT_TRANSACTION_OPTIONS;
+      : activeCategory === "plot-land"
+        ? PLOT_LAND_TRANSACTION_OPTIONS
+        : DEFAULT_TRANSACTION_OPTIONS;
   const [selectedTransaction, setSelectedTransaction] =
     useState<TransactionType>(initialTransaction);
   const transaction = transactionOptions.includes(selectedTransaction)

@@ -9,14 +9,14 @@ import type { ResidentialCategory } from "./residentialCategories";
 type ResidentialCategoryCardProps = {
   category: ResidentialCategory;
   href: string;
-  isChecking: boolean;
-  onSelect: (event: MouseEvent<HTMLAnchorElement>) => void;
+  isChecking?: boolean;
+  onSelect?: (event: MouseEvent<HTMLAnchorElement>) => void;
 };
 
 export function ResidentialCategoryCard({
   category,
   href,
-  isChecking,
+  isChecking = false,
   onSelect,
 }: ResidentialCategoryCardProps) {
   return (

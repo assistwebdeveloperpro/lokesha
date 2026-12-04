@@ -120,7 +120,7 @@ export function HeroPropertyFilterPanel({
                 type="button"
                 aria-pressed={selected}
                 onClick={() => togglePropertyType(type)}
-                className={`shrink-0 whitespace-nowrap rounded-full border px-3 py-1.5 text-xs font-semibold transition sm:text-sm ${FOCUS_RING} ${
+                className={`shrink-0 whitespace-nowrap rounded-full border px-3 py-1.5 text-xs font-semibold transition hover:cursor-pointer sm:text-sm ${FOCUS_RING} ${
                   selected ? CHIP_SELECTED : CHIP_DEFAULT
                 }`}
               >
@@ -334,7 +334,7 @@ function ToggleChip({
       type="button"
       aria-pressed={selected}
       onClick={onClick}
-      className={`shrink-0 whitespace-nowrap border px-3 py-1.5 text-xs font-semibold sm:text-sm ${radius} ${
+      className={`shrink-0 whitespace-nowrap border px-3 py-1.5 text-xs font-semibold transition hover:cursor-pointer sm:text-sm ${radius} ${
         selected ? CHIP_SELECTED : CHIP_DEFAULT
       }`}
     >

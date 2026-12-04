@@ -38,6 +38,8 @@ export function HeroSearchFilterRow(filters: HeroSearchFilterRowProps) {
     isPg,
   } = filters;
 
+  const showTransaction = !isPg && transactionOptions.length > 1;
+
   const [searchHintsRequested, setSearchHintsOpen] = useState(false);
   // Hints give way to any open filter dropdown
   const searchHintsOpen = searchHintsRequested && openDropdown === null;
@@ -68,7 +70,7 @@ export function HeroSearchFilterRow(filters: HeroSearchFilterRowProps) {
   return (
     <div className="flex flex-row items-stretch overflow-visible rounded-lg border border-slate-300 bg-white">
       <div className="relative flex min-w-0 flex-1 flex-row items-stretch overflow-visible">
-        {!isPg && (
+        {showTransaction && (
           <>
             <div
               className={`relative shrink-0 ${
@@ -135,7 +137,7 @@ export function HeroSearchFilterRow(filters: HeroSearchFilterRowProps) {
           />
           <div
             className={`${BAR_HEIGHT} flex w-full items-center gap-1.5 overflow-hidden bg-white py-2 pl-2 pr-2 scrollbar-none lg:overflow-x-auto lg:pl-10 lg:pr-3 ${
-              isPg ? "rounded-l-[7px]" : ""
+              !showTransaction ? "rounded-l-[7px]" : ""
             }`}
           >
             {searchTags.map((tag) => (

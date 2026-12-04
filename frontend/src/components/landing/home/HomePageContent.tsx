@@ -14,6 +14,7 @@ import { PgFeaturedSection } from "./pg/featured/PgFeaturedSection";
 import { PgRecentlyAddedSection } from "./pg/recently-added/PgRecentlyAddedSection";
 import { PgTopOwnersSection } from "./pg/top-owners/PgTopOwnersSection";
 import { PgTypeCardsSection } from "./pg/type-cards/PgTypeCardsSection";
+import { PlotLandCategoriesSection } from "./plot-land/categories/PlotLandCategoriesSection";
 import { PlotLandRecentlyAddedSection } from "./plot-land/recently-added/PlotLandRecentlyAddedSection";
 import { RecentlyAddedSection } from "./recently-added-projects/RecentlyAddedSection";
 import { ResidentialPropertiesSection } from "./residential-properties/ResidentialPropertiesSection";
@@ -32,6 +33,7 @@ export function HomePageContent(initialSelection: HeroBannerInitialSelection) {
         <RecentlyAddedSection />
         <PgRecentlyAddedSection />
         <PlotLandRecentlyAddedSection />
+        <PlotLandCategoriesSection />
         <PgTypeCardsSection />
         <PgFeaturedSection />
         <ResidentialPropertiesSection />

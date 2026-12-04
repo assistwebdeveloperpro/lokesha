@@ -92,7 +92,9 @@ export function HeroCategoryTabs({
             : isLast
               ? FILTER_TAB_ACTIVE_LAST
               : FILTER_TAB_ACTIVE
-          : CATEGORY_TAB_DEFAULT;
+          : `${CATEGORY_TAB_DEFAULT} ${
+              isFirst ? "rounded-tl-2xl" : isLast ? "rounded-tr-2xl" : ""
+            }`;
         return (
           <Fragment key={category.id}>
             <button
