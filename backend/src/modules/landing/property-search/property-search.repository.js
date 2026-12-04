@@ -210,6 +210,7 @@ async function findCard(property) {
 }
 
 // Cards of the published groups that contain any of the given property ids
+// dbType is one type or the list of types a category covers, e.g. plots and lands
 async function findCardsByPropertyIds(propertyIds, dbType) {
   if (!propertyIds.length) return [];
 
@@ -218,7 +219,7 @@ async function findCardsByPropertyIds(propertyIds, dbType) {
     .select(db.raw("coalesce(g.listing_group_id, g.builder_project_id, g.id)"));
   const query = baseQuery(dbType).where("p.status", "published").whereRaw(`${GROUP_KEY} in (?)`, [groupIds]);
 
-  return selectCards(query, dbType);
+  return selectCards(query, [].concat(dbType)[0]);
 }
 
 // Cards of exactly the given rows whatever their status, e.g. properties no longer published

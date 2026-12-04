@@ -10,7 +10,9 @@ import {
   type ProjectSelectionApi,
 } from "@/services/master/adminLimelightProjects.service";
 import { pgFeaturedApi, pgRecentlyAddedApi, pgTopOwnersApi } from "@/services/master/adminPgSelection.service";
+import { plotLandRecentlyAddedApi } from "@/services/master/adminPlotLandSelection.service";
 import type { DropdownOption } from "@/components/shared/CustomDropdown";
+import type { LimelightTab } from "./LimelightCategoryTabs";
 import { ALL_ROLES_LISTED_BY_OPTIONS } from "./limelightShared";
 
 // Everything that differs between the admin screens that pick landing page projects
@@ -25,6 +27,8 @@ export type ProjectSelectionConfig = {
   listedByOptions?: DropdownOption[];
   showLaunchPeriodFilter?: boolean;
   showCategoryTabs?: boolean;
+  // The tabs to show, residential and commercial (plus PG with pgConfig) unless set
+  tabs?: LimelightTab[];
   // A section that only ever holds one category, so there are no tabs and no property type filter
   fixedCategory?: LimelightPropertyCategory;
   // What one entry is called in the screen text, projects unless set
@@ -39,6 +43,10 @@ export type ProjectSelectionConfig = {
   priceUnit?: number;
   // Adds a PG/Co-living tab that works on its own selection of PGs
   pgConfig?: ProjectSelectionConfig;
+  // Adds a Plots/Lands tab that works on its own selection of plots and lands
+  plotLandConfig?: ProjectSelectionConfig;
+  // Highlights the search box border while it is focused
+  highlightSearchOnFocus?: boolean;
   api: ProjectSelectionApi;
 };
 
@@ -117,15 +125,32 @@ export const NEWLY_LAUNCHED_SELECTION: ProjectSelectionConfig = {
   api: newlyLaunchedProjectsApi,
 };
 
+const PLOT_LAND_RECENTLY_ADDED_SELECTION: ProjectSelectionConfig = {
+  name: "Recently Added",
+  pageTitle: "Recently Added Projects",
+  pageSubtitle: "Manage and organize plots and lands shown as recently added on the homepage.",
+  currentTitle: "Selected Recently Added Projects",
+  icon: Clock,
+  showListedByFilter: true,
+  listedByOptions: ALL_ROLES_LISTED_BY_OPTIONS,
+  itemName: "Plot/Land",
+  searchPlaceholder: "Search plot or land name or listing number",
+  hideProjectFilters: true,
+  highlightSearchOnFocus: true,
+  api: plotLandRecentlyAddedApi,
+};
+
 export const RECENTLY_ADDED_SELECTION: ProjectSelectionConfig = {
   name: "Recently Added",
   pageTitle: "Recently Added Projects",
   pageSubtitle:
-    "Manage and organize commercial projects shown as recently added on the homepage.",
+    "Manage and organize commercial projects and plots/lands shown as recently added on the homepage.",
   currentTitle: "Selected Recently Added Projects",
   icon: Clock,
   showListedByFilter: true,
-  fixedCategory: "commercial",
+  showCategoryTabs: true,
+  tabs: ["commercial", "plot-land"],
+  plotLandConfig: PLOT_LAND_RECENTLY_ADDED_SELECTION,
   api: recentlyAddedProjectsApi,
 };
 

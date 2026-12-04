@@ -115,7 +115,7 @@ export default function LimelightFilterPanel({
               autoComplete="off"
               placeholder={key === "keyword" ? (config.searchPlaceholder ?? placeholder) : placeholder}
               onChange={(event) => onChange({ ...filters, [key]: event.target.value })}
-              className={`${inputClassName} ${key === "keyword" ? "focus:border-slate-200/90! focus:ring-0!" : ""}`}
+              className={`${inputClassName} ${key === "keyword" && !config.highlightSearchOnFocus ? "focus:border-slate-200/90! focus:ring-0!" : ""}`}
             />
           </div>
         ))}

@@ -6,7 +6,7 @@ import { apiFetch, getAssetUrl } from "../apiClient";
 
 const ALL_PAGE_SIZE = 50;
 
-export type PgListingsFilters = { city?: string };
+export type PgListingsFilters = { city?: string; listingType?: "sale" | "rent-lease" };
 
 async function fetchPgListingsPage<T extends PublicSearchListing>(
   endpoint: string,
@@ -15,6 +15,7 @@ async function fetchPgListingsPage<T extends PublicSearchListing>(
 ) {
   const params = new URLSearchParams({ page: String(query.page), pageSize: String(ALL_PAGE_SIZE) });
   if (query.city) params.set("city", query.city);
+  if (query.listingType) params.set("listingType", query.listingType);
 
   const response = await apiFetch<Omit<PublicSearchListResponse, "items"> & { items: T[] }>(`${endpoint}?${params}`, {
     method: "GET",

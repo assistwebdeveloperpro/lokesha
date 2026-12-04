@@ -4,7 +4,7 @@ import { Building2, Clock, MapPin } from "lucide-react";
 import Image from "next/image";
 import Link from "next/link";
 import { useState } from "react";
-import type { LimelightProject } from "@/services/landing/limelightProjects.service";
+import type { PublicSearchListing } from "@/components/landing/property-search/property-list/publicSearchListing.types";
 import {
   buildLimelightDetailsHref,
   formatLimelightLocation,
@@ -12,7 +12,7 @@ import {
 } from "../limelight-projects/limelightFormat";
 
 type RecentlyAddedCardProps = {
-  project: LimelightProject;
+  project: PublicSearchListing;
   isPriority?: boolean;
 };
 
@@ -54,7 +54,7 @@ export function RecentlyAddedCard({ project, isPriority = false }: RecentlyAdded
       <div className="flex flex-1 flex-col gap-3 p-4">
         <div className="min-w-0">
           <h3 className="font-display truncate text-lg font-bold leading-snug text-slate-900">{project.title}</h3>
-          <p className="mt-0.5 truncate text-sm font-medium text-slate-500">{project.builderName ?? "Lokesha"}</p>
+          <p className="mt-0.5 truncate text-sm font-medium text-slate-500">{project.builderName ?? project.listerName ?? "Lokesha"}</p>
         </div>
 
         <div className="h-px w-full bg-gray-100" aria-hidden />

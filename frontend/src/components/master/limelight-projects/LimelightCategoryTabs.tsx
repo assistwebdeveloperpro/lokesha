@@ -1,36 +1,36 @@
 "use client";
 
-import { BedDouble, Building2, Store, type LucideIcon } from "lucide-react";
+import { BedDouble, Building2, LandPlot, Store, type LucideIcon } from "lucide-react";
 import { cn } from "@/lib/utils";
 import type { LimelightPropertyCategory } from "@/services/master/adminLimelightProjects.service";
 
-export type LimelightTab = LimelightPropertyCategory | "pg";
+export type LimelightTab = LimelightPropertyCategory | "pg" | "plot-land";
 
 type LimelightCategoryTabsProps = {
   value: LimelightTab;
+  tabs: LimelightTab[];
   onChange: (tab: LimelightTab) => void;
-  showPg?: boolean;
 };
 
-const TABS: { value: LimelightTab; label: string; icon: LucideIcon }[] = [
-  { value: "residential", label: "Residential", icon: Building2 },
-  { value: "commercial", label: "Commercial", icon: Store },
-  { value: "pg", label: "PG/Co-living", icon: BedDouble },
-];
+const TAB_DETAILS: Record<LimelightTab, { label: string; icon: LucideIcon }> = {
+  residential: { label: "Residential", icon: Building2 },
+  commercial: { label: "Commercial", icon: Store },
+  pg: { label: "PG/Co-living", icon: BedDouble },
+  "plot-land": { label: "Plots/Lands", icon: LandPlot },
+};
 
-export default function LimelightCategoryTabs({ value, onChange, showPg = false }: LimelightCategoryTabsProps) {
-  const tabs = showPg ? TABS : TABS.filter((tab) => tab.value !== "pg");
-
+export default function LimelightCategoryTabs({ value, tabs, onChange }: LimelightCategoryTabsProps) {
   return (
     <div
       role="tablist"
       aria-label="Property category"
       className={cn(
         "grid w-full gap-1 rounded-2xl border border-slate-200/80 bg-white p-1.5 shadow-sm sm:inline-grid sm:w-auto",
-        showPg ? "grid-cols-3" : "grid-cols-2",
+        tabs.length === 3 ? "grid-cols-3" : "grid-cols-2",
       )}
     >
-      {tabs.map(({ value: tab, label, icon: Icon }) => {
+      {tabs.map((tab) => {
+        const { label, icon: Icon } = TAB_DETAILS[tab];
         const isActive = tab === value;
 
         return (

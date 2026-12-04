@@ -218,8 +218,12 @@ const subTypeLabel = (propertyType: string, slug: string) =>
 
 const transactionLabel = (listing: PublicSearchListing) => (listing.listingType === "sale" ? "Sale" : "Rent");
 
+// Plot and land listings share the merged "plot-land" search category
+const toLandingCategory = (propertyType: string): LandingCategory =>
+  propertyType === "plot" || propertyType === "land" ? "plot-land" : (propertyType as LandingCategory);
+
 function buildSearchCriteria(listing: PublicSearchListing, localities: string[]): PropertySearchCriteria {
-  const category = LANDING_CATEGORY_SLUGS[listing.propertyType as LandingCategory];
+  const category = LANDING_CATEGORY_SLUGS[toLandingCategory(listing.propertyType)];
   const isSale = listing.listingType === "sale";
   const rentTransaction = CATEGORY_TRANSACTIONS[category].includes("property-for-rent")
     ? "property-for-rent"

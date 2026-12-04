@@ -9,11 +9,17 @@ type LimelightProjectsContentProps = {
   config?: ProjectSelectionConfig;
 };
 
+function resolveTabs({ tabs, pgConfig }: ProjectSelectionConfig): LimelightTab[] {
+  if (tabs) return tabs;
+  return pgConfig ? ["residential", "commercial", "pg"] : ["residential", "commercial"];
+}
+
 export default function LimelightProjectsContent({ config = LIMELIGHT_SELECTION }: LimelightProjectsContentProps) {
-  const { pageTitle, pageSubtitle, icon: Icon, showCategoryTabs, fixedCategory, pgConfig } = config;
-  const [tab, setTab] = useState<LimelightTab>("residential");
-  const isPgTab = tab === "pg" && Boolean(pgConfig);
-  const category = tab === "pg" ? undefined : tab;
+  const { pageTitle, pageSubtitle, icon: Icon, showCategoryTabs, fixedCategory, pgConfig, plotLandConfig } = config;
+  const tabs = resolveTabs(config);
+  const [tab, setTab] = useState<LimelightTab>(tabs[0]);
+  const tabConfig = tab === "pg" ? pgConfig : tab === "plot-land" ? plotLandConfig : undefined;
+  const category = tab === "pg" || tab === "plot-land" ? undefined : tab;
 
   return (
     <div className="w-full space-y-6 px-1 py-0 sm:space-y-8 sm:px-6 lg:px-6">
@@ -29,11 +35,11 @@ export default function LimelightProjectsContent({ config = LIMELIGHT_SELECTION 
         </div>
       </header>
 
-      {showCategoryTabs ? <LimelightCategoryTabs value={tab} onChange={setTab} showPg={Boolean(pgConfig)} /> : null}
+      {showCategoryTabs ? <LimelightCategoryTabs value={tab} tabs={tabs} onChange={setTab} /> : null}
 
       <LimelightWorkspace
         key={showCategoryTabs ? tab : "all"}
-        config={isPgTab && pgConfig ? pgConfig : config}
+        config={tabConfig ?? config}
         category={showCategoryTabs ? category : fixedCategory}
       />
     </div>
