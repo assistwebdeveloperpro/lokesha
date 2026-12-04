@@ -10,10 +10,7 @@ const FIELD_COLUMNS = {
   status: "status",
   displayOrder: "display_order",
   pricePerListingMonth: "price_per_listing_month",
-  pricePerLead: "price_per_lead",
   gstPercent: "gst_percent",
-  minLeads: "min_leads",
-  maxLeads: "max_leads",
   minListings: "min_listings",
   maxListings: "max_listings",
   minMonths: "min_months",
@@ -35,21 +32,16 @@ const LISTING_FIELDS = [
   "allowCustomQuantity",
   "allowCustomDuration",
 ];
-const LEAD_PACK_FIELDS = ["pricePerLead", "minLeads", "maxLeads"];
 
 // Each package only keeps the settings that apply to it
 const BLOCKED_FIELDS = {
   [PACKAGE_CODES.FREE]: {
-    fields: [...LISTING_FIELDS, ...LEAD_PACK_FIELDS, "gstPercent"],
+    fields: [...LISTING_FIELDS, "gstPercent"],
     message: "The Free package has no price or purchase limits",
   },
   [PACKAGE_CODES.STANDARD]: {
-    fields: [...FREE_GRANT_FIELDS, ...LEAD_PACK_FIELDS],
+    fields: FREE_GRANT_FIELDS,
     message: "This setting does not apply to the Standard package",
-  },
-  [PACKAGE_CODES.LEADS]: {
-    fields: [...FREE_GRANT_FIELDS, ...LISTING_FIELDS],
-    message: "This setting does not apply to the Buy More Leads package",
   },
 };
 
@@ -64,10 +56,7 @@ function toPackage(row) {
     status: row.status,
     displayOrder: row.display_order,
     pricePerListingMonth: row.price_per_listing_month,
-    pricePerLead: row.price_per_lead,
     gstPercent: Number(row.gst_percent),
-    minLeads: row.min_leads,
-    maxLeads: row.max_leads,
     minListings: row.min_listings,
     maxListings: row.max_listings,
     minMonths: row.min_months,
@@ -106,15 +95,11 @@ function assertConsistent(code, merged, input) {
     fields.status = "The Free package cannot be deactivated";
   }
 
-  if (code === PACKAGE_CODES.LEADS) {
-    if (merged.maxLeads < merged.minLeads) fields.maxLeads = "Maximum leads cannot be less than minimum leads";
-  } else {
-    if (merged.maxListings < merged.minListings) {
-      fields.maxListings = "Maximum listings cannot be less than minimum listings";
-    }
-    if (merged.maxMonths < merged.minMonths) {
-      fields.maxMonths = "Maximum months cannot be less than minimum months";
-    }
+  if (merged.maxListings < merged.minListings) {
+    fields.maxListings = "Maximum listings cannot be less than minimum listings";
+  }
+  if (merged.maxMonths < merged.minMonths) {
+    fields.maxMonths = "Maximum months cannot be less than minimum months";
   }
 
   if (Object.keys(fields).length) throw validationError(fields);

@@ -8,7 +8,6 @@ import {
   IndianRupee,
   Layers,
   Pencil,
-  PlusCircle,
   Users,
   type LucideIcon,
 } from "lucide-react";
@@ -28,7 +27,6 @@ type Stat = { label: string; value: string; hint?: string; Icon: ComponentType<{
 const HEADER_ICONS: Record<SubscriptionPackage["code"], LucideIcon> = {
   free: Gift,
   standard: Crown,
-  leads: PlusCircle,
 };
 
 const formatRange =(min: number, max: number, unit: string) =>
@@ -41,15 +39,6 @@ function getStats(pkg: SubscriptionPackage): Stat[] {
       { label: "Leads per listing", value: String(pkg.freeLeadLimit ?? 0), Icon: Users },
       { label: "Listing validity", value: `${pkg.freePropertyValidityDays ?? 0} days`, Icon: Clock },
       { label: "Price", value: "Free", hint: "No payment needed", Icon: IndianRupee },
-    ];
-  }
-
-  if (pkg.code === "leads") {
-    return [
-      { label: "Per lead", value: formatRupees(pkg.pricePerLead ?? 0), hint: `+ ${pkg.gstPercent}% GST`, Icon: IndianRupee },
-      { label: "Leads per purchase", value: formatRange(pkg.minLeads ?? 1, pkg.maxLeads ?? 1, "leads"), Icon: Layers },
-      { label: "Validity", value: "No expiry", hint: "Stays with the property", Icon: CalendarDays },
-      { label: "Bought for", value: "One property", hint: "Owner of a limited listing", Icon: Users },
     ];
   }
 

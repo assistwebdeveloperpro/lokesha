@@ -38,13 +38,9 @@ function toOrder(row) {
     id: row.id,
     orderNumber: row.order_number,
     status: row.status,
-    orderType: row.order_type,
     listings: row.listings,
     months: row.months,
     pricePerListingMonth: row.price_per_listing_month,
-    leads: row.leads,
-    pricePerLead: row.price_per_lead,
-    property: row.property_title ? { title: row.property_title, listingNumber: Number(row.property_listing_number) } : null,
     gstPercent: Number(row.gst_percent),
     baseAmount: row.base_amount,
     gstAmount: row.gst_amount,
@@ -67,10 +63,9 @@ const toLedgerEntry = (row) => ({
   property: row.property_id ? { id: row.property_id, title: row.property_title, listingNumber: Number(row.listing_number) } : null,
 });
 
-// Unlimited properties have no base limit, so they stay unlimited whatever was bought
 function toPropertyUsage(row) {
   const leadsReceived = Number(row.leads_count);
-  const leadLimit = row.lead_limit === null ? null : row.lead_limit + row.extra_leads;
+  const leadLimit = row.lead_limit;
 
   return {
     id: row.id,
@@ -78,7 +73,6 @@ function toPropertyUsage(row) {
     listingNumber: Number(row.listing_number),
     status: row.status,
     leadLimit,
-    extraLeads: row.extra_leads,
     leadsReceived,
     isLimitReached: leadLimit !== null && leadsReceived >= leadLimit,
     expiresAt: row.expires_at,

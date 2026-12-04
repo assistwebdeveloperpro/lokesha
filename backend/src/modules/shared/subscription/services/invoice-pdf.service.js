@@ -6,19 +6,11 @@ const LIGHT = "#E2E8F0";
 const PAGE_MARGIN = 50;
 const PAGE_WIDTH = 595.28 - PAGE_MARGIN * 2;
 const DETAIL_ROW_GAP = 16;
-const LEAD_PACK_DESCRIPTION = "Additional buyer leads for your listing";
 const SUBSCRIPTION_COLUMNS = [
   { key: "description", label: "Description", width: 195, align: "left" },
   { key: "sac", label: "SAC", width: 55, align: "left" },
   { key: "listings", label: "Listings", width: 50, align: "right" },
   { key: "months", label: "Months", width: 50, align: "right" },
-  { key: "rate", label: "Rate", width: 70, align: "right" },
-  { key: "amount", label: "Amount", width: 75.28, align: "right" },
-];
-const LEAD_PACK_COLUMNS = [
-  { key: "description", label: "Description", width: 245, align: "left" },
-  { key: "sac", label: "SAC", width: 55, align: "left" },
-  { key: "leads", label: "Leads", width: 50, align: "right" },
   { key: "rate", label: "Rate", width: 70, align: "right" },
   { key: "amount", label: "Amount", width: 75.28, align: "right" },
 ];
@@ -94,20 +86,6 @@ function drawRow(doc, y, columns, values, { bold = false, fill } = {}) {
   });
 }
 
-const isLeadPackLine = (lineItem) => lineItem.leads !== undefined;
-
-function leadPackRow({ seller, lineItem }) {
-  const property = lineItem.propertyTitle ? `\nFor property: ${lineItem.propertyTitle}` : "";
-
-  return {
-    description: `${LEAD_PACK_DESCRIPTION}${property}`,
-    sac: seller.sacCode,
-    leads: String(lineItem.leads),
-    rate: formatMoney(lineItem.pricePerLead),
-    amount: formatMoney(lineItem.pricePerLead * lineItem.leads),
-  };
-}
-
 function subscriptionRow({ seller, lineItem }) {
   return {
     description: `${lineItem.description}\nValid ${formatDate(lineItem.startsAt)} to ${formatDate(lineItem.endsAt)}`,
@@ -120,14 +98,13 @@ function subscriptionRow({ seller, lineItem }) {
 }
 
 function drawLineItem(doc, snapshot) {
-  const isLeadPack = isLeadPackLine(snapshot.lineItem);
-  const columns = isLeadPack ? LEAD_PACK_COLUMNS : SUBSCRIPTION_COLUMNS;
+  const columns = SUBSCRIPTION_COLUMNS;
 
   const headerY = 250;
   drawRow(doc, headerY, columns, Object.fromEntries(columns.map(({ key, label }) => [key, label])), { bold: true, fill: NAVY });
 
   const y = headerY + 30;
-  drawRow(doc, y, columns, isLeadPack ? leadPackRow(snapshot) : subscriptionRow(snapshot));
+  drawRow(doc, y, columns, subscriptionRow(snapshot));
   doc.moveTo(PAGE_MARGIN, y + 36).lineTo(PAGE_MARGIN + PAGE_WIDTH, y + 36).strokeColor(LIGHT).stroke();
 
   return y + 52;

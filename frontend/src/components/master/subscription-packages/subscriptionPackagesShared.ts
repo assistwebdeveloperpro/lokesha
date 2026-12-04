@@ -19,10 +19,7 @@ export type PackageFormState = {
   status: SubscriptionPackageStatus;
   displayOrder: string;
   price: string;
-  pricePerLead: string;
   gstPercent: string;
-  minLeads: string;
-  maxLeads: string;
   minListings: string;
   maxListings: string;
   minMonths: string;
@@ -69,10 +66,7 @@ export function toFormState(pkg: SubscriptionPackage): PackageFormState {
     status: pkg.status,
     displayOrder: String(pkg.displayOrder),
     price: formatRupeesInput(pkg.pricePerListingMonth),
-    pricePerLead: toText(pkg.pricePerLead),
     gstPercent: String(pkg.gstPercent),
-    minLeads: toText(pkg.minLeads),
-    maxLeads: toText(pkg.maxLeads),
     minListings: String(pkg.minListings),
     maxListings: String(pkg.maxListings),
     minMonths: String(pkg.minMonths),
@@ -102,15 +96,9 @@ const STANDARD_RULES: IntegerRule[] = [
   { field: "maxMonths", label: "Maximum months", min: 1, max: 60 },
 ];
 
-const LEAD_PACK_RULES: IntegerRule[] = [
-  { field: "minLeads", label: "Minimum leads", min: 1, max: 1000 },
-  { field: "maxLeads", label: "Maximum leads", min: 1, max: 1000 },
-];
-
 const RULES_BY_CODE: Record<SubscriptionPackageCode, IntegerRule[]> = {
   free: FREE_RULES,
   standard: STANDARD_RULES,
-  leads: LEAD_PACK_RULES,
 };
 
 const PRICE_ERROR = "Price must be a whole number from ₹0 to ₹1,00,000";
@@ -143,19 +131,14 @@ export function validatePackageForm(form: PackageFormState, code: SubscriptionPa
 
   if (code === "free") return errors;
 
-  const priceField = code === "leads" ? "pricePerLead" : "price";
-  const price = parseRupees(form[priceField]);
-  if (price === null || price < 0 || price > MAX_PRICE) errors[priceField] = PRICE_ERROR;
+  const price = parseRupees(form.price);
+  if (price === null || price < 0 || price > MAX_PRICE) errors.price = PRICE_ERROR;
 
   const gst = parseNumber(form.gstPercent);
   if (gst === null || gst < 0 || gst > 100) errors.gstPercent = "GST must be from 0 to 100";
 
-  if (code === "leads") {
-    checkRange(errors, form, "minLeads", "maxLeads", "leads");
-  } else {
-    checkRange(errors, form, "minListings", "maxListings", "listings");
-    checkRange(errors, form, "minMonths", "maxMonths", "months");
-  }
+  checkRange(errors, form, "minListings", "maxListings", "listings");
+  checkRange(errors, form, "minMonths", "maxMonths", "months");
 
   return errors;
 }
@@ -169,15 +152,6 @@ const getPackageSettings = (code: SubscriptionPackageCode, form: PackageFormStat
       freeCredits: Number(form.freeCredits),
       freeLeadLimit: Number(form.freeLeadLimit),
       freePropertyValidityDays: Number(form.freePropertyValidityDays),
-    };
-  }
-
-  if (code === "leads") {
-    return {
-      pricePerLead: parseRupees(form.pricePerLead) ?? 0,
-      gstPercent: Number(form.gstPercent),
-      minLeads: Number(form.minLeads),
-      maxLeads: Number(form.maxLeads),
     };
   }
 
@@ -217,9 +191,6 @@ const FIELD_LABELS: Record<string, string> = {
   status: "Status",
   displayOrder: "Display order",
   pricePerListingMonth: "Price per listing per month",
-  pricePerLead: "Price per lead",
-  minLeads: "Minimum leads",
-  maxLeads: "Maximum leads",
   gstPercent: "GST",
   minListings: "Minimum listings",
   maxListings: "Maximum listings",
@@ -236,7 +207,7 @@ export const getFieldLabel = (field: string) => FIELD_LABELS[field] ?? field;
 
 export function formatChangeValue(field: string, value: unknown): string {
   if (value === null || value === undefined || value === "") return "—";
-  if (field === "pricePerListingMonth" || field === "pricePerLead") return formatRupees(Number(value));
+  if (field === "pricePerListingMonth") return formatRupees(Number(value));
   if (field === "gstPercent") return `${value}%`;
   if (field === "freePropertyValidityDays") return `${value} days`;
   if (typeof value === "boolean") return value ? "Yes" : "No";

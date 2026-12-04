@@ -6,8 +6,6 @@ const controller = require("./user-subscription.controller");
 const {
   quoteSchema,
   createOrderSchema,
-  leadQuoteSchema,
-  createLeadOrderSchema,
   verifyPaymentSchema,
   pagingQuerySchema,
 } = require("./user-subscription.validation");
@@ -27,8 +25,6 @@ router.get("/usage/properties", validateQuery(pagingQuerySchema), controller.lis
 router.get("/packages", controller.listPackages);
 router.post("/quote", validate(quoteSchema), controller.getQuote);
 router.post("/orders", validate(createOrderSchema), controller.createOrder);
-router.post("/lead-pack/quote", validate(leadQuoteSchema), controller.getLeadPackQuote);
-router.post("/lead-pack/orders", validate(createLeadOrderSchema), controller.createLeadPackOrder);
 router.post("/orders/:id/verify", validateParams(uuidParamSchema), validate(verifyPaymentSchema), controller.verifyPayment);
 router.get("/invoices/:id/download", validateParams(uuidParamSchema), controller.downloadInvoice);
 

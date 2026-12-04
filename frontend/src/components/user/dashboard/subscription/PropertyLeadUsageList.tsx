@@ -1,22 +1,14 @@
-import { AlertTriangle, ArrowUpRight, Building2, CalendarClock, CircleCheck, Gauge, Hash, Inbox, PlusCircle, Target } from "lucide-react";
+import { AlertTriangle, ArrowUpRight, Building2, CalendarClock, CircleCheck, Gauge, Hash, Inbox, Target } from "lucide-react";
 import type { ComponentType } from "react";
 import Link from "next/link";
 import type { PropertyLeadUsage } from "@/services/shared/userSubscription.service";
-import { canBuyMoreLeads, formatDate } from "./subscriptionShared";
+import { formatDate } from "./subscriptionShared";
 
 const UPGRADE_PATH = "/user/subscription/subscribed-services#buy-standard";
 
-type PropertyLeadUsageListProps = {
-  properties: PropertyLeadUsage[];
-  isLeadPackAvailable: boolean;
-  onBuyLeads: (property: PropertyLeadUsage) => void;
-};
-
-type UsageItemProps = Pick<PropertyLeadUsageListProps, "isLeadPackAvailable" | "onBuyLeads"> & { property: PropertyLeadUsage };
-
 type Stat = { label: string; value: string; Icon: ComponentType<{ className?: string }>; accent: string };
 
-function UsageItem({ property, isLeadPackAvailable, onBuyLeads }: UsageItemProps) {
+function UsageItem({ property }: { property: PropertyLeadUsage }) {
   const { leadLimit, leadsReceived, isLimitReached } = property;
   const usedPercent = leadLimit ? Math.min(100, Math.round((leadsReceived / leadLimit) * 100)) : 0;
   const leadsLeft = leadLimit === null ? null : Math.max(0, leadLimit - leadsReceived);
@@ -99,16 +91,6 @@ function UsageItem({ property, isLeadPackAvailable, onBuyLeads }: UsageItemProps
             Lead limit reached. This property will not receive new leads, your existing leads stay with you.
           </p>
           <div className="flex shrink-0 flex-wrap items-center gap-2">
-            {isLeadPackAvailable && canBuyMoreLeads(property) ? (
-              <button
-                type="button"
-                onClick={() => onBuyLeads(property)}
-                className="bg-linear-to-r-navy-blue inline-flex min-h-9 cursor-pointer items-center gap-1.5 rounded-lg px-3.5 text-sm font-semibold text-white shadow-sm"
-              >
-                <PlusCircle className="h-4 w-4" aria-hidden />
-                Buy more leads
-              </button>
-            ) : null}
             <Link
               href={UPGRADE_PATH}
               className="inline-flex min-h-9 items-center gap-1.5 rounded-lg bg-white px-3.5 text-sm font-semibold text-slate-800 shadow-sm ring-1 ring-slate-200 transition hover:bg-slate-50"
@@ -123,11 +105,11 @@ function UsageItem({ property, isLeadPackAvailable, onBuyLeads }: UsageItemProps
   );
 }
 
-export default function PropertyLeadUsageList({ properties, isLeadPackAvailable, onBuyLeads }: PropertyLeadUsageListProps) {
+export default function PropertyLeadUsageList({ properties }: { properties: PropertyLeadUsage[] }) {
   return (
     <ul className="space-y-4">
       {properties.map((property) => (
-        <UsageItem key={property.id} property={property} isLeadPackAvailable={isLeadPackAvailable} onBuyLeads={onBuyLeads} />
+        <UsageItem key={property.id} property={property} />
       ))}
     </ul>
   );

@@ -1,21 +1,14 @@
 "use client";
 
 import { Building2, ChartColumn } from "lucide-react";
-import { useState, type ReactNode } from "react";
-import {
-  fetchCreditLedger,
-  fetchPropertyLeadUsage,
-  type PropertyLeadUsage,
-  type SubscriptionOverview,
-} from "@/services/shared/userSubscription.service";
-import BuyMoreLeadsModal from "./BuyMoreLeadsModal";
+import type { ReactNode } from "react";
+import { fetchCreditLedger, fetchPropertyLeadUsage, type SubscriptionOverview } from "@/services/shared/userSubscription.service";
 import CreditLedgerList from "./CreditLedgerList";
 import CreditSummaryTiles from "./CreditSummaryTiles";
 import PagedSection from "./PagedSection";
 import { CreditLedgerSkeleton, CreditSummaryTilesSkeleton, PropertyLeadUsageSkeleton } from "./PackageUsageSkeletons";
 import PropertyLeadUsageList from "./PropertyLeadUsageList";
 import SectionPanel from "./SectionPanel";
-import { useLeadPackPackage } from "./useLeadPackPackage";
 import { usePagedList } from "./usePagedList";
 import { useSubscriptionOverview } from "./useSubscriptionOverview";
 
@@ -45,8 +38,6 @@ function CreditTotals({ summary }: { summary: SubscriptionOverview["summary"] })
 
 function PropertyUsageSection() {
   const { page, items, total, isLoading, error, changePage, reload } = usePagedList(fetchPropertyLeadUsage, USAGE_ERROR);
-  const leadPackPackage = useLeadPackPackage();
-  const [propertyToTopUp, setPropertyToTopUp] = useState<PropertyLeadUsage | null>(null);
 
   return (
     <SectionPanel
@@ -66,17 +57,8 @@ function PropertyUsageSection() {
         onRetry={reload}
         onPageChange={changePage}
       >
-        <PropertyLeadUsageList properties={items} isLeadPackAvailable={Boolean(leadPackPackage)} onBuyLeads={setPropertyToTopUp} />
+        <PropertyLeadUsageList properties={items} />
       </PagedSection>
-
-      {leadPackPackage && propertyToTopUp ? (
-        <BuyMoreLeadsModal
-          pkg={leadPackPackage}
-          property={propertyToTopUp}
-          onClose={() => setPropertyToTopUp(null)}
-          onCompleted={reload}
-        />
-      ) : null}
     </SectionPanel>
   );
 }
