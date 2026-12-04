@@ -24,12 +24,32 @@ type PackageCardProps = {
 
 type Stat = { label: string; value: string; hint?: string; Icon: ComponentType<{ className?: string }> };
 
-const HEADER_ICONS: Record<SubscriptionPackage["code"], LucideIcon> = {
-  free: Gift,
-  standard: Crown,
+type Theme = {
+  Icon: LucideIcon;
+  accent: string;
+  headerIcon: string;
+  statIcon: string;
+  check: string;
 };
 
-const formatRange =(min: number, max: number, unit: string) =>
+const THEMES: Record<SubscriptionPackage["code"], Theme> = {
+  free: {
+    Icon: Gift,
+    accent: "border-t-emerald-500",
+    headerIcon: "bg-emerald-400/15 text-emerald-300 ring-emerald-300/40",
+    statIcon: "bg-emerald-50 text-emerald-600",
+    check: "bg-emerald-100 text-emerald-600",
+  },
+  standard: {
+    Icon: Crown,
+    accent: "border-t-amber-400",
+    headerIcon: "bg-amber-400/15 text-amber-300 ring-amber-300/40",
+    statIcon: "bg-sky-50 text-sky-600",
+    check: "bg-sky-100 text-sky-600",
+  },
+};
+
+const formatRange = (min: number, max: number, unit: string) =>
   min === max ? `${min} ${unit}` : `${min} – ${max} ${unit}`;
 
 function getStats(pkg: SubscriptionPackage): Stat[] {
@@ -52,14 +72,14 @@ function getStats(pkg: SubscriptionPackage): Stat[] {
 
 export default function PackageCard({ pkg, onEdit, onViewHistory }: PackageCardProps) {
   const isActive = pkg.status === "active";
-  const HeaderIcon = HEADER_ICONS[pkg.code];
+  const theme = THEMES[pkg.code];
 
   return (
-    <li className="flex flex-col overflow-hidden rounded-2xl border border-slate-200/90 bg-white shadow-sm transition hover:shadow-md">
+    <li className={`flex flex-col overflow-hidden rounded-2xl border border-t-4 border-slate-200/90 bg-white shadow-sm transition hover:shadow-md ${theme.accent}`}>
       <div className="bg-linear-to-r-navy-blue flex items-center justify-between gap-3 px-4 py-4 text-white sm:px-6">
         <div className="flex min-w-0 items-center gap-3">
-          <span className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl bg-white/10 ring-1 ring-white/20">
-            <HeaderIcon className="h-5 w-5" strokeWidth={1.75} aria-hidden />
+          <span className={`flex h-11 w-11 shrink-0 items-center justify-center rounded-xl ring-1 ${theme.headerIcon}`}>
+            <theme.Icon className="h-5 w-5" strokeWidth={1.75} aria-hidden />
           </span>
           <div className="min-w-0">
             <h2 className="font-display truncate text-base font-bold">{pkg.displayTitle}</h2>
@@ -81,13 +101,15 @@ export default function PackageCard({ pkg, onEdit, onViewHistory }: PackageCardP
 
         <dl className="grid grid-cols-2 gap-2.5 sm:gap-3">
           {getStats(pkg).map(({ label, value, hint, Icon }) => (
-            <div key={label} className="min-w-0 rounded-xl border border-slate-100 bg-slate-50 p-3 sm:p-3.5">
-              <dt className="flex items-start gap-1.5 text-[10px] font-bold uppercase tracking-wider text-slate-500 sm:text-[11px]">
-                <Icon className="mt-px h-3.5 w-3.5 shrink-0 text-sky-600" aria-hidden />
-                <span className="min-w-0 wrap-break-word">{label}</span>
-              </dt>
-              <dd className="mt-1.5 wrap-break-word text-sm font-bold text-slate-800 sm:text-base">{value}</dd>
-              {hint ? <p className="text-xs font-medium text-slate-500">{hint}</p> : null}
+            <div key={label} className="min-w-0 rounded-2xl border border-slate-200/90 bg-white p-3.5 shadow-sm sm:p-4">
+              <div className="flex items-center justify-between gap-2">
+                <dt className="min-w-0 wrap-break-word text-[11px] font-bold uppercase tracking-wider text-slate-500">{label}</dt>
+                <span className={`flex h-8 w-8 shrink-0 items-center justify-center rounded-lg ${theme.statIcon}`}>
+                  <Icon className="h-4 w-4" aria-hidden />
+                </span>
+              </div>
+              <dd className="mt-2 wrap-break-word font-display text-lg font-bold tabular-nums text-slate-800 sm:text-xl">{value}</dd>
+              {hint ? <p className="mt-1 text-xs font-medium text-slate-500">{hint}</p> : null}
             </div>
           ))}
         </dl>
@@ -98,7 +120,7 @@ export default function PackageCard({ pkg, onEdit, onViewHistory }: PackageCardP
             <ul className="mt-2.5 space-y-2">
               {pkg.benefits.map((benefit) => (
                 <li key={benefit} className="flex items-start gap-2.5 text-sm text-slate-700">
-                  <span className="mt-0.5 flex h-5 w-5 shrink-0 items-center justify-center rounded-full bg-emerald-100 text-emerald-600">
+                  <span className={`mt-0.5 flex h-5 w-5 shrink-0 items-center justify-center rounded-full ${theme.check}`}>
                     <Check className="h-3 w-3" strokeWidth={3} aria-hidden />
                   </span>
                   <span className="min-w-0 wrap-break-word">{benefit}</span>

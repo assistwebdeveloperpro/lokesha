@@ -4,10 +4,10 @@ const PACKAGE_COUNT = 3;
 const STAT_COUNT = 4;
 const BENEFIT_COUNT = 3;
 
-// Mirrors PackageCard: navy header, stat tiles, benefit list and the two actions
+// Mirrors PackageCard: accent top border, navy header, stat tiles, benefit list and the two actions
 function PackageCardSkeleton() {
   return (
-    <li className="overflow-hidden rounded-2xl border border-slate-200/90 bg-white shadow-sm">
+    <li className="overflow-hidden rounded-2xl border border-t-4 border-slate-200/90 border-t-slate-300 bg-white shadow-sm">
       <div className="bg-linear-to-r-navy-blue flex items-center justify-between gap-3 px-4 py-4 sm:px-6">
         <div className="flex items-center gap-3">
           <span className="h-11 w-11 shrink-0 animate-pulse rounded-xl bg-white/15" />
@@ -27,9 +27,13 @@ function PackageCardSkeleton() {
 
         <div className="grid grid-cols-2 gap-2.5 sm:gap-3">
           {Array.from({ length: STAT_COUNT }, (_, index) => (
-            <div key={index} className="space-y-2 rounded-xl border border-slate-100 bg-slate-50 p-3 sm:p-3.5">
-              <div className={`${bar} h-3 w-20`} />
-              <div className={`${bar} h-5 w-16`} />
+            <div key={index} className="rounded-2xl border border-slate-200/90 bg-white p-3.5 shadow-sm sm:p-4">
+              <div className="flex items-center justify-between">
+                <div className={`${bar} h-3 w-20`} />
+                <span className={`${bar} h-8 w-8 rounded-lg`} />
+              </div>
+              <div className={`${bar} mt-3 h-6 w-16`} />
+              <div className={`${bar} mt-2 h-3 w-24`} />
             </div>
           ))}
         </div>
@@ -38,7 +42,7 @@ function PackageCardSkeleton() {
           <div className={`${bar} h-3 w-24`} />
           {Array.from({ length: BENEFIT_COUNT }, (_, index) => (
             <div key={index} className="flex items-center gap-2.5">
-              <span className={`${bar} h-4 w-4 shrink-0 rounded-full`} />
+              <span className={`${bar} h-5 w-5 shrink-0 rounded-full`} />
               <div className={`${bar} h-3 w-3/5`} />
             </div>
           ))}
