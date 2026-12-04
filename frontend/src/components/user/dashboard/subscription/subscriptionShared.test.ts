@@ -4,7 +4,6 @@ import {
   calculatePreview,
   clampQuantity,
   describeOrderQuantity,
-  formatCreditChange,
   formatDaysLeft,
   getInvoiceFileName,
   getListingChoices,
@@ -21,14 +20,15 @@ const standard: PurchasablePackage = {
   displayTitle: "Standard Package",
   description: "",
   benefits: [],
-  pricePerListingMonth: 100000,
+  basePrice: 100000,
   gstPercent: 18,
-  minListings: 1,
-  maxListings: 50,
-  minMonths: 1,
-  maxMonths: 12,
-  allowCustomQuantity: true,
-  allowCustomDuration: true,
+  minAdditionalListings: 1,
+  maxAdditionalListings: 50,
+  minDurationMonths: 1,
+  maxDurationMonths: 12,
+  freeListingLimit: null,
+  freeLeadLimit: null,
+  freeValidityDays: null,
 };
 
 describe("calculatePreview", () => {
@@ -38,12 +38,12 @@ describe("calculatePreview", () => {
     [2, 2, 400000, 72000, 472000],
     [3, 2, 600000, 108000, 708000],
     [2, 3, 600000, 108000, 708000],
-  ])("prices %i listing(s) for %i month(s) like the server", (listings, months, baseAmount, gstAmount, totalAmount) => {
-    expect(calculatePreview(standard, listings, months)).toEqual({ baseAmount, gstAmount, totalAmount });
+  ])("prices %i listing(s) for %i month(s) like the server", (listings, months, subtotalAmount, gstAmount, totalAmount) => {
+    expect(calculatePreview(standard, listings, months)).toEqual({ subtotalAmount, gstAmount, totalAmount });
   });
 
   it("rounds GST to the nearest paisa", () => {
-    expect(calculatePreview({ ...standard, pricePerListingMonth: 1050 }, 1, 1).gstAmount).toBe(189);
+    expect(calculatePreview({ ...standard, basePrice: 1050 }, 1, 1).gstAmount).toBe(189);
   });
 });
 
@@ -55,13 +55,9 @@ describe("choices", () => {
     expect(clampQuantity(Number.NaN, 1, 50)).toBe(1);
   });
 
-  it("allows the full range only when custom choices are on", () => {
+  it("offers the package's own min and max", () => {
     expect(getListingChoices(standard)).toEqual({ min: 1, max: 50 });
     expect(getMonthChoices(standard)).toEqual({ min: 1, max: 12 });
-
-    const fixed = { ...standard, allowCustomQuantity: false, allowCustomDuration: false, minListings: 2, minMonths: 3 };
-    expect(getListingChoices(fixed)).toEqual({ min: 2, max: 2 });
-    expect(getMonthChoices(fixed)).toEqual({ min: 3, max: 3 });
   });
 });
 
@@ -77,11 +73,6 @@ describe("text helpers", () => {
     expect(formatDaysLeft(0)).toBe("Ends today");
     expect(formatDaysLeft(1)).toBe("1 day left");
     expect(formatDaysLeft(7)).toBe("7 days left");
-  });
-
-  it("signs credit changes", () => {
-    expect(formatCreditChange(2)).toBe("+2");
-    expect(formatCreditChange(-1)).toBe("-1");
   });
 
   it("makes a safe invoice file name", () => {
@@ -104,7 +95,7 @@ describe("purchase helpers", () => {
   });
 
   it("describes what an order bought", () => {
-    expect(describeOrderQuantity({ listings: 2, months: 3 })).toBe("2 listings · 3 months");
-    expect(describeOrderQuantity({ listings: 1, months: 1 })).toBe("1 listing · 1 month");
+    expect(describeOrderQuantity({ additionalListings: 2, durationMonths: 3 })).toBe("2 listings · 3 months");
+    expect(describeOrderQuantity({ additionalListings: 1, durationMonths: 1 })).toBe("1 listing · 1 month");
   });
 });

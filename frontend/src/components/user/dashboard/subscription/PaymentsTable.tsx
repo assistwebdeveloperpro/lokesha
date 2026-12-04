@@ -24,7 +24,7 @@ function PaymentRow({ payment }: { payment: PaymentRecord }) {
       <div>
         <p className="text-sm font-bold text-slate-800">{formatRupees(payment.totalAmount)}</p>
         <p className="text-xs font-medium text-slate-500">
-          {formatRupees(payment.baseAmount)} + {formatRupees(payment.gstAmount)} GST
+          {formatRupees(payment.subtotalAmount)} + {formatRupees(payment.gstAmount)} GST
         </p>
       </div>
 

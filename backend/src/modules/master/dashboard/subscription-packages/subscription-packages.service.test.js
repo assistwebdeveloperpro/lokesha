@@ -16,17 +16,15 @@ const standardRow = (overrides = {}) => ({
   benefits: ["Unlimited leads"],
   status: "active",
   display_order: 2,
-  price_per_listing_month: 100000,
+  base_price: 100000,
   gst_percent: "18.00",
-  min_listings: 1,
-  max_listings: 50,
-  min_months: 1,
-  max_months: 12,
-  allow_custom_quantity: true,
-  allow_custom_duration: true,
-  free_credits: null,
+  min_additional_listings: 1,
+  max_additional_listings: 50,
+  min_duration_months: 1,
+  max_duration_months: 12,
+  free_listing_limit: null,
   free_lead_limit: null,
-  free_property_validity_days: null,
+  free_validity_days: null,
   created_at: new Date("2026-11-20T00:00:00Z"),
   updated_at: new Date("2026-11-20T00:00:00Z"),
   ...overrides,
@@ -36,15 +34,13 @@ const freeRow = (overrides = {}) =>
   standardRow({
     code: "free",
     name: "Free",
-    price_per_listing_month: 0,
+    base_price: 0,
     gst_percent: "0.00",
-    max_listings: 1,
-    max_months: 1,
-    allow_custom_quantity: false,
-    allow_custom_duration: false,
-    free_credits: 2,
+    max_additional_listings: 1,
+    max_duration_months: 1,
+    free_listing_limit: 2,
     free_lead_limit: 2,
-    free_property_validity_days: 30,
+    free_validity_days: 30,
     ...overrides,
   });
 
@@ -65,9 +61,8 @@ describe("listPackages and getPackage", () => {
       code: "standard",
       displayTitle: "Standard Package",
       description: "",
-      pricePerListingMonth: 100000,
+      basePrice: 100000,
       gstPercent: 18,
-      allowCustomQuantity: true,
     });
   });
 
@@ -80,15 +75,15 @@ describe("listPackages and getPackage", () => {
 
 describe("updatePackage", () => {
   it("saves only the changed fields and writes one audit row with old and new values", async () => {
-    const result = await service.updatePackage(ADMIN, PACKAGE_ID, { pricePerListingMonth: 150000, name: "Standard", gstPercent: 18 });
+    const result = await service.updatePackage(ADMIN, PACKAGE_ID, { basePrice: 150000, name: "Standard", gstPercent: 18 });
 
-    expect(repository.updateById).toHaveBeenCalledWith(TRX, PACKAGE_ID, { price_per_listing_month: 150000 });
+    expect(repository.updateById).toHaveBeenCalledWith(TRX, PACKAGE_ID, { base_price: 150000 });
     expect(repository.insertAuditLog).toHaveBeenCalledWith(TRX, {
       packageId: PACKAGE_ID,
       adminId: "admin-1",
-      changes: { pricePerListingMonth: { from: 100000, to: 150000 } },
+      changes: { basePrice: { from: 100000, to: 150000 } },
     });
-    expect(result.pricePerListingMonth).toBe(150000);
+    expect(result.basePrice).toBe(150000);
   });
 
   it("stores benefits as JSON", async () => {
@@ -114,20 +109,20 @@ describe("updatePackage", () => {
   });
 
   it("rejects a range that the merged values break", async () => {
-    await expect(service.updatePackage(ADMIN, PACKAGE_ID, { minListings: 60 })).rejects.toMatchObject({
+    await expect(service.updatePackage(ADMIN, PACKAGE_ID, { minAdditionalListings: 60 })).rejects.toMatchObject({
       statusCode: 400,
-      details: { fields: { maxListings: expect.any(String) } },
+      details: { fields: { maxAdditionalListings: expect.any(String) } },
     });
-    await expect(service.updatePackage(ADMIN, PACKAGE_ID, { maxMonths: 1, minMonths: 2 })).rejects.toMatchObject({
-      details: { fields: { maxMonths: expect.any(String) } },
+    await expect(service.updatePackage(ADMIN, PACKAGE_ID, { maxDurationMonths: 1, minDurationMonths: 2 })).rejects.toMatchObject({
+      details: { fields: { maxDurationMonths: expect.any(String) } },
     });
     expect(repository.updateById).not.toHaveBeenCalled();
   });
 
   it("keeps free-grant settings off the paid package", async () => {
-    await expect(service.updatePackage(ADMIN, PACKAGE_ID, { freeCredits: 5 })).rejects.toMatchObject({
+    await expect(service.updatePackage(ADMIN, PACKAGE_ID, { freeListingLimit: 5 })).rejects.toMatchObject({
       statusCode: 400,
-      details: { fields: { freeCredits: expect.any(String) } },
+      details: { fields: { freeListingLimit: expect.any(String) } },
     });
   });
 
@@ -137,15 +132,15 @@ describe("updatePackage", () => {
     it("accepts the free-grant settings", async () => {
       repository.updateById.mockImplementation(async (_trx, _id, columns) => ({ ...freeRow(), ...columns }));
 
-      const result = await service.updatePackage(ADMIN, PACKAGE_ID, { freeCredits: 3, freeLeadLimit: 5 });
+      const result = await service.updatePackage(ADMIN, PACKAGE_ID, { freeListingLimit: 3, freeLeadLimit: 5 });
 
-      expect(repository.updateById).toHaveBeenCalledWith(TRX, PACKAGE_ID, { free_credits: 3, free_lead_limit: 5 });
-      expect(result.freeCredits).toBe(3);
+      expect(repository.updateById).toHaveBeenCalledWith(TRX, PACKAGE_ID, { free_listing_limit: 3, free_lead_limit: 5 });
+      expect(result.freeListingLimit).toBe(3);
     });
 
     it("has no price or purchase limits", async () => {
-      await expect(service.updatePackage(ADMIN, PACKAGE_ID, { pricePerListingMonth: 100 })).rejects.toMatchObject({
-        details: { fields: { pricePerListingMonth: expect.any(String) } },
+      await expect(service.updatePackage(ADMIN, PACKAGE_ID, { basePrice: 100 })).rejects.toMatchObject({
+        details: { fields: { basePrice: expect.any(String) } },
       });
     });
 

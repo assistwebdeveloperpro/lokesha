@@ -1,9 +1,9 @@
 jest.mock("../repositories/property-write.repository");
 jest.mock("../../../master/dashboard/admin-notifications/admin-notifications.service");
-jest.mock("../../subscription/services/subscription-credit.service");
+jest.mock("../../subscription/services/subscription-capacity.service");
 
 const writeRepository = require("../repositories/property-write.repository");
-const { consumeCredit } = require("../../subscription/services/subscription-credit.service");
+const { activateListingSlot } = require("../../subscription/services/subscription-capacity.service");
 const adminNotifications = require("../../../master/dashboard/admin-notifications/admin-notifications.service");
 const { assertTransition, changeStatus, markEdited } = require("./property-status.service");
 
@@ -50,28 +50,28 @@ describe("changeStatus", () => {
     expect(adminNotifications.notifyPropertyPending).not.toHaveBeenCalled();
   });
 
-  it("spends a credit when a reviewer approves a listing", async () => {
+  it("assigns a listing slot when a reviewer approves a listing", async () => {
     await changeStatus(trx, { propertyId: "p-1", from: "pending", to: "published", actor: REVIEWER_ACTOR });
 
-    expect(consumeCredit).toHaveBeenCalledWith(trx, "p-1");
+    expect(activateListingSlot).toHaveBeenCalledWith(trx, "p-1");
   });
 
   it.each([
     ["draft", "pending", { userId: "user-1" }],
     ["pending", "rejected", REVIEWER_ACTOR],
     ["published", "closed", { userId: "user-1" }],
-  ])("spends no credit on %s to %s", async (from, to, actor) => {
+  ])("assigns no slot on %s to %s", async (from, to, actor) => {
     await changeStatus(trx, { propertyId: "p-1", from, to, actor });
 
-    expect(consumeCredit).not.toHaveBeenCalled();
+    expect(activateListingSlot).not.toHaveBeenCalled();
   });
 
-  it("does not save the status when the credit cannot be spent", async () => {
-    consumeCredit.mockRejectedValue(new Error("no credits"));
+  it("does not save the status when no slot can be assigned", async () => {
+    activateListingSlot.mockRejectedValue(new Error("no slots"));
 
     await expect(
       changeStatus(trx, { propertyId: "p-1", from: "pending", to: "published", actor: REVIEWER_ACTOR })
-    ).rejects.toThrow("no credits");
+    ).rejects.toThrow("no slots");
     expect(adminNotifications.notifyPropertyPending).not.toHaveBeenCalled();
   });
 });

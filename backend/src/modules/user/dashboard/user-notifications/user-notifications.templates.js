@@ -10,8 +10,7 @@ const NOTIFICATION_TYPES = {
   subscriptionEndingSoon: "subscription_ending_soon",
   subscriptionEnded: "subscription_ended",
   propertyExpired: "property_expired",
-  creditsLow: "credits_low",
-  creditsAdded: "credits_added",
+  listingsGranted: "listings_granted",
   subscriptionExtended: "subscription_extended",
   refundIssued: "refund_issued",
 };
@@ -44,16 +43,6 @@ function leadReceived({ userId, propertyId, leadId, title }) {
     message: "A new verified lead has been shared with you.",
     property_id: propertyId,
     lead_id: leadId,
-  };
-}
-
-function freePackageGranted({ userId, credits }) {
-  return {
-    user_id: userId,
-    type: NOTIFICATION_TYPES.freePackageGranted,
-    title: "Welcome to Lokesha",
-    message: `You have ${credits} free ${credits === 1 ? "listing" : "listings"}. Post your property today.`,
-    property_id: null,
   };
 }
 
@@ -102,7 +91,7 @@ function subscriptionEndingSoon({ userId, daysLeft }) {
     user_id: userId,
     type: NOTIFICATION_TYPES.subscriptionEndingSoon,
     title: daysLeft <= 1 ? "Your subscription ends tomorrow" : `Your subscription ends in ${daysLeft} days`,
-    message: "Properties published under it go offline when it ends. Buy the Standard package again to keep them live.",
+    message: "All listings covered by it go offline when it ends. Buy the Standard package again to keep them live.",
     property_id: null,
   };
 }
@@ -117,7 +106,7 @@ function subscriptionEnded({ userId, closedCount }) {
     user_id: userId,
     type: NOTIFICATION_TYPES.subscriptionEnded,
     title: "Your subscription has ended",
-    message: `Unused credits were not carried forward.${offline} Buy the Standard package to publish again.`,
+    message: `All listings covered by it have expired.${offline} Buy the Standard package to reactivate them.`,
     property_id: null,
   };
 }
@@ -127,40 +116,30 @@ function propertyExpired({ userId, propertyId, title }) {
     user_id: userId,
     type: NOTIFICATION_TYPES.propertyExpired,
     title,
-    message: "This property is no longer live because its validity ended. Publish it again with a listing credit.",
+    message: "This property is no longer live because its validity ended. Buy the Standard package to reactivate it.",
     property_id: propertyId,
-  };
-}
-
-function creditsLow({ userId, remaining }) {
-  return {
-    user_id: userId,
-    type: NOTIFICATION_TYPES.creditsLow,
-    title: "You are running low on credits",
-    message: `Only ${remaining} listing ${remaining === 1 ? "credit" : "credits"} left. Buy the Standard package to keep publishing.`,
-    property_id: null,
   };
 }
 
 const formatEndDate = (date) =>
   new Date(date).toLocaleDateString("en-IN", { day: "2-digit", month: "short", year: "numeric", timeZone: "Asia/Kolkata" });
 
-function creditsAdded({ userId, credits, endsAt }) {
+function listingsGranted({ userId, additionalListings, expiresAt }) {
   return {
     user_id: userId,
-    type: NOTIFICATION_TYPES.creditsAdded,
-    title: "Listing credits added to your account",
-    message: `Lokesha added ${credits} listing ${credits === 1 ? "credit" : "credits"} to your account, valid until ${formatEndDate(endsAt)}.`,
+    type: NOTIFICATION_TYPES.listingsGranted,
+    title: "Additional listings added to your account",
+    message: `Lokesha added ${additionalListings} additional ${additionalListings === 1 ? "listing" : "listings"} to your account, valid until ${formatEndDate(expiresAt)}.`,
     property_id: null,
   };
 }
 
-function subscriptionExtended({ userId, endsAt }) {
+function subscriptionExtended({ userId, expiresAt }) {
   return {
     user_id: userId,
     type: NOTIFICATION_TYPES.subscriptionExtended,
     title: "Your subscription was extended",
-    message: `Your subscription and its live properties now run until ${formatEndDate(endsAt)}.`,
+    message: `Your subscription and all your listings now run until ${formatEndDate(expiresAt)}.`,
     property_id: null,
   };
 }
@@ -170,7 +149,7 @@ function refundIssued({ userId, orderNumber }) {
     user_id: userId,
     type: NOTIFICATION_TYPES.refundIssued,
     title: "Your payment was refunded",
-    message: `Order ${orderNumber} was refunded to your original payment method. Unused credits of that order were removed.`,
+    message: `Order ${orderNumber} was refunded to your original payment method. The listings of that order are no longer covered.`,
     property_id: null,
   };
 }
@@ -180,7 +159,6 @@ module.exports = {
   propertyApproved,
   propertyRejected,
   leadReceived,
-  freePackageGranted,
   leadLimitNear,
   leadLimitReached,
   paymentSuccess,
@@ -188,8 +166,7 @@ module.exports = {
   subscriptionEndingSoon,
   subscriptionEnded,
   propertyExpired,
-  creditsLow,
-  creditsAdded,
+  listingsGranted,
   subscriptionExtended,
   refundIssued,
 };

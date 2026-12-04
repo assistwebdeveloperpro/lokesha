@@ -9,10 +9,10 @@ jest.mock("../repositories/property-read.repository");
 jest.mock("../repositories/property-write.repository");
 jest.mock("./property-files.service");
 jest.mock("../../../master/dashboard/admin-notifications/admin-notifications.service");
-jest.mock("../../subscription/services/subscription-credit.service");
+jest.mock("../../subscription/services/subscription-capacity.service");
 
 const fs = require("fs/promises");
-const creditService = require("../../subscription/services/subscription-credit.service");
+const capacityService = require("../../subscription/services/subscription-capacity.service");
 const editRepository = require("../repositories/property-edit.repository");
 const readRepository = require("../repositories/property-read.repository");
 const writeRepository = require("../repositories/property-write.repository");
@@ -20,7 +20,7 @@ const filesService = require("./property-files.service");
 const service = require("./property-edit.service");
 
 const PROPERTY_ID = "3f2b8a52-6c5e-4d0e-9f53-0a1c2d3e4f50";
-const user = { id: "user-1", role: "agent" };
+const user = { id: "user-1", role: "buyer_owner_tenant" };
 
 const locked = (overrides = {}) => ({
   id: PROPERTY_ID,
@@ -294,27 +294,27 @@ describe("status changes", () => {
     await expect(service.submitProperty(user, PROPERTY_ID)).rejects.toMatchObject({ statusCode: 404 });
   });
 
-  it("checks the credits for the listings that still need one", async () => {
+  it("checks the slots for the listings that still need one", async () => {
     editRepository.findPropertyForUpdate.mockResolvedValue(locked({ status: "rejected" }));
-    creditService.propertyNeedsCredit.mockReturnValueOnce(true);
+    capacityService.propertyNeedsSlot.mockReturnValueOnce(true);
 
     await service.submitProperty(user, PROPERTY_ID);
 
-    expect(creditService.assertCanSubmit).toHaveBeenCalledWith(mockTrx, user, 1, expect.any(Date));
+    expect(capacityService.assertCanSubmit).toHaveBeenCalledWith(mockTrx, user, 1, expect.any(Date));
   });
 
-  it("asks for no credit when the listing is already paid for", async () => {
+  it("asks for no slot when the listing is already paid for", async () => {
     editRepository.findPropertyForUpdate.mockResolvedValue(locked({ status: "rejected" }));
-    creditService.propertyNeedsCredit.mockReturnValueOnce(false);
+    capacityService.propertyNeedsSlot.mockReturnValueOnce(false);
 
     await service.submitProperty(user, PROPERTY_ID);
 
-    expect(creditService.assertCanSubmit).toHaveBeenCalledWith(mockTrx, user, 0, expect.any(Date));
+    expect(capacityService.assertCanSubmit).toHaveBeenCalledWith(mockTrx, user, 0, expect.any(Date));
   });
 
-  it("stops the submission when the credits do not cover it", async () => {
+  it("stops the submission when the slots do not cover it", async () => {
     editRepository.findPropertyForUpdate.mockResolvedValue(locked({ status: "rejected" }));
-    creditService.assertCanSubmit.mockRejectedValueOnce(Object.assign(new Error("no credits"), { statusCode: 402 }));
+    capacityService.assertCanSubmit.mockRejectedValueOnce(Object.assign(new Error("no slots"), { statusCode: 402 }));
 
     await expect(service.submitProperty(user, PROPERTY_ID)).rejects.toMatchObject({ statusCode: 402 });
     expect(writeRepository.updatePropertyStatus).not.toHaveBeenCalled();

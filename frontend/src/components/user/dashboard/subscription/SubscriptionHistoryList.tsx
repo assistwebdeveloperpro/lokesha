@@ -1,9 +1,15 @@
-import { Crown, Gift } from "lucide-react";
+import { CalendarPlus, Crown, Gift } from "lucide-react";
 import type { UserSubscription } from "@/services/shared/userSubscription.service";
 import { SOURCE_LABELS, SUBSCRIPTION_STATUS_TONES, formatDate, plural } from "./subscriptionShared";
 
-function HistoryItem({ subscription }: { subscription: UserSubscription }) {
-  const isFree = subscription.packageCode === "free";
+type HistoryListProps = {
+  subscriptions: UserSubscription[];
+  // Admin only: shown on subscriptions that are still running
+  onExtend?: (subscription: UserSubscription) => void;
+};
+
+function HistoryItem({ subscription, onExtend }: { subscription: UserSubscription; onExtend?: HistoryListProps["onExtend"] }) {
+  const isFree = subscription.source === "admin_grant";
   const Icon = isFree ? Gift : Crown;
   const tone = SUBSCRIPTION_STATUS_TONES[subscription.status];
 
@@ -20,27 +26,36 @@ function HistoryItem({ subscription }: { subscription: UserSubscription }) {
       </div>
 
       <div className="min-w-[150px]">
-        <p className="text-sm font-semibold text-slate-800">
-          {subscription.usedCredits} of {plural(subscription.totalCredits, "credit")} used
-        </p>
-        <p className="text-xs font-medium text-slate-500">{plural(subscription.remainingCredits, "credit")} left</p>
+        <p className="text-sm font-semibold text-slate-800">{plural(subscription.additionalListings, "additional listing")}</p>
+        <p className="text-xs font-medium text-slate-500">{plural(subscription.durationMonths, "month")}</p>
       </div>
 
       <div className="min-w-[170px]">
         <p className="text-sm font-semibold text-slate-800">{formatDate(subscription.startsAt)}</p>
-        <p className="text-xs font-medium text-slate-500">{subscription.endsAt ? `Ends ${formatDate(subscription.endsAt)}` : "No end date"}</p>
+        <p className="text-xs font-medium text-slate-500">Ends {formatDate(subscription.expiresAt)}</p>
       </div>
 
       <span className={`inline-flex whitespace-nowrap rounded-full px-2.5 py-1 text-xs font-semibold ring-1 ${tone.className}`}>{tone.label}</span>
+
+      {onExtend && subscription.status === "active" ? (
+        <button
+          type="button"
+          onClick={() => onExtend(subscription)}
+          className="inline-flex min-h-9 cursor-pointer items-center gap-1.5 rounded-lg border border-slate-200 bg-white px-3 text-xs font-semibold text-slate-700 shadow-sm transition hover:border-sky-300 hover:bg-sky-50 hover:text-sky-700"
+        >
+          <CalendarPlus className="h-3.5 w-3.5" aria-hidden />
+          Extend
+        </button>
+      ) : null}
     </li>
   );
 }
 
-export default function SubscriptionHistoryList({ subscriptions }: { subscriptions: UserSubscription[] }) {
+export default function SubscriptionHistoryList({ subscriptions, onExtend }: HistoryListProps) {
   return (
     <ul className="space-y-3">
       {subscriptions.map((subscription) => (
-        <HistoryItem key={subscription.id} subscription={subscription} />
+        <HistoryItem key={subscription.id} subscription={subscription} onExtend={onExtend} />
       ))}
     </ul>
   );

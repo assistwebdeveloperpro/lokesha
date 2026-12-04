@@ -19,9 +19,9 @@ import {
 import { useCheckoutRunner } from "./useCheckoutRunner";
 
 const LOGIN_PATH = "/login";
-const PENDING_MESSAGE = "Your payment is being confirmed. Your credits will appear here shortly.";
+const PENDING_MESSAGE = "Your payment is being confirmed. Your listings will appear here shortly.";
 const UNCONFIRMED_MESSAGE =
-  "We could not confirm your payment yet. If money was deducted, your credits will be added automatically shortly.";
+  "We could not confirm your payment yet. If money was deducted, your listings will be added automatically shortly.";
 const GSTIN_ERROR = "Enter a valid 15 character GSTIN or leave it empty";
 const SUCCESS_TOAST = "Payment successful. Your Standard package is now active.";
 
@@ -75,7 +75,7 @@ export function usePurchaseFlow({ pkg, onCompleted }: PurchaseFlowOptions) {
     setMessage(null);
     setIsQuoting(true);
     try {
-      setQuote(await requestQuote({ listings, months }, token));
+      setQuote(await requestQuote({ additionalListings: listings, durationMonths: months }, token));
       setIsSummaryOpen(true);
     } catch (failure) {
       fail(failure);
@@ -96,7 +96,10 @@ export function usePurchaseFlow({ pkg, onCompleted }: PurchaseFlowOptions) {
       return;
     }
 
-    await checkout.run((token) => createSubscriptionOrder({ listings, months, gstin: trimmedGstin || undefined }, token));
+    await checkout.run((token) => createSubscriptionOrder(
+        { additionalListings: listings, durationMonths: months, gstin: trimmedGstin || undefined },
+        token,
+      ));
   };
 
   return {

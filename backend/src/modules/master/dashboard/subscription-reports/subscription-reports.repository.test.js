@@ -46,16 +46,17 @@ describe("report queries", () => {
     expect(bindings).toEqual(["failed", 1]);
   });
 
-  it("counts distinct users with a live Standard subscription and distinct Free users who used everything", async () => {
+  it("counts distinct users with a live Standard subscription and users who used every Free listing", async () => {
     const now = new Date("2026-11-20T10:00:00.000Z");
 
     await repository.countActiveStandardUsers(now);
-    await repository.countExhaustedFreeUsers();
+    await repository.countFreeLimitReachedUsers(2);
 
-    const [active, exhausted] = db.captured;
+    const [active, full] = db.captured;
     expect(active.sql).toContain("count(distinct s.user_id)::int as users");
-    expect(active.sql).toContain('"s"."ends_at" > $3');
-    expect(active.bindings).toEqual(["standard", "active", now, 1]);
-    expect(exhausted.bindings).toEqual(["free", "exhausted", 1]);
+    expect(active.sql).toContain('"s"."expires_at" > $2');
+    expect(active.bindings).toEqual(["active", now, 1]);
+    expect(full.sql).toContain("having count(*) >= $2");
+    expect(full.bindings).toEqual(["free", 2, 1]);
   });
 });

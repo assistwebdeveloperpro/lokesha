@@ -1,10 +1,10 @@
 import { apiFetch, apiFetchBlob } from "../apiClient";
 import type {
-  LedgerEntry,
   OrderStatus,
   PagedResponse,
   PagingQuery,
   PaymentRecord,
+  PropertyLeadUsage,
   SubscriptionOverview,
   UserSubscription,
 } from "../shared/userSubscription.service";
@@ -22,17 +22,15 @@ export type SubscriptionPackage = {
   benefits: string[];
   status: SubscriptionPackageStatus;
   displayOrder: number;
-  pricePerListingMonth: number;
+  basePrice: number;
   gstPercent: number;
-  minListings: number;
-  maxListings: number;
-  minMonths: number;
-  maxMonths: number;
-  allowCustomQuantity: boolean;
-  allowCustomDuration: boolean;
-  freeCredits: number | null;
+  minAdditionalListings: number;
+  maxAdditionalListings: number;
+  minDurationMonths: number;
+  maxDurationMonths: number;
+  freeListingLimit: number | null;
   freeLeadLimit: number | null;
-  freePropertyValidityDays: number | null;
+  freeValidityDays: number | null;
   createdAt: string;
   updatedAt: string;
 };
@@ -90,11 +88,10 @@ export type AdminUserRow = {
   name: string;
   mobile: string;
   email: string | null;
-  packages: SubscriptionPackageCode[];
-  creditsBought: number;
-  creditsUsed: number;
-  startsAt: string;
-  endsAt: string | null;
+  package: SubscriptionPackageCode;
+  additionalListings: number;
+  startsAt: string | null;
+  expiresAt: string | null;
   amountPaid: number;
   paymentStatus: OrderStatus | null;
   hasActiveSubscription: boolean;
@@ -103,7 +100,7 @@ export type AdminUserRow = {
 export type AdminUsersQuery = PagingQuery & {
   search?: string;
   package?: SubscriptionPackageCode;
-  status?: "active" | "expired" | "exhausted" | "cancelled" | "refunded";
+  status?: "active" | "expired" | "cancelled" | "refunded";
 };
 
 export type AdminUserDetail = SubscriptionOverview & {
@@ -115,11 +112,11 @@ export type AdminTransaction = {
   orderNumber: string;
   user: { id: string; name: string; mobile: string };
   packageName: string;
-  listings: number;
-  months: number;
-  pricePerListingMonth: number;
+  additionalListings: number;
+  durationMonths: number;
+  unitPrice: number;
   gstPercent: number;
-  baseAmount: number;
+  subtotalAmount: number;
   gstAmount: number;
   totalAmount: number;
   status: OrderStatus;
@@ -148,17 +145,17 @@ export type ReportsOverview = {
   range: { from: string | null; to: string | null };
   revenue: {
     paidOrders: number;
-    baseAmount: number;
+    subtotalAmount: number;
     gstCollected: number;
     totalAmount: number;
     refundedOrders: number;
     refundedAmount: number;
   };
   payments: { failed: number; pending: number };
-  users: { activeStandard: number; exhaustedFree: number };
+  users: { activeStandard: number; freeLimitReached: number };
 };
 
-export type AdminActionType = "gift_credits" | "extend" | "refund";
+export type AdminActionType = "grant" | "extend" | "refund";
 
 export type AdminAction = {
   id: string;
@@ -212,8 +209,8 @@ export const fetchUserSubscriptionHistory = (userId: string, query: PagingQuery,
 export const fetchUserPayments = (userId: string, query: PagingQuery, token: string) =>
   get<PagedResponse<PaymentRecord>>(`${SUBSCRIPTION_PATH}/users/${userId}/payments?${toQueryString(query)}`, token);
 
-export const fetchUserLedger = (userId: string, query: PagingQuery, token: string) =>
-  get<PagedResponse<LedgerEntry>>(`${SUBSCRIPTION_PATH}/users/${userId}/ledger?${toQueryString(query)}`, token);
+export const fetchUserProperties = (userId: string, query: PagingQuery, token: string) =>
+  get<PagedResponse<PropertyLeadUsage>>(`${SUBSCRIPTION_PATH}/users/${userId}/properties?${toQueryString(query)}`, token);
 
 export const fetchUserActions = (userId: string, query: PagingQuery, token: string) =>
   get<PagedResponse<AdminAction>>(`${SUBSCRIPTION_PATH}/actions?${toQueryString({ userId, ...query })}`, token);
@@ -231,17 +228,25 @@ export const downloadAdminInvoicePdf = (invoiceId: string, token: string) =>
 export const fetchReportsOverview = (range: { from?: string; to?: string }, token: string) =>
   get<ReportsOverview>(`${SUBSCRIPTION_PATH}/reports/overview?${toQueryString(range)}`, token);
 
-export const giftCredits = (input: { userId: string; credits: number; months: number; reason: string }, token: string) =>
-  send<{ message: string; subscriptionId: string; credits: number; endsAt: string }>("POST", `${SUBSCRIPTION_PATH}/actions/gift-credits`, input, token);
+export const grantSubscription = (
+  input: { userId: string; additionalListings: number; durationMonths: number; reason: string },
+  token: string,
+) =>
+  send<{ message: string; subscriptionId: string; additionalListings: number; expiresAt: string; upgradedListings: number }>(
+    "POST",
+    `${SUBSCRIPTION_PATH}/actions/grant`,
+    input,
+    token,
+  );
 
 export const extendSubscription = (input: { subscriptionId: string; months: number; reason: string }, token: string) =>
-  send<{ message: string; subscriptionId: string; endsAt: string }>("POST", `${SUBSCRIPTION_PATH}/actions/extend`, input, token);
+  send<{ message: string; subscriptionId: string; expiresAt: string }>("POST", `${SUBSCRIPTION_PATH}/actions/extend`, input, token);
 
 export const refundOrder = (input: { orderId: string; reason: string }, token: string) =>
   send<{
     message: string;
     orderId: string;
-    cancelledCredits: number;
+    coveredListings: number;
     creditNote: { id: string; number: string } | null;
   }>(
     "POST",

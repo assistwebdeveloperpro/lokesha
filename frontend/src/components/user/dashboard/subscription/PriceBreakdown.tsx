@@ -1,19 +1,19 @@
 import { formatRupees } from "@/lib/currency";
 
 type PriceBreakdownProps = {
-  baseAmount: number;
+  subtotalAmount: number;
   gstAmount: number;
   totalAmount: number;
   gstPercent: number;
-  baseLabel?: string;
+  subtotalLabel?: string;
 };
 
-export default function PriceBreakdown({ baseAmount, gstAmount, totalAmount, gstPercent, baseLabel = "Base price" }: PriceBreakdownProps) {
+export default function PriceBreakdown({ subtotalAmount, gstAmount, totalAmount, gstPercent, subtotalLabel = "Subtotal" }: PriceBreakdownProps) {
   return (
     <dl className="space-y-2.5 rounded-xl border border-slate-100 bg-slate-50 p-4 text-sm">
       <div className="flex items-center justify-between">
-        <dt className="font-medium text-slate-500">{baseLabel}</dt>
-        <dd className="font-semibold text-slate-800">{formatRupees(baseAmount)}</dd>
+        <dt className="font-medium text-slate-500">{subtotalLabel}</dt>
+        <dd className="font-semibold text-slate-800">{formatRupees(subtotalAmount)}</dd>
       </div>
       <div className="flex items-center justify-between">
         <dt className="font-medium text-slate-500">GST ({gstPercent}%)</dt>

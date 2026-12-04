@@ -12,7 +12,7 @@ const TILE_ICONS: Record<string, LucideIcon> = {
   gst: Percent,
   refunded: Undo2,
   active: UserCheck,
-  exhausted: Gift,
+  freeLimitReached: Gift,
   failed: AlertCircle,
   pending: Clock,
 };

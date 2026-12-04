@@ -3,18 +3,16 @@ const { toContainsPattern } = require("../../../shared/subscription/utils/search
 
 const STAFF_ROLE = "lokesha_staff";
 
+// A user is on Standard while any subscription is active and not past its expiry
 const subscriptionTotals = () =>
-  db("user_subscriptions as s")
-    .join("subscription_packages as p", "p.id", "s.package_id")
+  db("subscriptions as s")
     .groupBy("s.user_id")
     .select(
       "s.user_id",
-      db.raw("sum(s.total_credits)::int as credits_bought"),
-      db.raw("sum(s.used_credits)::int as credits_used"),
+      db.raw("coalesce(sum(s.additional_listings) filter (where s.status = 'active' and s.expires_at > now()), 0)::int as additional_listings"),
       db.raw("min(s.starts_at) as first_start"),
-      db.raw("max(s.ends_at) as last_end"),
-      db.raw("bool_or(s.status = 'active' and (s.ends_at is null or s.ends_at > now())) as has_active"),
-      db.raw("array_agg(distinct p.code) as package_codes"),
+      db.raw("max(s.expires_at) filter (where s.status = 'active' and s.expires_at > now()) as active_expires_at"),
+      db.raw("bool_or(s.status = 'active' and s.expires_at > now()) as has_active"),
       db.raw("array_agg(distinct s.status) as statuses")
     );
 
@@ -24,14 +22,17 @@ const paidTotals = () =>
 const latestOrders = () =>
   db("subscription_orders").distinctOn("user_id").orderBy([{ column: "user_id" }, { column: "created_at", order: "desc" }]).select("user_id", "status");
 
+// Every normal user is listed, one without a subscription is on the Free package
 function listQuery({ search, package: packageCode, status }) {
   const query = db("users as u")
-    .join(subscriptionTotals().as("t"), "t.user_id", "u.id")
+    .leftJoin(subscriptionTotals().as("t"), "t.user_id", "u.id")
     .leftJoin(paidTotals().as("pt"), "pt.user_id", "u.id")
     .leftJoin(latestOrders().as("lo"), "lo.user_id", "u.id")
     .whereNot("u.role", STAFF_ROLE);
 
-  if (packageCode) query.whereRaw("? = any(t.package_codes)", [packageCode]);
+  if (packageCode === "standard") query.where("t.has_active", true);
+  else if (packageCode === "free") query.where((builder) => builder.whereNull("t.has_active").orWhere("t.has_active", false));
+
   if (status === "active") query.where("t.has_active", true);
   else if (status) query.whereRaw("? = any(t.statuses)", [status]);
 
@@ -47,7 +48,7 @@ async function findUsers(filters) {
   const { page, limit } = filters;
 
   return listQuery(filters)
-    .orderBy("t.first_start", "desc")
+    .orderByRaw("t.first_start desc nulls last")
     .orderBy("u.id", "asc")
     .limit(limit)
     .offset((page - 1) * limit)
@@ -56,12 +57,10 @@ async function findUsers(filters) {
       "u.name",
       "u.mobile_number",
       "u.email",
-      "t.credits_bought",
-      "t.credits_used",
+      db.raw("coalesce(t.additional_listings, 0) as additional_listings"),
       "t.first_start",
-      "t.last_end",
-      "t.has_active",
-      "t.package_codes",
+      "t.active_expires_at",
+      db.raw("coalesce(t.has_active, false) as has_active"),
       "pt.amount_paid",
       "lo.status as payment_status"
     );

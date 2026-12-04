@@ -1,6 +1,6 @@
 const Joi = require("joi");
 
-const MAX_CREDITS = 1000;
+const MAX_ADDITIONAL_LISTINGS = 1000;
 const MAX_MONTHS = 60;
 const MAX_PAGE_SIZE = 50;
 const MIN_REASON_LENGTH = 5;
@@ -18,10 +18,10 @@ const reason = Joi.string()
     "any.required": "Please give a reason for this action",
   });
 
-const giftCreditsSchema = Joi.object({
+const grantSubscriptionSchema = Joi.object({
   userId: Joi.string().uuid().required(),
-  credits: Joi.number().integer().min(1).max(MAX_CREDITS).required(),
-  months: Joi.number().integer().min(1).max(MAX_MONTHS).required(),
+  additionalListings: Joi.number().integer().min(1).max(MAX_ADDITIONAL_LISTINGS).required(),
+  durationMonths: Joi.number().integer().min(1).max(MAX_MONTHS).required(),
   reason,
 });
 
@@ -42,4 +42,4 @@ const actionsListQuerySchema = Joi.object({
   limit: Joi.number().integer().min(1).max(MAX_PAGE_SIZE).default(10),
 });
 
-module.exports = { giftCreditsSchema, extendSchema, refundSchema, actionsListQuerySchema };
+module.exports = { grantSubscriptionSchema, extendSchema, refundSchema, actionsListQuerySchema };

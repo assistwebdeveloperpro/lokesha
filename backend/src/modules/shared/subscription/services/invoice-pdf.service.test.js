@@ -6,13 +6,13 @@ const SNAPSHOT = {
   invoice: { number: "LOK/2026-27/000123", type: "invoice", issuedAt: "2026-11-20T10:00:00.000Z", orderNumber: "ORD-20261120-AAAA1111" },
   lineItem: {
     description: "Standard package subscription",
-    listings: 2,
-    months: 3,
-    pricePerListingMonth: 1000,
+    additionalListings: 2,
+    durationMonths: 3,
+    unitPrice: 1000,
     startsAt: "2026-11-20T10:00:00.000Z",
-    endsAt: "2027-02-20T10:00:00.000Z",
+    expiresAt: "2027-02-20T10:00:00.000Z",
   },
-  amounts: { baseAmount: 6000, gstPercent: 18, gstAmount: 1080, totalAmount: 7080 },
+  amounts: { subtotalAmount: 6000, gstPercent: 18, gstAmount: 1080, totalAmount: 7080 },
   payment: { razorpayPaymentId: "pay_1", razorpayOrderId: "order_rzp_1", paidAt: "2026-11-20T10:00:00.000Z" },
 };
 

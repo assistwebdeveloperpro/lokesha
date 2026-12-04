@@ -1,4 +1,4 @@
-import { CalendarDays, Crown, Gift, Users } from "lucide-react";
+import { CalendarDays, Crown, Gift, Infinity as InfinityIcon } from "lucide-react";
 import type { ReactNode } from "react";
 import type { UserSubscription } from "@/services/shared/userSubscription.service";
 import { SOURCE_LABELS, formatDate, formatDaysLeft, plural } from "./subscriptionShared";
@@ -11,16 +11,15 @@ type CurrentSubscriptionCardProps = {
 };
 
 export default function CurrentSubscriptionCard({ subscription, footer }: CurrentSubscriptionCardProps) {
-  const isFree = subscription.packageCode === "free";
-  const Icon = isFree ? Gift : Crown;
-  const usedPercent = subscription.totalCredits ? Math.round((subscription.usedCredits / subscription.totalCredits) * 100) : 0;
-  const isEndingSoon = subscription.daysLeft !== null && subscription.daysLeft <= URGENT_DAYS;
+  const isGrant = subscription.source === "admin_grant";
+  const Icon = isGrant ? Gift : Crown;
+  const isEndingSoon = subscription.daysLeft <= URGENT_DAYS;
 
   return (
     <li className="min-w-0 rounded-2xl border border-slate-200/90 bg-white p-4 shadow-sm sm:p-5">
       <div className="flex flex-wrap items-start justify-between gap-3">
         <div className="flex min-w-0 items-center gap-3">
-          <span className={`flex h-11 w-11 shrink-0 items-center justify-center rounded-xl ${isFree ? "bg-emerald-50 text-emerald-600" : "bg-sky-50 text-sky-600"}`}>
+          <span className={`flex h-11 w-11 shrink-0 items-center justify-center rounded-xl ${isGrant ? "bg-emerald-50 text-emerald-600" : "bg-sky-50 text-sky-600"}`}>
             <Icon className="h-5 w-5" strokeWidth={1.75} aria-hidden />
           </span>
           <div>
@@ -33,28 +32,8 @@ export default function CurrentSubscriptionCard({ subscription, footer }: Curren
             isEndingSoon ? "bg-amber-50 text-amber-700 ring-amber-200" : "bg-emerald-50 text-emerald-700 ring-emerald-200"
           }`}
         >
-          {subscription.endsAt ? formatDaysLeft(subscription.daysLeft) : "Active"}
+          {formatDaysLeft(subscription.daysLeft)}
         </span>
-      </div>
-
-      <div className="mt-5">
-        <div className="flex items-baseline justify-between text-sm">
-          <span className="font-semibold text-slate-700">Listing credits</span>
-          <span className="font-bold text-slate-800">
-            {subscription.remainingCredits} <span className="font-medium text-slate-400">of {subscription.totalCredits} left</span>
-          </span>
-        </div>
-        <div
-          role="progressbar"
-          aria-label="Credits used"
-          aria-valuemin={0}
-          aria-valuemax={subscription.totalCredits}
-          aria-valuenow={subscription.usedCredits}
-          className="mt-2 h-2.5 overflow-hidden rounded-full bg-slate-100"
-        >
-          <div className="bg-linear-to-r-navy-blue h-full rounded-full transition-all" style={{ width: `${usedPercent}%` }} />
-        </div>
-        <p className="mt-1.5 text-xs font-medium text-slate-500">{plural(subscription.usedCredits, "credit")} used</p>
       </div>
 
       <dl className="mt-5 grid gap-3 text-sm md:grid-cols-2 xl:grid-cols-1 2xl:grid-cols-2">
@@ -63,15 +42,17 @@ export default function CurrentSubscriptionCard({ subscription, footer }: Curren
           <div className="min-w-0">
             <dt className="text-xs font-medium text-slate-500">Valid</dt>
             <dd className="text-sm font-semibold tabular-nums text-slate-800">
-              {formatDate(subscription.startsAt)} {subscription.endsAt ? `– ${formatDate(subscription.endsAt)}` : "onwards"}
+              {formatDate(subscription.startsAt)} – {formatDate(subscription.expiresAt)}
             </dd>
           </div>
         </div>
         <div className="flex items-start gap-2.5 rounded-xl bg-slate-50 px-3.5 py-3">
-          <Users className="mt-0.5 h-4 w-4 shrink-0 text-sky-600" aria-hidden />
+          <InfinityIcon className="mt-0.5 h-4 w-4 shrink-0 text-sky-600" aria-hidden />
           <div>
-            <dt className="text-xs font-medium text-slate-500">Leads per listing</dt>
-            <dd className="font-semibold text-slate-800">{subscription.leadLimit === null ? "Unlimited" : `Up to ${subscription.leadLimit}`}</dd>
+            <dt className="text-xs font-medium text-slate-500">Additional listings</dt>
+            <dd className="font-semibold text-slate-800">
+              {plural(subscription.additionalListings, "listing")} · Unlimited leads
+            </dd>
           </div>
         </div>
       </dl>

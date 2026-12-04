@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { DEFAULT_USER_FILTERS, describeAction, getCreditsLeft, getUserStatus, isFiltered, toUsersQuery } from "./usersShared";
+import { DEFAULT_USER_FILTERS, describeAction, getUserStatus, isFiltered, toUsersQuery } from "./usersShared";
 
 describe("toUsersQuery", () => {
   it("sends only the paging for the default filters", () => {
@@ -26,13 +26,6 @@ describe("isFiltered", () => {
   });
 });
 
-describe("getCreditsLeft", () => {
-  it("is what was bought minus what was used and never negative", () => {
-    expect(getCreditsLeft({ creditsBought: 7, creditsUsed: 3 })).toBe(4);
-    expect(getCreditsLeft({ creditsBought: 2, creditsUsed: 5 })).toBe(0);
-  });
-});
-
 describe("getUserStatus", () => {
   it("tells an active user from one with no running plan", () => {
     expect(getUserStatus({ hasActiveSubscription: true }).label).toBe("Active");
@@ -41,28 +34,28 @@ describe("getUserStatus", () => {
 });
 
 describe("describeAction", () => {
-  it("describes gifted credits", () => {
-    expect(describeAction({ type: "gift_credits", details: { credits: 3, months: 2 } })).toEqual({
-      title: "Credits gifted",
-      summary: "3 credits valid for 2 months",
+  it("describes granted listings", () => {
+    expect(describeAction({ type: "grant", details: { additionalListings: 3, durationMonths: 2 } })).toEqual({
+      title: "Listings granted",
+      summary: "3 listings valid for 2 months",
     });
-    expect(describeAction({ type: "gift_credits", details: { credits: 1, months: 1 } }).summary).toBe("1 credit valid for 1 month");
+    expect(describeAction({ type: "grant", details: { additionalListings: 1, durationMonths: 1 } }).summary).toBe("1 listing valid for 1 month");
   });
 
   it("describes an extension with the new end date in IST", () => {
-    expect(describeAction({ type: "extend", details: { months: 1, endsAt: "2027-01-20T10:00:00.000Z" } })).toEqual({
+    expect(describeAction({ type: "extend", details: { months: 1, expiresAt: "2027-01-20T10:00:00.000Z" } })).toEqual({
       title: "Subscription extended",
       summary: "1 month added, now ends 20 Jan 2027",
     });
   });
 
-  it("describes a refund with the amount, the cancelled credits and the credit note", () => {
-    expect(describeAction({ type: "refund", details: { amount: 7080, cancelledCredits: 3, creditNoteNumber: "LOK-CN/2026-27/000001" } })).toEqual({
+  it("describes a refund with the amount, the covered listings and the credit note", () => {
+    expect(describeAction({ type: "refund", details: { amount: 7080, coveredListings: 3, creditNoteNumber: "LOK-CN/2026-27/000001" } })).toEqual({
       title: "Order refunded",
-      summary: "₹7,080 returned, 3 credits cancelled, credit note LOK-CN/2026-27/000001",
+      summary: "₹7,080 returned, 3 listings were covered, credit note LOK-CN/2026-27/000001",
     });
-    expect(describeAction({ type: "refund", details: { amount: 1180, cancelledCredits: 0, creditNoteNumber: null } }).summary).toBe(
-      "₹1,180 returned, 0 credits cancelled",
+    expect(describeAction({ type: "refund", details: { amount: 1180, coveredListings: 1, creditNoteNumber: null } }).summary).toBe(
+      "₹1,180 returned, 1 listing were covered",
     );
   });
 });

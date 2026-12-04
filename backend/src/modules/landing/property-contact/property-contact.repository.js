@@ -1,13 +1,15 @@
 const { db } = require("../../../config/db");
+const { whereNotExpired } = require("../../shared/subscription/utils/listing-expiry.util");
 
 async function findPublishedPropertyWithLister(propertyId) {
-  return db("properties as p")
+  const query = db("properties as p")
     .leftJoin("users as u", "u.id", "p.user_id")
     .leftJoin("admins as a", "a.id", "p.admin_id")
     .leftJoin("property_owner_contacts as oc", "oc.property_id", "p.id")
     .where("p.id", propertyId)
-    .andWhere("p.status", "published")
-    .first(
+    .andWhere("p.status", "published");
+
+  return whereNotExpired(query).first(
       "p.id",
       "p.title",
       "p.user_id",

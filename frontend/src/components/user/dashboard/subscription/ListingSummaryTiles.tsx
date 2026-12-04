@@ -1,19 +1,37 @@
 import { CalendarClock, Layers, ListChecks, Ticket } from "lucide-react";
 import type { ComponentType } from "react";
 import type { SubscriptionOverview } from "@/services/shared/userSubscription.service";
-import { formatDate, formatDaysLeft } from "./subscriptionShared";
+import { formatDate, formatDaysLeft, plural } from "./subscriptionShared";
 
 type Tile = { label: string; value: string; hint?: string; Icon: ComponentType<{ className?: string }>; accent: string; isDate?: boolean };
 
-export default function CreditSummaryTiles({ summary }: { summary: SubscriptionOverview["summary"] }) {
+export default function ListingSummaryTiles({ summary }: { summary: SubscriptionOverview["summary"] }) {
   const tiles: Tile[] = [
-    { label: "Credits left", value: String(summary.remainingCredits), hint: "Listings you can publish", Icon: Ticket, accent: "bg-sky-50 text-sky-600" },
-    { label: "Credits used", value: String(summary.usedCredits), hint: `of ${summary.totalCredits} in total`, Icon: ListChecks, accent: "bg-emerald-50 text-emerald-600" },
-    { label: "In review", value: String(summary.reservedCredits), hint: "Held for pending listings", Icon: Layers, accent: "bg-amber-50 text-amber-600" },
     {
-      label: "Next ending",
-      value: summary.nextEndsAt ? formatDate(summary.nextEndsAt) : "—",
-      hint: summary.nextEndsAt ? formatDaysLeft(summary.daysLeft) : "No paid plan running",
+      label: "Listings left",
+      value: String(summary.remainingListings),
+      hint: `of ${summary.totalListingLimit} you can publish`,
+      Icon: Ticket,
+      accent: "bg-sky-50 text-sky-600",
+    },
+    {
+      label: "Listings in use",
+      value: String(summary.activeListings),
+      hint: "Live or waiting for review",
+      Icon: ListChecks,
+      accent: "bg-emerald-50 text-emerald-600",
+    },
+    {
+      label: "Free listings",
+      value: `${summary.freeListingsUsed} / ${summary.freeListingLimit}`,
+      hint: `${plural(summary.freeValidityDays, "day")} each, ${plural(summary.freeLeadLimit, "lead")} per listing`,
+      Icon: Layers,
+      accent: "bg-amber-50 text-amber-600",
+    },
+    {
+      label: "Valid till",
+      value: summary.expiresAt ? formatDate(summary.expiresAt) : "—",
+      hint: summary.expiresAt ? formatDaysLeft(summary.daysLeft) : "No paid plan running",
       Icon: CalendarClock,
       accent: "bg-slate-100 text-slate-600",
       isDate: true,

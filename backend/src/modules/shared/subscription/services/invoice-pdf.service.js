@@ -9,8 +9,8 @@ const DETAIL_ROW_GAP = 16;
 const SUBSCRIPTION_COLUMNS = [
   { key: "description", label: "Description", width: 195, align: "left" },
   { key: "sac", label: "SAC", width: 55, align: "left" },
-  { key: "listings", label: "Listings", width: 50, align: "right" },
-  { key: "months", label: "Months", width: 50, align: "right" },
+  { key: "additionalListings", label: "Listings", width: 50, align: "right" },
+  { key: "durationMonths", label: "Months", width: 50, align: "right" },
   { key: "rate", label: "Rate", width: 70, align: "right" },
   { key: "amount", label: "Amount", width: 75.28, align: "right" },
 ];
@@ -88,12 +88,12 @@ function drawRow(doc, y, columns, values, { bold = false, fill } = {}) {
 
 function subscriptionRow({ seller, lineItem }) {
   return {
-    description: `${lineItem.description}\nValid ${formatDate(lineItem.startsAt)} to ${formatDate(lineItem.endsAt)}`,
+    description: `${lineItem.description}\nValid ${formatDate(lineItem.startsAt)} to ${formatDate(lineItem.expiresAt)}`,
     sac: seller.sacCode,
-    listings: String(lineItem.listings),
-    months: String(lineItem.months),
-    rate: formatMoney(lineItem.pricePerListingMonth),
-    amount: formatMoney(lineItem.pricePerListingMonth * lineItem.listings * lineItem.months),
+    additionalListings: String(lineItem.additionalListings),
+    durationMonths: String(lineItem.durationMonths),
+    rate: formatMoney(lineItem.unitPrice),
+    amount: formatMoney(lineItem.unitPrice * lineItem.additionalListings * lineItem.durationMonths),
   };
 }
 
@@ -112,7 +112,7 @@ function drawLineItem(doc, snapshot) {
 
 function drawTotals(doc, { amounts, invoice }, startY) {
   const rows = [
-    ["Base amount", formatMoney(amounts.baseAmount), false],
+    ["Subtotal", formatMoney(amounts.subtotalAmount), false],
     [`GST @ ${amounts.gstPercent}%`, formatMoney(amounts.gstAmount), false],
     [isCreditNote(invoice) ? "Total refunded" : "Total paid", formatMoney(amounts.totalAmount), true],
   ];

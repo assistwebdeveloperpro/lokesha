@@ -1,7 +1,6 @@
 const { db } = require("../../../../config/db");
 const orderRepository = require("../repositories/subscription-order.repository");
 const subscriptionRepository = require("../repositories/subscription.repository");
-const ledgerRepository = require("../repositories/subscription-ledger.repository");
 const notificationRepository = require("../../../user/dashboard/user-notifications/user-notifications.repository");
 const {
   paymentSuccess,
@@ -9,13 +8,13 @@ const {
 } = require("../../../user/dashboard/user-notifications/user-notifications.templates");
 const adminNotifications = require("../../../master/dashboard/admin-notifications/admin-notifications.service");
 const { createInvoiceForOrder } = require("./invoice.service");
+const { applyPurchasedSubscription } = require("./subscription-capacity.service");
 const { addMonths } = require("../utils/subscription-dates.util");
 const { toGatewayAmount } = require("../utils/subscription-pricing.util");
 const {
   ORDER_STATUSES,
   SUBSCRIPTION_SOURCES,
   SUBSCRIPTION_STATUSES,
-  LEDGER_TYPES,
   ERROR_CODES,
 } = require("../constants/subscription.constants");
 const { AppError } = require("../../property/utils/property.errors");
@@ -66,39 +65,36 @@ async function confirmPayment({ orderId, razorpayOrderId, payment }, now = new D
       paid_at: now,
     });
 
+    // The terms are copied from the order, so later package price changes never touch this subscription
     const subscription = await subscriptionRepository.insertSubscription(trx, {
       user_id: order.user_id,
       package_id: order.package_id,
-      source: SUBSCRIPTION_SOURCES.PURCHASE,
       order_id: order.id,
-      total_credits: order.listings,
-      lead_limit: null,
-      property_validity_days: null,
+      source: SUBSCRIPTION_SOURCES.PURCHASE,
+      additional_listings: order.additional_listings,
+      duration_months: order.duration_months,
+      unit_price: order.unit_price,
+      total_amount: order.total_amount,
       starts_at: now,
-      ends_at: addMonths(now, order.months),
+      expires_at: addMonths(now, order.duration_months),
       status: SUBSCRIPTION_STATUSES.ACTIVE,
     });
-    await ledgerRepository.insertEntry(trx, {
-      subscriptionId: subscription.id,
-      userId: order.user_id,
-      type: LEDGER_TYPES.GRANTED,
-      credits: order.listings,
-      reason: `Order ${order.order_number}`,
-    });
+    // One shared expiry for every listing, live Free listings get unlimited leads
+    const upgradedListings = await applyPurchasedSubscription(trx, subscription, now);
     const invoice = await createInvoiceForOrder(trx, { order: paidOrder, subscription, payment, issuedAt: now });
 
     await notificationRepository.insertNotification(
       trx,
-      paymentSuccess({ userId: order.user_id, listings: order.listings, months: order.months })
+      paymentSuccess({ userId: order.user_id, listings: order.additional_listings, months: order.duration_months })
     );
     await adminNotifications.notifySubscriptionPurchased(trx, {
       userId: order.user_id,
-      listings: order.listings,
-      months: order.months,
+      listings: order.additional_listings,
+      months: order.duration_months,
       orderNumber: order.order_number,
     });
 
-    return { order: paidOrder, subscription, invoice, alreadyPaid: false };
+    return { order: paidOrder, subscription, invoice, upgradedListings, alreadyPaid: false };
   });
 }
 

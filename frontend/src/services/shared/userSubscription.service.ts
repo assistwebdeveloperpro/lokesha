@@ -8,27 +8,28 @@ export type PurchasablePackage = {
   displayTitle: string;
   description: string;
   benefits: string[];
-  pricePerListingMonth: number;
+  basePrice: number;
   gstPercent: number;
-  minListings: number;
-  maxListings: number;
-  minMonths: number;
-  maxMonths: number;
-  allowCustomQuantity: boolean;
-  allowCustomDuration: boolean;
+  minAdditionalListings: number;
+  maxAdditionalListings: number;
+  minDurationMonths: number;
+  maxDurationMonths: number;
+  freeListingLimit: number | null;
+  freeLeadLimit: number | null;
+  freeValidityDays: number | null;
 };
 
 export type SubscriptionQuote = {
   packageId: string;
-  listings: number;
-  months: number;
-  pricePerListingMonth: number;
+  additionalListings: number;
+  durationMonths: number;
+  unitPrice: number;
   gstPercent: number;
-  baseAmount: number;
+  subtotalAmount: number;
   gstAmount: number;
   totalAmount: number;
   startsAt: string;
-  endsAt: string;
+  expiresAt: string;
   benefits: string[];
 };
 
@@ -36,9 +37,9 @@ export type OrderSummary = {
   id: string;
   orderNumber: string;
   status: OrderStatus;
-  listings: number;
-  months: number;
-  baseAmount: number;
+  additionalListings: number;
+  durationMonths: number;
+  subtotalAmount: number;
   gstAmount: number;
   totalAmount: number;
   paidAt: string | null;
@@ -60,52 +61,56 @@ export type CreatedOrder = { order: OrderSummary; quote: SubscriptionQuote; chec
 
 export type VerifyPaymentResult = { status: "paid" | "pending"; order: OrderSummary };
 
-export type SubscriptionState = "active" | "low" | "ended" | "none";
+// free: never bought, active: a subscription is running, ended: bought before and none is running now
+export type SubscriptionState = "free" | "active" | "ended";
 
 export type UserSubscription = {
   id: string;
   packageCode: "free" | "standard";
   packageName: string;
   packageTitle: string;
-  source: "free_signup" | "purchase" | "admin_gift" | "launch_backfill";
-  status: "active" | "exhausted" | "expired" | "cancelled" | "refunded";
-  totalCredits: number;
-  usedCredits: number;
-  remainingCredits: number;
-  leadLimit: number | null;
+  source: "purchase" | "admin_grant";
+  status: "active" | "expired" | "cancelled" | "refunded";
+  additionalListings: number;
+  durationMonths: number;
+  unitPrice: number;
+  totalAmount: number;
   startsAt: string;
-  endsAt: string | null;
-  daysLeft: number | null;
+  expiresAt: string;
+  daysLeft: number;
 };
 
 export type PaymentNotice = { type: "pending" | "failed"; orderId: string; orderNumber: string; createdAt: string };
 
-export type SubscriptionOverview = {
-  summary: {
-    state: SubscriptionState;
-    totalCredits: number;
-    usedCredits: number;
-    remainingCredits: number;
-    reservedCredits: number;
-    submittableCredits: number;
-    nextEndsAt: string | null;
-    daysLeft: number | null;
-  };
-  subscriptions: UserSubscription[];
-  notice: PaymentNotice | null;
+export type ListingCapacity = {
+  freeListingLimit: number;
+  freeListingsUsed: number;
+  freeLeadLimit: number;
+  freeValidityDays: number;
+  additionalListings: number;
+  totalListingLimit: number;
+  activeListings: number;
+  remainingListings: number;
 };
 
-export type CreditAvailability = { available: number; reserved: number; submittable: number };
+export type SubscriptionOverview = {
+  summary: ListingCapacity & {
+    state: SubscriptionState;
+    expiresAt: string | null;
+    daysLeft: number | null;
+  };
+  notice: PaymentNotice | null;
+};
 
 export type PaymentRecord = {
   id: string;
   orderNumber: string;
   status: OrderStatus;
-  listings: number;
-  months: number;
-  pricePerListingMonth: number;
+  additionalListings: number;
+  durationMonths: number;
+  unitPrice: number;
   gstPercent: number;
-  baseAmount: number;
+  subtotalAmount: number;
   gstAmount: number;
   totalAmount: number;
   failureReason: string | null;
@@ -114,22 +119,12 @@ export type PaymentRecord = {
   invoice: { id: string; number: string } | null;
 };
 
-export type LedgerEntry = {
-  id: string;
-  type: "granted" | "used" | "expired" | "admin_added" | "cancelled";
-  credits: number;
-  step: number;
-  balanceAfter: number;
-  reason: string | null;
-  createdAt: string;
-  property: { id: string; title: string; listingNumber: number } | null;
-};
-
 export type PropertyLeadUsage = {
   id: string;
   title: string;
   listingNumber: number;
   status: string;
+  slotType: "free" | "standard";
   leadLimit: number | null;
   leadsReceived: number;
   isLimitReached: boolean;
@@ -141,9 +136,12 @@ export type PagedResponse<TItem> = { items: TItem[]; page: number; limit: number
 export type PagingQuery = { page: number; limit: number };
 
 export const SUBSCRIPTION_ERROR_CODES = {
-  NO_CREDITS: "SUBSCRIPTION_NO_CREDITS",
+  NO_LISTING_SLOTS: "SUBSCRIPTION_NO_LISTING_SLOTS",
   LEAD_LIMIT_REACHED: "PROPERTY_LEAD_LIMIT_REACHED",
+  PROPERTY_EXPIRED: "PROPERTY_EXPIRED",
 } as const;
+
+export type PurchaseChoice = { additionalListings: number; durationMonths: number };
 
 const BASE_PATH = "/user/subscription";
 
@@ -162,7 +160,7 @@ export const fetchPackages = (token: string) => get<{ items: PurchasablePackage[
 
 export const fetchSubscriptionOverview = (token: string) => get<SubscriptionOverview>(`${BASE_PATH}/me`, token);
 
-export const fetchCreditAvailability = (token: string) => get<CreditAvailability>(`${BASE_PATH}/credits`, token);
+export const fetchListingCapacity = (token: string) => get<ListingCapacity>(`${BASE_PATH}/capacity`, token);
 
 export const fetchSubscriptionHistory = (query: PagingQuery, token: string) =>
   get<PagedResponse<UserSubscription>>(pagedPath("history", query), token);
@@ -170,16 +168,13 @@ export const fetchSubscriptionHistory = (query: PagingQuery, token: string) =>
 export const fetchPayments = (query: PagingQuery, token: string) =>
   get<PagedResponse<PaymentRecord>>(pagedPath("payments", query), token);
 
-export const fetchCreditLedger = (query: PagingQuery, token: string) =>
-  get<PagedResponse<LedgerEntry>>(pagedPath("usage/ledger", query), token);
-
 export const fetchPropertyLeadUsage = (query: PagingQuery, token: string) =>
   get<PagedResponse<PropertyLeadUsage>>(pagedPath("usage/properties", query), token);
 
-export const requestQuote = (input: { listings: number; months: number }, token: string) =>
+export const requestQuote = (input: PurchaseChoice, token: string) =>
   post<SubscriptionQuote>(`${BASE_PATH}/quote`, input, token);
 
-export const createSubscriptionOrder = (input: { listings: number; months: number; gstin?: string }, token: string) =>
+export const createSubscriptionOrder = (input: PurchaseChoice & { gstin?: string }, token: string) =>
   post<CreatedOrder>(`${BASE_PATH}/orders`, input, token);
 
 export const verifySubscriptionPayment = (

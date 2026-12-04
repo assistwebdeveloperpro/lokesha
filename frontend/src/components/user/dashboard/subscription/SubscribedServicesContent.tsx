@@ -1,8 +1,7 @@
 "use client";
 
-import { BadgeCheck, PackageCheck, ShoppingCart } from "lucide-react";
-import CreditSummaryTiles from "./CreditSummaryTiles";
-import CurrentSubscriptionCard from "./CurrentSubscriptionCard";
+import { PackageCheck, ShoppingCart } from "lucide-react";
+import ListingSummaryTiles from "./ListingSummaryTiles";
 import OrderSummaryModal from "./OrderSummaryModal";
 import PurchaseCard from "./PurchaseCard";
 import SectionPanel from "./SectionPanel";
@@ -34,7 +33,7 @@ export default function SubscribedServicesContent() {
         </span>
         <div className="min-w-0">
           <h1 className="font-display text-lg font-bold text-slate-800 lg:text-xl">Subscribed Services</h1>
-          <p className="text-sm text-slate-500">Your listing credits, validity and the Standard package</p>
+          <p className="text-sm text-slate-500">Your listings, validity and the Standard package</p>
         </div>
       </header>
 
@@ -57,22 +56,7 @@ export default function SubscribedServicesContent() {
         ) : (
           <div className="space-y-6">
             <SubscriptionStateBanner overview={overview} />
-            <CreditSummaryTiles summary={overview.summary} />
-
-            {overview.subscriptions.length ? (
-              <SectionPanel
-                id="active-packages-heading"
-                icon={BadgeCheck}
-                title="Your Active Packages"
-                description="Packages currently active on your account, with their remaining listing credits and validity."
-              >
-                <ul className="grid gap-4 xl:grid-cols-2">
-                  {overview.subscriptions.map((subscription) => (
-                    <CurrentSubscriptionCard key={subscription.id} subscription={subscription} />
-                  ))}
-                </ul>
-              </SectionPanel>
-            ) : null}
+            <ListingSummaryTiles summary={overview.summary} />
 
             <SectionPanel
               id="buy-package-heading"

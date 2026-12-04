@@ -15,8 +15,8 @@ type RefundOrderModalProps = {
 };
 
 const REFUND_NOTES = [
-  "Unused credits of this order are cancelled.",
-  "Credits already used stay with the live properties. Close those separately if needed.",
+  "The listings of this order are removed from the user's limit.",
+  "Properties already live keep running until their end date. Close those separately if needed.",
 ];
 
 export default function RefundOrderModal({ order, onClose, onDone }: RefundOrderModalProps) {

@@ -1,4 +1,5 @@
 const c = require("./property-search.constants");
+const { whereNotExpired } = require("../../shared/subscription/utils/listing-expiry.util");
 
 const PRICE_MIN_SQL = "coalesce(bld.price_min, p.price)";
 const PRICE_MAX_SQL = "coalesce(bld.price_max, p.price)";
@@ -129,6 +130,7 @@ function applySearchFilters(query, filters) {
   const [dbType] = dbTypes;
 
   query.where({ "p.status": "published", "p.listing_type": filters.listingType }).whereIn("p.property_type", dbTypes);
+  whereNotExpired(query);
   if (filters.city) whereCity(query, filters.city);
   whereAnyOf(query, normalizedSql("p.locality"), filters.localities.map(normalizeText));
   whereAnyOf(query, normalizedSql(PROJECT_NAME_SQL), filters.projects.map(normalizeText));

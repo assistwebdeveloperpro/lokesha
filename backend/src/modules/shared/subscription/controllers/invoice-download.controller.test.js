@@ -5,8 +5,8 @@ const SNAPSHOT = {
   seller: { legalName: "Lokesha", address: "", gstin: "", sacCode: "" },
   buyer: { name: "Asha Rao", mobile: null, email: null, gstin: null },
   invoice: { number: "LOK/2026-27/000123", type: "invoice", issuedAt: "2026-11-20T10:00:00.000Z", orderNumber: "ORD-1" },
-  lineItem: { description: "Standard package subscription", listings: 1, months: 1, pricePerListingMonth: 100000, startsAt: "2026-11-20T10:00:00.000Z", endsAt: "2026-12-20T10:00:00.000Z" },
-  amounts: { baseAmount: 100000, gstPercent: 18, gstAmount: 18000, totalAmount: 118000 },
+  lineItem: { description: "Standard package subscription", additionalListings: 1, durationMonths: 1, unitPrice: 100000, startsAt: "2026-11-20T10:00:00.000Z", expiresAt: "2026-12-20T10:00:00.000Z" },
+  amounts: { subtotalAmount: 100000, gstPercent: 18, gstAmount: 18000, totalAmount: 118000 },
   payment: { razorpayPaymentId: "pay_1", razorpayOrderId: "order_1", paidAt: "2026-11-20T10:00:00.000Z" },
 };
 

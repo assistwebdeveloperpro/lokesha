@@ -1,4 +1,5 @@
 const { db } = require("../../../config/db");
+const { whereNotExpired } = require("../../shared/subscription/utils/listing-expiry.util");
 const c = require("./property-search.constants");
 const {
   applySearchFilters,
@@ -205,6 +206,7 @@ async function countListingsByLocality(filters, excludeLocalities) {
 async function findCard(property) {
   const groupId = property.listing_group_id ?? property.builder_project_id ?? property.id;
   const query = baseQuery(property.property_type).where("p.status", "published").whereRaw(`${GROUP_KEY} = ?`, [groupId]);
+  whereNotExpired(query);
 
   return selectCards(query, property.property_type).first();
 }
@@ -218,6 +220,7 @@ async function findCardsByPropertyIds(propertyIds, dbType) {
     .whereIn("g.id", propertyIds)
     .select(db.raw("coalesce(g.listing_group_id, g.builder_project_id, g.id)"));
   const query = baseQuery(dbType).where("p.status", "published").whereRaw(`${GROUP_KEY} in (?)`, [groupIds]);
+  whereNotExpired(query);
 
   return selectCards(query, [].concat(dbType)[0]);
 }
@@ -275,11 +278,12 @@ async function findCardExtras(memberIds) {
 
 // Published properties of one id, with the name of whoever listed it
 async function findPublishedProperty(id) {
-  return db("properties as p")
+  const query = db("properties as p")
     .join("property_sub_types as st", "st.id", "p.property_sub_type_id")
     .leftJoin("users as u", "u.id", "p.user_id")
-    .where({ "p.id": id, "p.status": "published" })
-    .first(
+    .where({ "p.id": id, "p.status": "published" });
+
+  return whereNotExpired(query).first(
       "p.*",
       "st.slug as sub_type_slug",
       "st.name as sub_type_name",
@@ -290,7 +294,8 @@ async function findPublishedProperty(id) {
 }
 
 async function findPublishedIdByListingNumber(listingNumber) {
-  const row = await db("properties").where({ listing_number: listingNumber, status: "published" }).first("id");
+  const query = db("properties as p").where({ "p.listing_number": listingNumber, "p.status": "published" });
+  const row = await whereNotExpired(query).first("p.id");
   return row?.id ?? null;
 }
 

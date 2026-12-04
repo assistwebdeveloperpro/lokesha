@@ -8,8 +8,7 @@
     "test": "jest",
     "migrate": "knex migrate:latest",
     "migrate:rollback": "knex migrate:rollback",
-    "seed": "knex seed:run",
-    "subscription:backfill": "node src/database/scripts/launch-subscription-backfill.js"
+    "seed": "knex seed:run"
   },
   "keywords": [],
   "author": "",

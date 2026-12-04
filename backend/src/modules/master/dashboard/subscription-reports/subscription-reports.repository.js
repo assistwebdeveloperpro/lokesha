@@ -1,5 +1,7 @@
 const { db } = require("../../../../config/db");
 
+const { DEFAULT_FREE_LISTING_LIMIT } = require("../../../shared/subscription/constants/subscription.constants");
+
 const ORDERS_TABLE = "subscription_orders";
 
 function inRange(query, column, { from, to }) {
@@ -14,7 +16,7 @@ const sumAs = (column, alias) => db.raw(`coalesce(sum(${column}), 0)::bigint as 
 async function findPaidTotals(range) {
   return inRange(db(ORDERS_TABLE).where({ status: "paid" }), "paid_at", range).first(
     countAs("orders"),
-    sumAs("base_amount", "base_amount"),
+    sumAs("subtotal_amount", "subtotal_amount"),
     sumAs("gst_amount", "gst_amount"),
     sumAs("total_amount", "total_amount")
   );
@@ -30,20 +32,24 @@ async function countOrdersByStatus(status, range) {
 }
 
 async function countActiveStandardUsers(now) {
-  const row = await db("user_subscriptions as s")
-    .join("subscription_packages as p", "p.id", "s.package_id")
-    .where({ "p.code": "standard", "s.status": "active" })
-    .andWhere("s.ends_at", ">", now)
+  const row = await db("subscriptions as s")
+    .where({ "s.status": "active" })
+    .andWhere("s.expires_at", ">", now)
     .first(db.raw("count(distinct s.user_id)::int as users"));
   return row.users;
 }
 
-async function countExhaustedFreeUsers() {
-  const row = await db("user_subscriptions as s")
-    .join("subscription_packages as p", "p.id", "s.package_id")
-    .where({ "p.code": "free", "s.status": "exhausted" })
-    .first(db.raw("count(distinct s.user_id)::int as users"));
+// Users who published every Free listing they are allowed
+async function countFreeLimitReachedUsers(freeListingLimit) {
+  const fullUsers = db("properties").where({ slot_type: "free" }).groupBy("user_id").havingRaw("count(*) >= ?", [freeListingLimit]).select("user_id");
+
+  const row = await db("users").whereIn("id", fullUsers).first(db.raw("count(*)::int as users"));
   return row.users;
+}
+
+async function findFreeListingLimit() {
+  const freePackage = await db("subscription_packages").where({ code: "free" }).first("free_listing_limit");
+  return freePackage?.free_listing_limit ?? DEFAULT_FREE_LISTING_LIMIT;
 }
 
 module.exports = {
@@ -51,5 +57,6 @@ module.exports = {
   findRefundedTotals,
   countOrdersByStatus,
   countActiveStandardUsers,
-  countExhaustedFreeUsers,
+  countFreeLimitReachedUsers,
+  findFreeListingLimit,
 };

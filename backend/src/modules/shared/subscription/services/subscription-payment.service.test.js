@@ -5,15 +5,15 @@ jest.mock("../../../../config/db", () => ({
 }));
 jest.mock("../repositories/subscription-order.repository");
 jest.mock("../repositories/subscription.repository");
-jest.mock("../repositories/subscription-ledger.repository");
 jest.mock("../../../user/dashboard/user-notifications/user-notifications.repository");
 jest.mock("../../../master/dashboard/admin-notifications/admin-notifications.service");
 jest.mock("./invoice.service");
+jest.mock("./subscription-capacity.service");
 
 const { createInvoiceForOrder } = require("./invoice.service");
+const { applyPurchasedSubscription } = require("./subscription-capacity.service");
 const orderRepository = require("../repositories/subscription-order.repository");
 const subscriptionRepository = require("../repositories/subscription.repository");
-const ledgerRepository = require("../repositories/subscription-ledger.repository");
 const notificationRepository = require("../../../user/dashboard/user-notifications/user-notifications.repository");
 const adminNotifications = require("../../../master/dashboard/admin-notifications/admin-notifications.service");
 const { confirmPayment, markPaymentFailed } = require("./subscription-payment.service");
@@ -25,8 +25,9 @@ const order = (overrides = {}) => ({
   order_number: "ORD-1",
   user_id: "user-1",
   package_id: "pkg-std",
-  listings: 2,
-  months: 3,
+  additional_listings: 2,
+  duration_months: 3,
+  unit_price: 1000,
   total_amount: 7080,
   status: "pending",
   razorpay_order_id: "order_rzp_1",
@@ -48,10 +49,11 @@ beforeEach(() => {
   orderRepository.updateOrder.mockImplementation(async (_trx, _id, columns) => ({ ...order(), ...columns }));
   subscriptionRepository.insertSubscription.mockImplementation(async (_trx, row) => ({ id: "sub-1", ...row }));
   createInvoiceForOrder.mockResolvedValue({ id: "inv-1", invoice_number: "LOK/2026-27/000001" });
+  applyPurchasedSubscription.mockResolvedValue(2);
 });
 
 describe("confirmPayment", () => {
-  it("marks the order paid and grants the credits until the end date, all in one transaction", async () => {
+  it("marks the order paid, activates the subscription and upgrades live listings, all in one transaction", async () => {
     const result = await confirmPayment({ orderId: "order-1", payment: payment() }, NOW);
 
     expect(orderRepository.findOrderByIdForUpdate).toHaveBeenCalledWith(mockTrx, "order-1");
@@ -68,17 +70,16 @@ describe("confirmPayment", () => {
         package_id: "pkg-std",
         source: "purchase",
         order_id: "order-1",
-        total_credits: 2,
-        lead_limit: null,
+        additional_listings: 2,
+        duration_months: 3,
+        unit_price: 1000,
+        total_amount: 7080,
         starts_at: NOW,
-        ends_at: new Date("2027-02-20T10:00:00.000Z"),
+        expires_at: new Date("2027-02-20T10:00:00.000Z"),
         status: "active",
       }),
     );
-    expect(ledgerRepository.insertEntry).toHaveBeenCalledWith(
-      mockTrx,
-      expect.objectContaining({ subscriptionId: "sub-1", type: "granted", credits: 2, reason: "Order ORD-1" }),
-    );
+    expect(applyPurchasedSubscription).toHaveBeenCalledWith(mockTrx, expect.objectContaining({ id: "sub-1" }), NOW);
     expect(notificationRepository.insertNotification).toHaveBeenCalledWith(
       mockTrx,
       expect.objectContaining({ user_id: "user-1", type: "payment_success" }),
@@ -121,7 +122,7 @@ describe("confirmPayment", () => {
     expect(result).toMatchObject({ alreadyPaid: true, subscription: null });
     expect(orderRepository.updateOrder).not.toHaveBeenCalled();
     expect(subscriptionRepository.insertSubscription).not.toHaveBeenCalled();
-    expect(ledgerRepository.insertEntry).not.toHaveBeenCalled();
+    expect(applyPurchasedSubscription).not.toHaveBeenCalled();
     expect(adminNotifications.notifySubscriptionPurchased).not.toHaveBeenCalled();
   });
 

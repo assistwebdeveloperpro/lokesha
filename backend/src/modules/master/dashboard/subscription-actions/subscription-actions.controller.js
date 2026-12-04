@@ -17,9 +17,9 @@ const respond = (action, successStatus = 200) => async (req, res) => {
   }
 };
 
-const giftCredits = respond(async (req) => ({
-  message: "Credits added",
-  ...(await service.giftCredits(req.admin, req.body)),
+const grantSubscription = respond(async (req) => ({
+  message: "Subscription granted",
+  ...(await service.grantSubscription(req.admin, req.body)),
 }), 201);
 const extendSubscription = respond(async (req) => ({
   message: "Subscription extended",
@@ -34,4 +34,4 @@ const listActions = respond((req) => {
   return service.listActions(userId, paging);
 });
 
-module.exports = { giftCredits, extendSubscription, refundOrder, listActions };
+module.exports = { grantSubscription, extendSubscription, refundOrder, listActions };

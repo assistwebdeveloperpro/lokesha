@@ -6,11 +6,12 @@ const { getOverview } = require("./subscription-reports.service");
 const NOW = new Date("2026-11-20T10:00:00.000Z");
 
 beforeEach(() => {
-  repository.findPaidTotals.mockResolvedValue({ orders: 3, base_amount: "1200000", gst_amount: "216000", total_amount: "1416000" });
+  repository.findPaidTotals.mockResolvedValue({ orders: 3, subtotal_amount: "1200000", gst_amount: "216000", total_amount: "1416000" });
+  repository.findFreeListingLimit.mockResolvedValue(2);
   repository.findRefundedTotals.mockResolvedValue({ orders: 1, total_amount: "118000" });
   repository.countOrdersByStatus.mockImplementation(async (status) => ({ failed: 4, pending: 2 })[status]);
   repository.countActiveStandardUsers.mockResolvedValue(7);
-  repository.countExhaustedFreeUsers.mockResolvedValue(12);
+  repository.countFreeLimitReachedUsers.mockResolvedValue(12);
 });
 
 describe("getOverview", () => {
@@ -19,14 +20,14 @@ describe("getOverview", () => {
       range: { from: null, to: null },
       revenue: {
         paidOrders: 3,
-        baseAmount: 1200000,
+        subtotalAmount: 1200000,
         gstCollected: 216000,
         totalAmount: 1416000,
         refundedOrders: 1,
         refundedAmount: 118000,
       },
       payments: { failed: 4, pending: 2 },
-      users: { activeStandard: 7, exhaustedFree: 12 },
+      users: { activeStandard: 7, freeLimitReached: 12 },
     });
   });
 
@@ -49,7 +50,7 @@ describe("getOverview", () => {
   });
 
   it("returns zeros when nothing was sold", async () => {
-    repository.findPaidTotals.mockResolvedValue({ orders: 0, base_amount: "0", gst_amount: "0", total_amount: "0" });
+    repository.findPaidTotals.mockResolvedValue({ orders: 0, subtotal_amount: "0", gst_amount: "0", total_amount: "0" });
     repository.findRefundedTotals.mockResolvedValue({ orders: 0, total_amount: "0" });
 
     const { revenue } = await getOverview({}, NOW);

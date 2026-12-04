@@ -12,27 +12,28 @@ const toAmount = (value) => Number(value ?? 0);
 async function getOverview({ from, to } = {}, now = new Date()) {
   const range = toRange({ from, to });
 
-  const [paid, refunded, failedPayments, pendingPayments, activeStandardUsers, exhaustedFreeUsers] = await Promise.all([
+  const freeListingLimit = await repository.findFreeListingLimit();
+  const [paid, refunded, failedPayments, pendingPayments, activeStandardUsers, freeLimitReachedUsers] = await Promise.all([
     repository.findPaidTotals(range),
     repository.findRefundedTotals(range),
     repository.countOrdersByStatus(ORDER_STATUSES.FAILED, range),
     repository.countOrdersByStatus(ORDER_STATUSES.PENDING, range),
     repository.countActiveStandardUsers(now),
-    repository.countExhaustedFreeUsers(),
+    repository.countFreeLimitReachedUsers(freeListingLimit),
   ]);
 
   return {
     range: { from: from ?? null, to: to ?? null },
     revenue: {
       paidOrders: paid.orders,
-      baseAmount: toAmount(paid.base_amount),
+      subtotalAmount: toAmount(paid.subtotal_amount),
       gstCollected: toAmount(paid.gst_amount),
       totalAmount: toAmount(paid.total_amount),
       refundedOrders: refunded.orders,
       refundedAmount: toAmount(refunded.total_amount),
     },
     payments: { failed: failedPayments, pending: pendingPayments },
-    users: { activeStandard: activeStandardUsers, exhaustedFree: exhaustedFreeUsers },
+    users: { activeStandard: activeStandardUsers, freeLimitReached: freeLimitReachedUsers },
   };
 }
 

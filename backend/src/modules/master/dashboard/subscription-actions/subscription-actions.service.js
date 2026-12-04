@@ -1,11 +1,11 @@
 const repository = require("./subscription-actions.repository");
 const subscriptionRepository = require("../../../shared/subscription/repositories/subscription.repository");
 const orderRepository = require("../../../shared/subscription/repositories/subscription-order.repository");
-const ledgerRepository = require("../../../shared/subscription/repositories/subscription-ledger.repository");
 const notificationRepository = require("../../../user/dashboard/user-notifications/user-notifications.repository");
-const { creditsAdded, subscriptionExtended, refundIssued } = require("../../../user/dashboard/user-notifications/user-notifications.templates");
+const { listingsGranted, subscriptionExtended, refundIssued } = require("../../../user/dashboard/user-notifications/user-notifications.templates");
 const { razorpayService } = require("../../../shared/subscription/services/razorpay.service");
 const { createCreditNoteForOrder } = require("../../../shared/subscription/services/invoice.service");
+const { applyPurchasedSubscription } = require("../../../shared/subscription/services/subscription-capacity.service");
 const { addMonths } = require("../../../shared/subscription/utils/subscription-dates.util");
 const { toGatewayAmount } = require("../../../shared/subscription/utils/subscription-pricing.util");
 const {
@@ -13,87 +13,83 @@ const {
   SUBSCRIPTION_SOURCES,
   SUBSCRIPTION_STATUSES,
   ORDER_STATUSES,
-  LEDGER_TYPES,
+  ADMIN_ACTION_TYPES,
 } = require("../../../shared/subscription/constants/subscription.constants");
 const { AppError } = require("../../../shared/property/utils/property.errors");
 
 const NOT_FOUND = 404;
 const CONFLICT = 409;
 const STAFF_ROLE = "lokesha_staff";
-const ACTION_TYPES = { GIFT: "gift_credits", EXTEND: "extend", REFUND: "refund" };
 
-// Adds credits as a separate subscription with its own end date, so it follows the same rules as a purchase
-async function giftCredits(admin, { userId, credits, months, reason }, now = new Date()) {
+// A grant is a free subscription with its own expiry, so it follows the same rules as a purchase
+async function grantSubscription(admin, { userId, additionalListings, durationMonths, reason }, now = new Date()) {
   return repository.runInTransaction(async (trx) => {
     const user = await repository.findUser(trx, userId);
     if (!user) throw new AppError("User not found", NOT_FOUND);
-    if (user.role === STAFF_ROLE) throw new AppError("Lokesha staff are not limited by packages, so they need no credits.", CONFLICT);
+    if (user.role === STAFF_ROLE) throw new AppError("Lokesha staff have unlimited listings, so they need no subscription.", CONFLICT);
 
     const standardPackage = await subscriptionRepository.findPackageByCode(trx, PACKAGE_CODES.STANDARD);
     if (!standardPackage) throw new AppError("The Standard package is not set up.", CONFLICT);
 
-    const endsAt = addMonths(now, months);
+    const expiresAt = addMonths(now, durationMonths);
     const subscription = await subscriptionRepository.insertSubscription(trx, {
       user_id: userId,
       package_id: standardPackage.id,
-      source: SUBSCRIPTION_SOURCES.ADMIN_GIFT,
-      total_credits: credits,
-      lead_limit: null,
-      property_validity_days: null,
+      source: SUBSCRIPTION_SOURCES.ADMIN_GRANT,
+      additional_listings: additionalListings,
+      duration_months: durationMonths,
+      unit_price: 0,
+      total_amount: 0,
       starts_at: now,
-      ends_at: endsAt,
+      expires_at: expiresAt,
       status: SUBSCRIPTION_STATUSES.ACTIVE,
     });
-    await ledgerRepository.insertEntry(trx, {
-      subscriptionId: subscription.id,
-      userId,
-      type: LEDGER_TYPES.ADMIN_ADDED,
-      credits,
-      reason,
-      adminId: admin.id,
-    });
+    const upgradedListings = await applyPurchasedSubscription(trx, subscription, now);
+
     await repository.insertAction(trx, {
       adminId: admin.id,
       userId,
       subscriptionId: subscription.id,
-      type: ACTION_TYPES.GIFT,
+      type: ADMIN_ACTION_TYPES.GRANT,
       reason,
-      details: { credits, months, endsAt },
+      details: { additionalListings, durationMonths, expiresAt },
     });
-    await notificationRepository.insertNotification(trx, creditsAdded({ userId, credits, endsAt }));
+    await notificationRepository.insertNotification(trx, listingsGranted({ userId, additionalListings, expiresAt }));
 
-    return { subscriptionId: subscription.id, credits, endsAt };
+    return { subscriptionId: subscription.id, additionalListings, expiresAt, upgradedListings };
   });
 }
 
 async function extendSubscription(admin, { subscriptionId, months, reason }, now = new Date()) {
-  return repository.runInTransaction(async (trx) => {
-    // Properties first, then the subscription: the order an approval locks them in
-    await repository.lockSubscriptionProperties(trx, subscriptionId);
-    const subscription = await repository.findSubscriptionForUpdate(trx, subscriptionId);
-    if (!subscription) throw new AppError("Subscription not found", NOT_FOUND);
+  const owner = await repository.findSubscription(subscriptionId);
+  if (!owner) throw new AppError("Subscription not found", NOT_FOUND);
 
-    const isRunning =
-      subscription.status === SUBSCRIPTION_STATUSES.ACTIVE && subscription.ends_at && new Date(subscription.ends_at) > now;
+  return repository.runInTransaction(async (trx) => {
+    // Listings first, then the subscription: the order an approval locks them in
+    await repository.lockUserProperties(trx, owner.user_id);
+    const subscription = await repository.findSubscriptionForUpdate(trx, subscriptionId);
+
+    const isRunning = subscription.status === SUBSCRIPTION_STATUSES.ACTIVE && new Date(subscription.expires_at) > now;
     if (!isRunning) {
-      throw new AppError("Only a running subscription with an end date can be extended. Add credits instead.", CONFLICT);
+      throw new AppError("Only a running subscription can be extended. Grant a new subscription instead.", CONFLICT);
     }
 
-    const previousEndsAt = new Date(subscription.ends_at);
-    const endsAt = addMonths(previousEndsAt, months);
-    await repository.updateSubscriptionEnd(trx, subscriptionId, endsAt);
-    await repository.extendPropertyExpiry(trx, subscriptionId, endsAt);
+    const previousExpiresAt = new Date(subscription.expires_at);
+    const expiresAt = addMonths(previousExpiresAt, months);
+    // Every subscription and live listing of the user keeps sharing one expiry
+    await subscriptionRepository.setActiveSubscriptionsExpiry(trx, subscription.user_id, expiresAt, now);
+    await repository.extendListingsExpiry(trx, subscription.user_id, expiresAt, now);
     await repository.insertAction(trx, {
       adminId: admin.id,
       userId: subscription.user_id,
       subscriptionId,
-      type: ACTION_TYPES.EXTEND,
+      type: ADMIN_ACTION_TYPES.EXTEND,
       reason,
-      details: { months, previousEndsAt, endsAt },
+      details: { months, previousExpiresAt, expiresAt },
     });
-    await notificationRepository.insertNotification(trx, subscriptionExtended({ userId: subscription.user_id, endsAt }));
+    await notificationRepository.insertNotification(trx, subscriptionExtended({ userId: subscription.user_id, expiresAt }));
 
-    return { subscriptionId, previousEndsAt, endsAt };
+    return { subscriptionId, previousExpiresAt, expiresAt };
   });
 }
 
@@ -116,7 +112,7 @@ function assertRefundable(order) {
   }
 }
 
-// Unused credits are cancelled, used ones stay with the properties; closing those is the admin's separate choice
+// The listing slots of the order are removed; its live listings stay until the admin closes them
 async function refundOrder(admin, { orderId, reason }, now = new Date()) {
   const order = await repository.findOrder(orderId);
   if (!order) throw new AppError("Order not found", NOT_FOUND);
@@ -127,26 +123,16 @@ async function refundOrder(admin, { orderId, reason }, now = new Date()) {
   return repository.runInTransaction(async (trx) => {
     const locked = await orderRepository.findOrderByIdForUpdate(trx, orderId);
     // A parallel refund that finished while this one waited leaves nothing to do
-    if (locked.status === ORDER_STATUSES.REFUNDED) return { orderId, status: ORDER_STATUSES.REFUNDED, cancelledCredits: 0, creditNote: null };
+    if (locked.status === ORDER_STATUSES.REFUNDED) return { orderId, status: ORDER_STATUSES.REFUNDED, coveredListings: 0, creditNote: null };
     assertRefundable(locked);
 
     const refunded = await orderRepository.updateOrder(trx, orderId, { status: ORDER_STATUSES.REFUNDED, refunded_at: now });
 
-    let cancelledCredits = 0;
+    let coveredListings = 0;
     const subscription = await repository.findSubscriptionByOrderForUpdate(trx, orderId);
     if (subscription) {
-      cancelledCredits = Math.max(0, subscription.total_credits - subscription.used_credits);
+      coveredListings = await repository.countCoveredListings(trx, subscription.id);
       await repository.markSubscriptionRefunded(trx, subscription.id);
-      if (cancelledCredits > 0) {
-        await ledgerRepository.insertEntry(trx, {
-          subscriptionId: subscription.id,
-          userId: refunded.user_id,
-          type: LEDGER_TYPES.CANCELLED,
-          credits: -cancelledCredits,
-          reason: `Refund of order ${refunded.order_number}`,
-          adminId: admin.id,
-        });
-      }
     }
 
     const creditNote = await createCreditNoteForOrder(trx, { order: refunded, issuedAt: now });
@@ -155,12 +141,12 @@ async function refundOrder(admin, { orderId, reason }, now = new Date()) {
       userId: refunded.user_id,
       subscriptionId: subscription?.id,
       orderId,
-      type: ACTION_TYPES.REFUND,
+      type: ADMIN_ACTION_TYPES.REFUND,
       reason,
       details: {
         amount: refunded.total_amount,
         razorpayPaymentId: refunded.razorpay_payment_id,
-        cancelledCredits,
+        coveredListings,
         creditNoteNumber: creditNote?.invoice_number ?? null,
       },
     });
@@ -169,7 +155,7 @@ async function refundOrder(admin, { orderId, reason }, now = new Date()) {
     return {
       orderId,
       status: ORDER_STATUSES.REFUNDED,
-      cancelledCredits,
+      coveredListings,
       creditNote: creditNote ? { id: creditNote.id, number: creditNote.invoice_number } : null,
     };
   });
@@ -191,4 +177,4 @@ async function listActions(userId, { page, limit }) {
   return { items: rows.map(toAction), page, limit, total };
 }
 
-module.exports = { giftCredits, extendSubscription, refundOrder, listActions };
+module.exports = { grantSubscription, extendSubscription, refundOrder, listActions };

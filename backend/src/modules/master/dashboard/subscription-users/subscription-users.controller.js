@@ -21,6 +21,6 @@ const listUsers = respond((req) => service.listUsers(req.validatedQuery));
 const getUserDetail = respond((req) => service.getUserDetail(req.params.id));
 const listUserHistory = respond((req) => service.listUserHistory(req.params.id, req.validatedQuery));
 const listUserPayments = respond((req) => service.listUserPayments(req.params.id, req.validatedQuery));
-const listUserLedger = respond((req) => service.listUserLedger(req.params.id, req.validatedQuery));
+const listUserProperties = respond((req) => service.listUserProperties(req.params.id, req.validatedQuery));
 
-module.exports = { listUsers, getUserDetail, listUserHistory, listUserPayments, listUserLedger };
+module.exports = { listUsers, getUserDetail, listUserHistory, listUserPayments, listUserProperties };

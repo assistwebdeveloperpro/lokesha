@@ -23,7 +23,7 @@ export function buildReportGroups({ revenue, payments, users }: ReportsOverview)
       text: "Paid orders in the chosen dates",
       tiles: [
         { key: "revenue", label: "Total revenue", value: formatRupees(revenue.totalAmount), hint: `${plural(revenue.paidOrders, "paid order")}, GST included`, tone: "emerald" },
-        { key: "gst", label: "GST collected", value: formatRupees(revenue.gstCollected), hint: `On ${formatRupees(revenue.baseAmount)} before GST`, tone: "sky" },
+        { key: "gst", label: "GST collected", value: formatRupees(revenue.gstCollected), hint: `On ${formatRupees(revenue.subtotalAmount)} before GST`, tone: "sky" },
         { key: "refunded", label: "Refunded", value: formatRupees(revenue.refundedAmount), hint: plural(revenue.refundedOrders, "refunded order"), tone: "slate" },
       ],
     },
@@ -32,7 +32,7 @@ export function buildReportGroups({ revenue, payments, users }: ReportsOverview)
       text: "How things stand right now",
       tiles: [
         { key: "active", label: "Active Standard users", value: String(users.activeStandard), hint: "With a running paid subscription", tone: "emerald" },
-        { key: "exhausted", label: "Free credits used up", value: String(users.exhaustedFree), hint: "Likely to buy next", tone: "amber" },
+        { key: "freeLimitReached", label: "Free listings used up", value: String(users.freeLimitReached), hint: "Likely to buy next", tone: "amber" },
       ],
     },
     {

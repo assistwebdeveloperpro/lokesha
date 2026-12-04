@@ -4,9 +4,9 @@ import { buildReportGroups, describeRange } from "./reportsShared";
 
 const overview: ReportsOverview = {
   range: { from: null, to: null },
-  revenue: { paidOrders: 3, baseAmount: 12000, gstCollected: 2160, totalAmount: 14160, refundedOrders: 1, refundedAmount: 1180 },
+  revenue: { paidOrders: 3, subtotalAmount: 12000, gstCollected: 2160, totalAmount: 14160, refundedOrders: 1, refundedAmount: 1180 },
   payments: { failed: 4, pending: 0 },
-  users: { activeStandard: 7, exhaustedFree: 12 },
+  users: { activeStandard: 7, freeLimitReached: 12 },
 };
 
 const tiles = (data: ReportsOverview) => Object.fromEntries(buildReportGroups(data).flatMap((group) => group.tiles).map((tile) => [tile.key, tile]));
@@ -25,10 +25,10 @@ describe("buildReportGroups", () => {
   });
 
   it("shows the two user counts", () => {
-    const { active, exhausted } = tiles(overview);
+    const { active, freeLimitReached } = tiles(overview);
 
     expect(active.value).toBe("7");
-    expect(exhausted.value).toBe("12");
+    expect(freeLimitReached.value).toBe("12");
   });
 
   it("raises the payment tiles only when there is something to follow up", () => {
@@ -43,7 +43,7 @@ describe("buildReportGroups", () => {
   it("handles an empty period", () => {
     const empty: ReportsOverview = {
       ...overview,
-      revenue: { paidOrders: 0, baseAmount: 0, gstCollected: 0, totalAmount: 0, refundedOrders: 0, refundedAmount: 0 },
+      revenue: { paidOrders: 0, subtotalAmount: 0, gstCollected: 0, totalAmount: 0, refundedOrders: 0, refundedAmount: 0 },
     };
 
     expect(tiles(empty).revenue).toMatchObject({ value: "₹0", hint: "0 paid orders, GST included" });

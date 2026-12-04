@@ -26,7 +26,7 @@ function PaymentItem({ payment, onRefund }: { payment: PaymentRecord; onRefund: 
         <div>
           <p className="text-sm font-semibold text-slate-800">{describeOrderQuantity(payment)}</p>
           <p className="text-xs font-medium text-slate-500">
-            {formatRupees(payment.totalAmount)} ({formatRupees(payment.baseAmount)} + {formatRupees(payment.gstAmount)} GST)
+            {formatRupees(payment.totalAmount)} ({formatRupees(payment.subtotalAmount)} + {formatRupees(payment.gstAmount)} GST)
           </p>
           {payment.status === "failed" && payment.failureReason ? <p className="mt-1 text-xs font-medium text-red-600">{payment.failureReason}</p> : null}
         </div>

@@ -9,38 +9,28 @@ const FIELD_COLUMNS = {
   benefits: "benefits",
   status: "status",
   displayOrder: "display_order",
-  pricePerListingMonth: "price_per_listing_month",
+  basePrice: "base_price",
   gstPercent: "gst_percent",
-  minListings: "min_listings",
-  maxListings: "max_listings",
-  minMonths: "min_months",
-  maxMonths: "max_months",
-  allowCustomQuantity: "allow_custom_quantity",
-  allowCustomDuration: "allow_custom_duration",
-  freeCredits: "free_credits",
+  minAdditionalListings: "min_additional_listings",
+  maxAdditionalListings: "max_additional_listings",
+  minDurationMonths: "min_duration_months",
+  maxDurationMonths: "max_duration_months",
+  freeListingLimit: "free_listing_limit",
   freeLeadLimit: "free_lead_limit",
-  freePropertyValidityDays: "free_property_validity_days",
+  freeValidityDays: "free_validity_days",
 };
 
-const FREE_GRANT_FIELDS = ["freeCredits", "freeLeadLimit", "freePropertyValidityDays"];
-const LISTING_FIELDS = [
-  "pricePerListingMonth",
-  "minListings",
-  "maxListings",
-  "minMonths",
-  "maxMonths",
-  "allowCustomQuantity",
-  "allowCustomDuration",
-];
+const FREE_RULE_FIELDS = ["freeListingLimit", "freeLeadLimit", "freeValidityDays"];
+const PURCHASE_FIELDS = ["basePrice", "minAdditionalListings", "maxAdditionalListings", "minDurationMonths", "maxDurationMonths"];
 
 // Each package only keeps the settings that apply to it
 const BLOCKED_FIELDS = {
   [PACKAGE_CODES.FREE]: {
-    fields: [...LISTING_FIELDS, "gstPercent"],
+    fields: [...PURCHASE_FIELDS, "gstPercent"],
     message: "The Free package has no price or purchase limits",
   },
   [PACKAGE_CODES.STANDARD]: {
-    fields: FREE_GRANT_FIELDS,
+    fields: FREE_RULE_FIELDS,
     message: "This setting does not apply to the Standard package",
   },
 };
@@ -55,17 +45,15 @@ function toPackage(row) {
     benefits: row.benefits,
     status: row.status,
     displayOrder: row.display_order,
-    pricePerListingMonth: row.price_per_listing_month,
+    basePrice: row.base_price,
     gstPercent: Number(row.gst_percent),
-    minListings: row.min_listings,
-    maxListings: row.max_listings,
-    minMonths: row.min_months,
-    maxMonths: row.max_months,
-    allowCustomQuantity: row.allow_custom_quantity,
-    allowCustomDuration: row.allow_custom_duration,
-    freeCredits: row.free_credits,
+    minAdditionalListings: row.min_additional_listings,
+    maxAdditionalListings: row.max_additional_listings,
+    minDurationMonths: row.min_duration_months,
+    maxDurationMonths: row.max_duration_months,
+    freeListingLimit: row.free_listing_limit,
     freeLeadLimit: row.free_lead_limit,
-    freePropertyValidityDays: row.free_property_validity_days,
+    freeValidityDays: row.free_validity_days,
     createdAt: row.created_at,
     updatedAt: row.updated_at,
   };
@@ -95,11 +83,11 @@ function assertConsistent(code, merged, input) {
     fields.status = "The Free package cannot be deactivated";
   }
 
-  if (merged.maxListings < merged.minListings) {
-    fields.maxListings = "Maximum listings cannot be less than minimum listings";
+  if (merged.maxAdditionalListings < merged.minAdditionalListings) {
+    fields.maxAdditionalListings = "Maximum listings cannot be less than minimum listings";
   }
-  if (merged.maxMonths < merged.minMonths) {
-    fields.maxMonths = "Maximum months cannot be less than minimum months";
+  if (merged.maxDurationMonths < merged.minDurationMonths) {
+    fields.maxDurationMonths = "Maximum months cannot be less than minimum months";
   }
 
   if (Object.keys(fields).length) throw validationError(fields);

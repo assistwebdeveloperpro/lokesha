@@ -1,20 +1,20 @@
 jest.mock("./subscription-actions.repository");
 jest.mock("../../../shared/subscription/repositories/subscription.repository");
 jest.mock("../../../shared/subscription/repositories/subscription-order.repository");
-jest.mock("../../../shared/subscription/repositories/subscription-ledger.repository");
 jest.mock("../../../user/dashboard/user-notifications/user-notifications.repository");
 jest.mock("../../../shared/subscription/services/razorpay.service", () => ({
   razorpayService: { fetchPayment: jest.fn(), refundPayment: jest.fn() },
 }));
 jest.mock("../../../shared/subscription/services/invoice.service");
+jest.mock("../../../shared/subscription/services/subscription-capacity.service");
 
 const repository = require("./subscription-actions.repository");
 const subscriptionRepository = require("../../../shared/subscription/repositories/subscription.repository");
 const orderRepository = require("../../../shared/subscription/repositories/subscription-order.repository");
-const ledgerRepository = require("../../../shared/subscription/repositories/subscription-ledger.repository");
 const notificationRepository = require("../../../user/dashboard/user-notifications/user-notifications.repository");
 const { razorpayService } = require("../../../shared/subscription/services/razorpay.service");
 const { createCreditNoteForOrder } = require("../../../shared/subscription/services/invoice.service");
+const { applyPurchasedSubscription } = require("../../../shared/subscription/services/subscription-capacity.service");
 const service = require("./subscription-actions.service");
 
 const TRX = Symbol("trx");
@@ -25,52 +25,48 @@ beforeEach(() => {
   repository.runInTransaction.mockImplementation((callback) => callback(TRX));
 });
 
-describe("giftCredits", () => {
-  const input = { userId: "user-1", credits: 3, months: 2, reason: "Goodwill after downtime" };
+describe("grantSubscription", () => {
+  const input = { userId: "user-1", additionalListings: 3, durationMonths: 2, reason: "Goodwill after downtime" };
+  const EXPIRY = new Date("2027-01-20T10:00:00.000Z");
 
   beforeEach(() => {
     repository.findUser.mockResolvedValue({ id: "user-1", role: "agent" });
     subscriptionRepository.findPackageByCode.mockResolvedValue({ id: "pkg-std" });
-    subscriptionRepository.insertSubscription.mockImplementation(async (_trx, row) => ({ id: "sub-gift", ...row }));
+    subscriptionRepository.insertSubscription.mockImplementation(async (_trx, row) => ({ id: "sub-grant", ...row }));
+    applyPurchasedSubscription.mockResolvedValue(2);
   });
 
-  it("creates a gift subscription with its own end date, a ledger entry, an audit record and a notice", async () => {
-    const result = await service.giftCredits(ADMIN, input, NOW);
+  it("creates a free subscription with a shared expiry, an audit record and a notice", async () => {
+    const result = await service.grantSubscription(ADMIN, input, NOW);
 
     expect(subscriptionRepository.insertSubscription).toHaveBeenCalledWith(
       TRX,
       expect.objectContaining({
         user_id: "user-1",
         package_id: "pkg-std",
-        source: "admin_gift",
-        total_credits: 3,
-        lead_limit: null,
+        source: "admin_grant",
+        additional_listings: 3,
+        duration_months: 2,
+        unit_price: 0,
+        total_amount: 0,
         starts_at: NOW,
-        ends_at: new Date("2027-01-20T10:00:00.000Z"),
+        expires_at: EXPIRY,
         status: "active",
       }),
     );
-    expect(ledgerRepository.insertEntry).toHaveBeenCalledWith(TRX, {
-      subscriptionId: "sub-gift",
-      userId: "user-1",
-      type: "admin_added",
-      credits: 3,
-      reason: "Goodwill after downtime",
-      adminId: "admin-1",
-    });
+    expect(applyPurchasedSubscription).toHaveBeenCalledWith(TRX, expect.objectContaining({ id: "sub-grant" }), NOW);
     expect(repository.insertAction).toHaveBeenCalledWith(
       TRX,
-      expect.objectContaining({ adminId: "admin-1", userId: "user-1", subscriptionId: "sub-gift", type: "gift_credits", reason: "Goodwill after downtime" }),
+      expect.objectContaining({ adminId: "admin-1", userId: "user-1", subscriptionId: "sub-grant", type: "grant", reason: "Goodwill after downtime" }),
     );
-    expect(notificationRepository.insertNotification).toHaveBeenCalledWith(TRX, expect.objectContaining({ user_id: "user-1", type: "credits_added" }));
-    expect(result).toEqual({ subscriptionId: "sub-gift", credits: 3, endsAt: new Date("2027-01-20T10:00:00.000Z") });
+    expect(notificationRepository.insertNotification).toHaveBeenCalledWith(TRX, expect.objectContaining({ user_id: "user-1", type: "listings_granted" }));
+    expect(result).toEqual({ subscriptionId: "sub-grant", additionalListings: 3, expiresAt: EXPIRY, upgradedListings: 2 });
   });
 
   it("works while the Standard package is switched off for sale", async () => {
     subscriptionRepository.findPackageByCode.mockResolvedValue({ id: "pkg-std", status: "inactive" });
 
-    await expect(service.giftCredits(ADMIN, input, NOW)).resolves.toMatchObject({ subscriptionId: "sub-gift" });
-    expect(subscriptionRepository.findPackageByCode).toHaveBeenCalledWith(TRX, "standard");
+    await expect(service.grantSubscription(ADMIN, input, NOW)).resolves.toMatchObject({ subscriptionId: "sub-grant" });
   });
 
   it.each([
@@ -80,7 +76,7 @@ describe("giftCredits", () => {
   ])("refuses %s and changes nothing", async (_label, arrange, statusCode) => {
     arrange();
 
-    await expect(service.giftCredits(ADMIN, input, NOW)).rejects.toMatchObject({ statusCode });
+    await expect(service.grantSubscription(ADMIN, input, NOW)).rejects.toMatchObject({ statusCode });
     expect(subscriptionRepository.insertSubscription).not.toHaveBeenCalled();
     expect(repository.insertAction).not.toHaveBeenCalled();
   });
@@ -88,16 +84,19 @@ describe("giftCredits", () => {
 
 describe("extendSubscription", () => {
   const input = { subscriptionId: "sub-1", months: 1, reason: "Promotion extension" };
-  const running = { id: "sub-1", user_id: "user-1", status: "active", ends_at: new Date("2026-12-20T10:00:00.000Z") };
+  const running = { id: "sub-1", user_id: "user-1", status: "active", expires_at: new Date("2026-12-20T10:00:00.000Z") };
+  const NEW_EXPIRY = new Date("2027-01-20T10:00:00.000Z");
 
-  beforeEach(() => repository.findSubscriptionForUpdate.mockResolvedValue(running));
+  beforeEach(() => {
+    repository.findSubscription.mockResolvedValue({ id: "sub-1", user_id: "user-1" });
+    repository.findSubscriptionForUpdate.mockResolvedValue(running);
+  });
 
-  it("moves the end date and its listings, clears the reminders, records the action and tells the user", async () => {
+  it("moves every subscription and live listing of the user to the new expiry, records the action and tells the user", async () => {
     const result = await service.extendSubscription(ADMIN, input, NOW);
 
-    const newEnd = new Date("2027-01-20T10:00:00.000Z");
-    expect(repository.updateSubscriptionEnd).toHaveBeenCalledWith(TRX, "sub-1", newEnd);
-    expect(repository.extendPropertyExpiry).toHaveBeenCalledWith(TRX, "sub-1", newEnd);
+    expect(subscriptionRepository.setActiveSubscriptionsExpiry).toHaveBeenCalledWith(TRX, "user-1", NEW_EXPIRY, NOW);
+    expect(repository.extendListingsExpiry).toHaveBeenCalledWith(TRX, "user-1", NEW_EXPIRY, NOW);
     expect(repository.insertAction).toHaveBeenCalledWith(
       TRX,
       expect.objectContaining({
@@ -106,33 +105,38 @@ describe("extendSubscription", () => {
         subscriptionId: "sub-1",
         type: "extend",
         reason: "Promotion extension",
-        details: { months: 1, previousEndsAt: new Date("2026-12-20T10:00:00.000Z"), endsAt: newEnd },
+        details: { months: 1, previousExpiresAt: new Date("2026-12-20T10:00:00.000Z"), expiresAt: NEW_EXPIRY },
       }),
     );
     expect(notificationRepository.insertNotification).toHaveBeenCalledWith(TRX, expect.objectContaining({ type: "subscription_extended" }));
-    expect(result).toEqual({ subscriptionId: "sub-1", previousEndsAt: new Date("2026-12-20T10:00:00.000Z"), endsAt: newEnd });
+    expect(result).toEqual({ subscriptionId: "sub-1", previousExpiresAt: new Date("2026-12-20T10:00:00.000Z"), expiresAt: NEW_EXPIRY });
   });
 
-  it("locks the properties before the subscription, the order an approval uses, so the two cannot deadlock", async () => {
+  it("locks the listings before the subscription, the order an approval uses, so the two cannot deadlock", async () => {
     await service.extendSubscription(ADMIN, input, NOW);
 
-    expect(repository.lockSubscriptionProperties).toHaveBeenCalledWith(TRX, "sub-1");
-    expect(repository.lockSubscriptionProperties.mock.invocationCallOrder[0]).toBeLessThan(
+    expect(repository.lockUserProperties).toHaveBeenCalledWith(TRX, "user-1");
+    expect(repository.lockUserProperties.mock.invocationCallOrder[0]).toBeLessThan(
       repository.findSubscriptionForUpdate.mock.invocationCallOrder[0],
     );
   });
 
+  it("answers 404 for an unknown subscription", async () => {
+    repository.findSubscription.mockResolvedValue(undefined);
+
+    await expect(service.extendSubscription(ADMIN, input, NOW)).rejects.toMatchObject({ statusCode: 404 });
+    expect(repository.insertAction).not.toHaveBeenCalled();
+  });
+
   it.each([
-    ["an unknown subscription", undefined, 404],
-    ["an expired subscription", { ...running, status: "expired" }, 409],
-    ["a subscription past its end date", { ...running, ends_at: new Date("2026-11-01T00:00:00.000Z") }, 409],
-    ["a Free subscription without an end date", { ...running, ends_at: null }, 409],
-    ["a refunded subscription", { ...running, status: "refunded" }, 409],
-  ])("refuses %s", async (_label, subscription, statusCode) => {
+    ["an expired subscription", { ...running, status: "expired" }],
+    ["a subscription past its expiry", { ...running, expires_at: new Date("2026-11-01T00:00:00.000Z") }],
+    ["a refunded subscription", { ...running, status: "refunded" }],
+  ])("refuses %s", async (_label, subscription) => {
     repository.findSubscriptionForUpdate.mockResolvedValue(subscription);
 
-    await expect(service.extendSubscription(ADMIN, input, NOW)).rejects.toMatchObject({ statusCode });
-    expect(repository.updateSubscriptionEnd).not.toHaveBeenCalled();
+    await expect(service.extendSubscription(ADMIN, input, NOW)).rejects.toMatchObject({ statusCode: 409 });
+    expect(subscriptionRepository.setActiveSubscriptionsExpiry).not.toHaveBeenCalled();
     expect(repository.insertAction).not.toHaveBeenCalled();
   });
 });
@@ -147,7 +151,7 @@ describe("refundOrder", () => {
     total_amount: 7080,
     razorpay_payment_id: "pay_1",
   };
-  const subscription = { id: "sub-1", total_credits: 5, used_credits: 2 };
+  const subscription = { id: "sub-1" };
 
   beforeEach(() => {
     repository.findOrder.mockResolvedValue(paidOrder);
@@ -156,10 +160,11 @@ describe("refundOrder", () => {
     orderRepository.findOrderByIdForUpdate.mockResolvedValue(paidOrder);
     orderRepository.updateOrder.mockImplementation(async (_trx, _id, columns) => ({ ...paidOrder, ...columns }));
     repository.findSubscriptionByOrderForUpdate.mockResolvedValue(subscription);
+    repository.countCoveredListings.mockResolvedValue(3);
     createCreditNoteForOrder.mockResolvedValue({ id: "cn-1", invoice_number: "LOK-CN/2026-27/000001" });
   });
 
-  it("refunds the full amount at the gateway, then marks the order, cancels unused credits, issues a credit note and records it", async () => {
+  it("refunds the full amount at the gateway, then marks the order and subscription, issues a credit note and records it", async () => {
     const result = await service.refundOrder(ADMIN, input, NOW);
 
     expect(razorpayService.refundPayment).toHaveBeenCalledWith("pay_1", {
@@ -168,14 +173,6 @@ describe("refundOrder", () => {
     });
     expect(orderRepository.updateOrder).toHaveBeenCalledWith(TRX, "order-1", { status: "refunded", refunded_at: NOW });
     expect(repository.markSubscriptionRefunded).toHaveBeenCalledWith(TRX, "sub-1");
-    expect(ledgerRepository.insertEntry).toHaveBeenCalledWith(TRX, {
-      subscriptionId: "sub-1",
-      userId: "user-1",
-      type: "cancelled",
-      credits: -3,
-      reason: "Refund of order ORD-1",
-      adminId: "admin-1",
-    });
     expect(createCreditNoteForOrder).toHaveBeenCalledWith(TRX, { order: expect.objectContaining({ status: "refunded" }), issuedAt: NOW });
     expect(repository.insertAction).toHaveBeenCalledWith(
       TRX,
@@ -183,26 +180,18 @@ describe("refundOrder", () => {
         type: "refund",
         orderId: "order-1",
         subscriptionId: "sub-1",
-        details: { amount: 7080, razorpayPaymentId: "pay_1", cancelledCredits: 3, creditNoteNumber: "LOK-CN/2026-27/000001" },
+        details: { amount: 7080, razorpayPaymentId: "pay_1", coveredListings: 3, creditNoteNumber: "LOK-CN/2026-27/000001" },
       }),
     );
     expect(notificationRepository.insertNotification).toHaveBeenCalledWith(TRX, expect.objectContaining({ type: "refund_issued" }));
-    expect(result).toEqual({ orderId: "order-1", status: "refunded", cancelledCredits: 3, creditNote: { id: "cn-1", number: "LOK-CN/2026-27/000001" } });
-  });
-
-  it("keeps used credits and writes no ledger row when everything was used", async () => {
-    repository.findSubscriptionByOrderForUpdate.mockResolvedValue({ ...subscription, used_credits: 5 });
-
-    await expect(service.refundOrder(ADMIN, input, NOW)).resolves.toMatchObject({ cancelledCredits: 0 });
-    expect(ledgerRepository.insertEntry).not.toHaveBeenCalled();
-    expect(repository.markSubscriptionRefunded).toHaveBeenCalled();
+    expect(result).toEqual({ orderId: "order-1", status: "refunded", coveredListings: 3, creditNote: { id: "cn-1", number: "LOK-CN/2026-27/000001" } });
   });
 
   it("still completes when the order has no subscription or no credit note could be issued", async () => {
     repository.findSubscriptionByOrderForUpdate.mockResolvedValue(undefined);
     createCreditNoteForOrder.mockResolvedValue(null);
 
-    await expect(service.refundOrder(ADMIN, input, NOW)).resolves.toEqual({ orderId: "order-1", status: "refunded", cancelledCredits: 0, creditNote: null });
+    await expect(service.refundOrder(ADMIN, input, NOW)).resolves.toEqual({ orderId: "order-1", status: "refunded", coveredListings: 0, creditNote: null });
   });
 
   it.each([
@@ -240,7 +229,7 @@ describe("refundOrder", () => {
   it("leaves a parallel refund that finished first untouched", async () => {
     orderRepository.findOrderByIdForUpdate.mockResolvedValue({ ...paidOrder, status: "refunded" });
 
-    await expect(service.refundOrder(ADMIN, input, NOW)).resolves.toEqual({ orderId: "order-1", status: "refunded", cancelledCredits: 0, creditNote: null });
+    await expect(service.refundOrder(ADMIN, input, NOW)).resolves.toEqual({ orderId: "order-1", status: "refunded", coveredListings: 0, creditNote: null });
     expect(orderRepository.updateOrder).not.toHaveBeenCalled();
     expect(createCreditNoteForOrder).not.toHaveBeenCalled();
     expect(repository.insertAction).not.toHaveBeenCalled();

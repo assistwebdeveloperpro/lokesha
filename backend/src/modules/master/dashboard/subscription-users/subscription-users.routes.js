@@ -16,6 +16,6 @@ router.get("/", validateQuery(usersListQuerySchema), controller.listUsers);
 router.get("/:id", validateParams(uuidParamSchema), controller.getUserDetail);
 router.get("/:id/history", validateParams(uuidParamSchema), validateQuery(pagingQuerySchema), controller.listUserHistory);
 router.get("/:id/payments", validateParams(uuidParamSchema), validateQuery(pagingQuerySchema), controller.listUserPayments);
-router.get("/:id/ledger", validateParams(uuidParamSchema), validateQuery(pagingQuerySchema), controller.listUserLedger);
+router.get("/:id/properties", validateParams(uuidParamSchema), validateQuery(pagingQuerySchema), controller.listUserProperties);
 
 module.exports = router;

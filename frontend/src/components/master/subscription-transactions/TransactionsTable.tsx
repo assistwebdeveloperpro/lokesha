@@ -43,13 +43,13 @@ function TransactionRow({ transaction, onRefund }: { transaction: AdminTransacti
       <div>
         <p className="text-sm font-semibold text-slate-800">{transaction.packageName}</p>
         <p className="text-xs font-medium text-slate-500">{describeOrderQuantity(transaction)}</p>
-        <p className="text-xs font-medium text-slate-400">{formatRupees(transaction.pricePerListingMonth)} / listing / month</p>
+        <p className="text-xs font-medium text-slate-400">{formatRupees(transaction.unitPrice)} / listing / month</p>
       </div>
 
       <div>
         <p className="text-sm font-bold text-slate-800">{formatRupees(transaction.totalAmount)}</p>
         <p className="text-xs font-medium text-slate-500">
-          {formatRupees(transaction.baseAmount)} + {formatRupees(transaction.gstAmount)} GST
+          {formatRupees(transaction.subtotalAmount)} + {formatRupees(transaction.gstAmount)} GST
         </p>
       </div>
 

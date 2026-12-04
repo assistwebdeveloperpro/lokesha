@@ -381,7 +381,7 @@ export function usePostPropertyForm() {
 
   const pendingInvalidFocus = useRef(false);
   const [invalidAttempt, setInvalidAttempt] = useState(0);
-  const [isNoCreditsPromptOpen, setIsNoCreditsPromptOpen] = useState(false);
+  const [isNoListingsPromptOpen, setIsNoListingsPromptOpen] = useState(false);
 
   const requestInvalidFieldFocus = () => {
     pendingInvalidFocus.current = true;
@@ -792,8 +792,8 @@ export function usePostPropertyForm() {
       return;
     }
 
-    if (error instanceof ApiError && error.code === SUBSCRIPTION_ERROR_CODES.NO_CREDITS) {
-      setIsNoCreditsPromptOpen(true);
+    if (error instanceof ApiError && error.code === SUBSCRIPTION_ERROR_CODES.NO_LISTING_SLOTS) {
+      setIsNoListingsPromptOpen(true);
       return;
     }
 
@@ -917,7 +917,7 @@ export function usePostPropertyForm() {
     },
     isViewMode,
     returnPath,
-    creditPrompt: { isOpen: isNoCreditsPromptOpen, close: () => setIsNoCreditsPromptOpen(false) },
+    listingPrompt: { isOpen: isNoListingsPromptOpen, close: () => setIsNoListingsPromptOpen(false) },
     draft,
     serverDraft,
     mediaUploader,

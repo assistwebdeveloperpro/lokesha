@@ -49,7 +49,7 @@ export function ActionsListSkeleton() {
   );
 }
 
-// Mirrors the drawer body: summary tiles, a current plan card and the tab bar
+// Mirrors the drawer body: summary tiles and the tab bar
 export function UserDetailSkeleton() {
   return (
     <div className="space-y-5" aria-busy aria-hidden>
@@ -61,16 +61,6 @@ export function UserDetailSkeleton() {
             <div className={`${bar} mt-2 h-3 w-24`} />
           </div>
         ))}
-      </div>
-      <div className="rounded-2xl border border-slate-200/90 bg-white p-5 shadow-sm">
-        <div className="flex items-center gap-3">
-          <span className={`${bar} h-11 w-11 rounded-xl`} />
-          <div className="space-y-2">
-            <div className={`${bar} h-4 w-36`} />
-            <div className={`${bar} h-3 w-24`} />
-          </div>
-        </div>
-        <div className={`${bar} mt-5 h-2.5 w-full rounded-full`} />
       </div>
       <div className={`${bar} h-11 w-full rounded-xl`} />
     </div>

@@ -8,12 +8,10 @@ jest.mock("../../../../config/db", () => {
 
 const { db, capture } = require("../../../../config/db");
 const subscriptionRepository = require("./subscription.repository");
-const ledgerRepository = require("./subscription-ledger.repository");
 const orderRepository = require("./subscription-order.repository");
 const invoiceRepository = require("./subscription-invoice.repository");
 const expiryRepository = require("./subscription-expiry.repository");
 const recoveryRepository = require("./subscription-recovery.repository");
-const backfillRepository = require("./subscription-backfill.repository");
 const overviewRepository = require("../../../user/dashboard/user-subscription/user-subscription-overview.repository");
 const userSubscriptionRepository = require("../../../user/dashboard/user-subscription/user-subscription.repository");
 const packagesRepository = require("../../../master/dashboard/subscription-packages/subscription-packages.repository");
@@ -39,17 +37,19 @@ describe("every repository query can be built", () => {
   const calls = {
     "subscription.findActivePackageByCode": () => subscriptionRepository.findActivePackageByCode(db, "free"),
     "subscription.findPackageByCode": () => subscriptionRepository.findPackageByCode(db, "standard"),
-    "subscription.insertSubscriptionIfAbsent": () => subscriptionRepository.insertSubscriptionIfAbsent(db, { user_id: "u" }),
     "subscription.insertSubscription": () => subscriptionRepository.insertSubscription(db, { user_id: "u" }),
-    "subscription.findUsableSubscriptionsForUpdate": () => subscriptionRepository.findUsableSubscriptionsForUpdate(db, "u", NOW),
-    "subscription.incrementUsedCredits": () => subscriptionRepository.incrementUsedCredits(db, "s"),
-    "subscription.findPropertyBillingState": () => subscriptionRepository.findPropertyBillingState(db, "p"),
-    "subscription.markPropertyBilled": () =>
-      subscriptionRepository.markPropertyBilled(db, "p", { subscriptionId: "s", expiresAt: NOW, leadLimit: 2 }),
-    "subscription.countReservedProperties": () => subscriptionRepository.countReservedProperties(db, "u", NOW),
-    "subscription.findLeadLimitForUpdate": () => subscriptionRepository.findLeadLimitForUpdate(db, "p"),
+    "subscription.findActiveSubscriptionsForUpdate": () => subscriptionRepository.findActiveSubscriptionsForUpdate(db, "u", NOW),
+    "subscription.setActiveSubscriptionsExpiry": () => subscriptionRepository.setActiveSubscriptionsExpiry(db, "u", NOW, NOW),
+    "subscription.findPropertySlotState": () => subscriptionRepository.findPropertySlotState(db, "p"),
+    "subscription.countFreeSlotsUsed": () => subscriptionRepository.countFreeSlotsUsed(db, "u"),
+    "subscription.countActiveListings": () => subscriptionRepository.countActiveListings(db, "u", NOW),
+    "subscription.countPendingWithoutSlot": () => subscriptionRepository.countPendingWithoutSlot(db, "u"),
+    "subscription.markPropertySlotted": () =>
+      subscriptionRepository.markPropertySlotted(db, "p", { slotType: "free", subscriptionId: null, expiresAt: NOW, leadLimit: 2 }),
+    "subscription.applySubscriptionToProperties": () =>
+      subscriptionRepository.applySubscriptionToProperties(db, "u", { subscriptionId: "s", expiresAt: NOW, now: NOW }),
+    "subscription.findLeadEntitlementForUpdate": () => subscriptionRepository.findLeadEntitlementForUpdate(db, "p"),
     "subscription.findPropertyLeadPosition": () => subscriptionRepository.findPropertyLeadPosition(db, "p", "l"),
-    "ledger.insertEntry": () => ledgerRepository.insertEntry(db, { subscriptionId: "s", userId: "u", type: "used", credits: -1 }),
     "order.insertOrder": () => orderRepository.insertOrder(db, { order_number: "O" }),
     "order.updateOrder": () => orderRepository.updateOrder(db, "o", { status: "paid" }),
     "order.findOrderByIdForUpdate": () => orderRepository.findOrderByIdForUpdate(db, "o"),
@@ -76,19 +76,12 @@ describe("every repository query can be built", () => {
     "recovery.findRecoverableOrders": () => recoveryRepository.findRecoverableOrders({ olderThan: NOW, newerThan: NOW, limit: 50 }),
     "recovery.findAbandonedOrders": () => recoveryRepository.findAbandonedOrders(NOW, 50),
     "recovery.cancelOrderIfOpen": () => recoveryRepository.cancelOrderIfOpen("o", "reason"),
-    "backfill.findActiveFreePackage": () => backfillRepository.findActiveFreePackage(),
-    "backfill.countUsersWithoutFreePackage": () => backfillRepository.countUsersWithoutFreePackage(),
-    "backfill.findUsersWithoutFreePackage": () => backfillRepository.findUsersWithoutFreePackage({ after: "u", limit: 200 }),
-    "overview.findCurrentSubscriptions": () => overviewRepository.findCurrentSubscriptions("u", NOW),
-    "overview.countReservedProperties": () => overviewRepository.countReservedProperties("u", NOW),
     "overview.hasAnySubscription": () => overviewRepository.hasAnySubscription("u"),
     "overview.findLatestOrder": () => overviewRepository.findLatestOrder("u"),
     "overview.findSubscriptionHistory": () => overviewRepository.findSubscriptionHistory("u", PAGING),
     "overview.countSubscriptionHistory": () => overviewRepository.countSubscriptionHistory("u"),
     "overview.findOrders": () => overviewRepository.findOrders("u", PAGING),
     "overview.countOrders": () => overviewRepository.countOrders("u"),
-    "overview.findLedger": () => overviewRepository.findLedger("u", PAGING),
-    "overview.countLedger": () => overviewRepository.countLedger("u"),
     "overview.findPropertyLeadUsage": () => overviewRepository.findPropertyLeadUsage("u", PAGING),
     "overview.countPropertyLeadUsage": () => overviewRepository.countPropertyLeadUsage("u"),
     "userSubscription.findActivePackages": () => userSubscriptionRepository.findActivePackages(),
@@ -110,11 +103,12 @@ describe("every repository query can be built", () => {
     "actions.countActions": () => actionsRepository.countActions("u"),
     "actions.findUser": () => actionsRepository.findUser(db, "u"),
     "actions.findOrder": () => actionsRepository.findOrder("o"),
-    "actions.lockSubscriptionProperties": () => actionsRepository.lockSubscriptionProperties(db, "s"),
-    "actions.findSubscriptionForUpdate":() => actionsRepository.findSubscriptionForUpdate(db, "s"),
+    "actions.findSubscription": () => actionsRepository.findSubscription("s"),
+    "actions.lockUserProperties": () => actionsRepository.lockUserProperties(db, "u"),
+    "actions.findSubscriptionForUpdate": () => actionsRepository.findSubscriptionForUpdate(db, "s"),
     "actions.findSubscriptionByOrderForUpdate": () => actionsRepository.findSubscriptionByOrderForUpdate(db, "o"),
-    "actions.updateSubscriptionEnd": () => actionsRepository.updateSubscriptionEnd(db, "s", NOW),
-    "actions.extendPropertyExpiry": () => actionsRepository.extendPropertyExpiry(db, "s", NOW),
+    "actions.extendListingsExpiry": () => actionsRepository.extendListingsExpiry(db, "u", NOW, NOW),
+    "actions.countCoveredListings": () => actionsRepository.countCoveredListings(db, "s"),
     "actions.markSubscriptionRefunded": () => actionsRepository.markSubscriptionRefunded(db, "s"),
     "webhook.insertEventIfAbsent": () => webhookRepository.insertEventIfAbsent({ eventId: "e", type: "t", payload: {} }),
     "webhook.findEvent": () => webhookRepository.findEvent("e"),
@@ -129,7 +123,8 @@ describe("every repository query can be built", () => {
     "reports.findRefundedTotals": () => reportsRepository.findRefundedTotals({}),
     "reports.countOrdersByStatus": () => reportsRepository.countOrdersByStatus("failed", {}),
     "reports.countActiveStandardUsers": () => reportsRepository.countActiveStandardUsers(NOW),
-    "reports.countExhaustedFreeUsers": () => reportsRepository.countExhaustedFreeUsers(),
+    "reports.countFreeLimitReachedUsers": () => reportsRepository.countFreeLimitReachedUsers(2),
+    "reports.findFreeListingLimit": () => reportsRepository.findFreeListingLimit(),
   };
 
   it.each(Object.entries(calls))("%s", async (_name, call) => {
@@ -149,32 +144,37 @@ describe("the delicate queries", () => {
     expect(sql).toContain('returning "last_value"');
   });
 
-  it("ignores a Free package that already exists instead of failing the registration", async () => {
-    const sql = await sqlOf(() => subscriptionRepository.insertSubscriptionIfAbsent(db, { user_id: "u" }));
+  it("locks only the unexpired active subscriptions of the user, newest first", async () => {
+    const sql = await sqlOf(() => subscriptionRepository.findActiveSubscriptionsForUpdate(db, "u", NOW));
 
-    expect(sql).toContain("on conflict do nothing");
-    expect(sql).toContain("returning *");
-  });
-
-  it("picks Free first and then the earliest end, locking only usable subscriptions", async () => {
-    const sql = await sqlOf(() => subscriptionRepository.findUsableSubscriptionsForUpdate(db, "u", NOW));
-
-    expect(sql).toContain("used_credits < total_credits");
-    expect(sql).toContain("order by ends_at asc nulls first");
+    expect(sql).toContain('from "subscriptions"');
+    expect(sql).toContain('"expires_at" > $');
+    expect(sql).toContain('order by "created_at" desc');
     expect(sql).toContain("for update");
   });
 
-  it("counts a credit and flips the subscription to exhausted in the same statement", async () => {
-    const sql = await sqlOf(() => subscriptionRepository.incrementUsedCredits(db, "s"));
+  it("counts a pending listing as holding a slot and a published one only while it is live", async () => {
+    const sql = await sqlOf(() => subscriptionRepository.countActiveListings(db, "u", NOW));
 
-    expect(sql).toContain("used_credits + 1");
-    expect(sql).toContain("CASE WHEN used_credits + 1 >= total_credits THEN 'exhausted' ELSE status END");
+    expect(sql).toContain('"status" = $');
+    expect(sql).toContain('"slot_type" is not null');
+    expect(sql).toContain('"expires_at" is null or "expires_at" > $');
+  });
+
+  it("upgrades only slotted, live listings to unlimited leads and the shared expiry", async () => {
+    const sql = await sqlOf(() =>
+      subscriptionRepository.applySubscriptionToProperties(db, "u", { subscriptionId: "s", expiresAt: NOW, now: NOW }),
+    );
+
+    expect(sql).toContain('"slot_type" is not null');
+    expect(sql).toContain('"status" in ($');
+    expect(sql).toContain('"lead_limit" = $');
   });
 
   it("locks only the property row of a joined lookup and skips rows another run holds", async () => {
     const sql = await sqlOf(() => expiryRepository.lockExpiredProperty(db, "p", NOW));
 
-    expect(sql).toContain('left join "user_subscriptions" as "s"');
+    expect(sql).toContain('left join "subscriptions" as "s"');
     expect(sql).toContain('for update of "p" skip locked');
   });
 
@@ -184,7 +184,7 @@ describe("the delicate queries", () => {
   });
 
   it("locks the property row without blocking the lead rows that reference it", async () => {
-    const sql = await sqlOf(() => subscriptionRepository.findLeadLimitForUpdate(db, "p"));
+    const sql = await sqlOf(() => subscriptionRepository.findLeadEntitlementForUpdate(db, "p"));
 
     expect(sql).toContain("for no key update");
   });
@@ -215,10 +215,11 @@ describe("the delicate queries", () => {
     expect(sql).toContain('on conflict ("id") do update set');
   });
 
-  it("moves the listings of an extended subscription only when they have an end date", async () => {
-    const sql = await sqlOf(() => actionsRepository.extendPropertyExpiry(db, "s", NOW));
+  it("moves only the live, slotted listings of the user to the extended expiry", async () => {
+    const sql = await sqlOf(() => actionsRepository.extendListingsExpiry(db, "u", NOW, NOW));
 
-    expect(sql).toContain('"subscription_id" = $');
-    expect(sql).toContain('"expires_at" is not null');
+    expect(sql).toContain('"user_id" = $');
+    expect(sql).toContain('"slot_type" is not null');
+    expect(sql).toContain('"expires_at" > $');
   });
 });

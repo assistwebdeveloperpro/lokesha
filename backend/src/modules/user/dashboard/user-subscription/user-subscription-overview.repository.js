@@ -1,15 +1,15 @@
 const { db } = require("../../../../config/db");
-const subscriptionRepository = require("../../../shared/subscription/repositories/subscription.repository");
 
 const SUBSCRIPTION_COLUMNS = [
   "s.id",
   "s.source",
   "s.status",
-  "s.total_credits",
-  "s.used_credits",
-  "s.lead_limit",
+  "s.additional_listings",
+  "s.duration_months",
+  "s.unit_price",
+  "s.total_amount",
   "s.starts_at",
-  "s.ends_at",
+  "s.expires_at",
   "s.created_at",
   "p.code as package_code",
   "p.name as package_name",
@@ -23,21 +23,8 @@ const countOf = async (query) => {
   return Number(count);
 };
 
-// Active, not past its end date and still holding credits, Free (no end date) first
-async function findCurrentSubscriptions(userId, now) {
-  return db("user_subscriptions as s")
-    .join("subscription_packages as p", "p.id", "s.package_id")
-    .where({ "s.user_id": userId, "s.status": "active" })
-    .andWhere((builder) => builder.whereNull("s.ends_at").orWhere("s.ends_at", ">", now))
-    .orderByRaw("s.ends_at asc nulls first")
-    .orderBy("s.created_at", "asc")
-    .select(SUBSCRIPTION_COLUMNS);
-}
-
-const countReservedProperties = (userId, now) => subscriptionRepository.countReservedProperties(db, userId, now);
-
 async function hasAnySubscription(userId) {
-  return Boolean(await db("user_subscriptions").where({ user_id: userId }).first("id"));
+  return Boolean(await db("subscriptions").where({ user_id: userId }).first("id"));
 }
 
 async function findLatestOrder(userId) {
@@ -45,7 +32,7 @@ async function findLatestOrder(userId) {
 }
 
 const historyQuery = (userId) =>
-  db("user_subscriptions as s").join("subscription_packages as p", "p.id", "s.package_id").where("s.user_id", userId);
+  db("subscriptions as s").join("subscription_packages as p", "p.id", "s.package_id").where("s.user_id", userId);
 
 async function findSubscriptionHistory(userId, paging) {
   return paginate(historyQuery(userId).orderBy("s.created_at", "desc").orderBy("s.id", "desc"), paging).select(SUBSCRIPTION_COLUMNS);
@@ -68,11 +55,11 @@ async function findOrders(userId, paging) {
     "o.id",
     "o.order_number",
     "o.status",
-    "o.listings",
-    "o.months",
-    "o.price_per_listing_month",
+    "o.additional_listings",
+    "o.duration_months",
+    "o.unit_price",
     "o.gst_percent",
-    "o.base_amount",
+    "o.subtotal_amount",
     "o.gst_amount",
     "o.total_amount",
     "o.failure_reason",
@@ -85,58 +72,17 @@ async function findOrders(userId, paging) {
 
 const countOrders = (userId) => countOf(db("subscription_orders").where({ user_id: userId }));
 
-const ledgerQuery = (userId) =>
-  db("subscription_credit_ledger as l").leftJoin("properties as p", "p.id", "l.property_id").where("l.user_id", userId);
-
-// Step number and running balance are computed over the whole history, before paging
-const numberedLedger = (userId) =>
-  db("subscription_credit_ledger")
-    .where("user_id", userId)
-    .select(
-      "id",
-      "type",
-      "credits",
-      "reason",
-      "created_at",
-      "property_id",
-      db.raw("row_number() over (order by created_at, id) as step_no"),
-      db.raw("sum(credits) over (order by created_at, id) as balance_after")
-    );
-
-async function findLedger(userId, paging) {
-  return paginate(
-    db
-      .from(numberedLedger(userId).as("l"))
-      .leftJoin("properties as p", "p.id", "l.property_id")
-      .orderBy("l.step_no", "asc"),
-    paging
-  ).select(
-    "l.id",
-    "l.type",
-    "l.credits",
-    "l.reason",
-    "l.created_at",
-    "l.property_id",
-    "l.step_no",
-    "l.balance_after",
-    "p.title as property_title",
-    "p.listing_number"
-  );
-}
-
-const countLedger = (userId) => countOf(ledgerQuery(userId));
-
-// Properties that used a credit, with how many leads were sent to the lister
-const leadUsageQuery = (userId) =>
-  db("properties as p").where("p.user_id", userId).whereNotNull("p.credit_consumed_at");
+// Listings that hold a slot, with how many leads were sent to the lister
+const leadUsageQuery = (userId) => db("properties as p").where("p.user_id", userId).whereNotNull("p.slot_type");
 
 async function findPropertyLeadUsage(userId, paging) {
-  return paginate(leadUsageQuery(userId).orderBy("p.credit_consumed_at", "desc").orderBy("p.id", "desc"), paging).select(
+  return paginate(leadUsageQuery(userId).orderBy("p.slot_activated_at", "desc").orderBy("p.id", "desc"), paging).select(
     "p.id",
     "p.title",
     "p.project_name",
     "p.listing_number",
     "p.status",
+    "p.slot_type",
     "p.lead_limit",
     "p.expires_at",
     db("property_leads")
@@ -150,16 +96,12 @@ async function findPropertyLeadUsage(userId, paging) {
 const countPropertyLeadUsage = (userId) => countOf(leadUsageQuery(userId));
 
 module.exports = {
-  findCurrentSubscriptions,
-  countReservedProperties,
   hasAnySubscription,
   findLatestOrder,
   findSubscriptionHistory,
   countSubscriptionHistory,
   findOrders,
   countOrders,
-  findLedger,
-  countLedger,
   findPropertyLeadUsage,
   countPropertyLeadUsage,
 };

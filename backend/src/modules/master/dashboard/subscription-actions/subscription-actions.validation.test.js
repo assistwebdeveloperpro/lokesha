@@ -1,27 +1,27 @@
-const { giftCreditsSchema, extendSchema, refundSchema, actionsListQuerySchema } = require("./subscription-actions.validation");
+const { grantSubscriptionSchema, extendSchema, refundSchema, actionsListQuerySchema } = require("./subscription-actions.validation");
 
 const ID = "3f2b8a52-6c5e-4d0e-9f53-0a1c2d3e4f50";
 const REASON = "Goodwill after downtime";
 
-describe("giftCreditsSchema", () => {
-  it("accepts credits, months and a reason, and trims the reason", () => {
-    const { error, value } = giftCreditsSchema.validate({ userId: ID, credits: "3", months: 2, reason: `  ${REASON}  ` });
+describe("grantSubscriptionSchema", () => {
+  it("accepts listings, months and a reason, and trims the reason", () => {
+    const { error, value } = grantSubscriptionSchema.validate({ userId: ID, additionalListings: "3", durationMonths: 2, reason: `  ${REASON}  ` });
 
     expect(error).toBeUndefined();
-    expect(value).toEqual({ userId: ID, credits: 3, months: 2, reason: REASON });
+    expect(value).toEqual({ userId: ID, additionalListings: 3, durationMonths: 2, reason: REASON });
   });
 
   it.each([
-    [{ credits: 3, months: 2, reason: REASON }],
-    [{ userId: ID, months: 2, reason: REASON }],
-    [{ userId: ID, credits: 3, reason: REASON }],
-    [{ userId: ID, credits: 0, months: 2, reason: REASON }],
-    [{ userId: ID, credits: 1001, months: 2, reason: REASON }],
-    [{ userId: ID, credits: 1.5, months: 2, reason: REASON }],
-    [{ userId: ID, credits: 3, months: 61, reason: REASON }],
-    [{ userId: "x", credits: 3, months: 2, reason: REASON }],
+    [{ additionalListings: 3, durationMonths: 2, reason: REASON }],
+    [{ userId: ID, durationMonths: 2, reason: REASON }],
+    [{ userId: ID, additionalListings: 3, reason: REASON }],
+    [{ userId: ID, additionalListings: 0, durationMonths: 2, reason: REASON }],
+    [{ userId: ID, additionalListings: 1001, durationMonths: 2, reason: REASON }],
+    [{ userId: ID, additionalListings: 1.5, durationMonths: 2, reason: REASON }],
+    [{ userId: ID, additionalListings: 3, durationMonths: 61, reason: REASON }],
+    [{ userId: "x", additionalListings: 3, durationMonths: 2, reason: REASON }],
   ])("rejects %j", (body) => {
-    expect(giftCreditsSchema.validate(body).error).toBeDefined();
+    expect(grantSubscriptionSchema.validate(body).error).toBeDefined();
   });
 });
 
@@ -49,7 +49,7 @@ describe("refundSchema", () => {
 });
 
 describe("the reason of every action", () => {
-  it.each([[giftCreditsSchema, { userId: ID, credits: 1, months: 1 }], [extendSchema, { subscriptionId: ID, months: 1 }], [refundSchema, { orderId: ID }]])(
+  it.each([[grantSubscriptionSchema, { userId: ID, additionalListings: 1, durationMonths: 1 }], [extendSchema, { subscriptionId: ID, months: 1 }], [refundSchema, { orderId: ID }]])(
     "is required, at least five characters and at most 500",
     (schema, base) => {
       expect(schema.validate({ ...base }).error.message).toBe("Please give a reason for this action");

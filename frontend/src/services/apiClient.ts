@@ -17,7 +17,7 @@ export class ApiError extends Error {
   status: number;
   errors?: string[];
   fields?: Record<string, string>;
-  // Machine readable reason, e.g. SUBSCRIPTION_NO_CREDITS
+  // Machine readable reason, e.g. SUBSCRIPTION_NO_LISTING_SLOTS
   code?: string;
 
   constructor(

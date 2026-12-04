@@ -1,9 +1,9 @@
 export const MIN_REASON_LENGTH = 5;
 export const MAX_REASON_LENGTH = 500;
-export const MAX_GIFT_CREDITS = 1000;
+export const MAX_GRANT_LISTINGS = 1000;
 export const MAX_ACTION_MONTHS = 60;
 
-export type ActionErrors = Partial<Record<"credits" | "months" | "reason", string>>;
+export type ActionErrors = Partial<Record<"additionalListings" | "durationMonths" | "months" | "reason", string>>;
 
 export function validateReason(reason: string): string {
   const length = reason.trim().length;
@@ -26,10 +26,10 @@ function validateWhole(text: string, label: string, max: number): string {
 const withoutEmpty = (errors: ActionErrors): ActionErrors =>
   Object.fromEntries(Object.entries(errors).filter(([, message]) => message)) as ActionErrors;
 
-export const validateGift = (form: { credits: string; months: string; reason: string }): ActionErrors =>
+export const validateGrant = (form: { additionalListings: string; durationMonths: string; reason: string }): ActionErrors =>
   withoutEmpty({
-    credits: validateWhole(form.credits, "Credits", MAX_GIFT_CREDITS),
-    months: validateWhole(form.months, "Months", MAX_ACTION_MONTHS),
+    additionalListings: validateWhole(form.additionalListings, "Listings", MAX_GRANT_LISTINGS),
+    durationMonths: validateWhole(form.durationMonths, "Months", MAX_ACTION_MONTHS),
     reason: validateReason(form.reason),
   });
 

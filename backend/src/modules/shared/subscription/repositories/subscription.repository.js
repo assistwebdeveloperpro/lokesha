@@ -1,5 +1,5 @@
 const PACKAGES_TABLE = "subscription_packages";
-const SUBSCRIPTIONS_TABLE = "user_subscriptions";
+const SUBSCRIPTIONS_TABLE = "subscriptions";
 const PROPERTIES_TABLE = "properties";
 
 // trx is the caller's transaction, so a change exists only if its cause was saved
@@ -11,76 +11,107 @@ async function findPackageByCode(trx, code) {
   return trx(PACKAGES_TABLE).where({ code }).first();
 }
 
-// A unique-index conflict (same mobile or user already has a Free package) inserts nothing
-async function insertSubscriptionIfAbsent(trx, row) {
-  const [subscription] = await trx(SUBSCRIPTIONS_TABLE).insert(row).onConflict().ignore().returning("*");
-  return subscription ?? null;
-}
-
 async function insertSubscription(trx, row) {
   const [subscription] = await trx(SUBSCRIPTIONS_TABLE).insert(row).returning("*");
   return subscription;
 }
 
-// Free (no end date) comes first, then the one ending earliest, so no credit is wasted
-function usableSubscriptions(trx, userId, now) {
+// Locks the rows, so two publishes or purchases of one user never read stale slots
+async function findActiveSubscriptionsForUpdate(trx, userId, now) {
   return trx(SUBSCRIPTIONS_TABLE)
     .where({ user_id: userId, status: "active" })
-    .whereRaw("used_credits < total_credits")
-    .andWhere((builder) => builder.whereNull("ends_at").orWhere("ends_at", ">", now))
-    .orderByRaw("ends_at asc nulls first")
-    .orderBy("created_at", "asc");
+    .andWhere("expires_at", ">", now)
+    .orderBy("created_at", "desc")
+    .forUpdate();
 }
 
-// Locks the rows, so two publishes of one user never spend the same credit
-async function findUsableSubscriptionsForUpdate(trx, userId, now) {
-  return usableSubscriptions(trx, userId, now).forUpdate();
+// Same rows without the lock, for read-only pages
+async function findActiveSubscriptions(trx, userId, now) {
+  return trx(SUBSCRIPTIONS_TABLE)
+    .where({ user_id: userId, status: "active" })
+    .andWhere("expires_at", ">", now)
+    .orderBy("created_at", "desc");
 }
 
-async function incrementUsedCredits(trx, subscriptionId) {
+// A new purchase moves every active subscription of the user to one shared expiry
+async function setActiveSubscriptionsExpiry(trx, userId, expiresAt, now) {
   await trx(SUBSCRIPTIONS_TABLE)
-    .where({ id: subscriptionId })
+    .where({ user_id: userId, status: "active" })
+    .andWhere("expires_at", ">", now)
     .update({
-      used_credits: trx.raw("used_credits + 1"),
-      status: trx.raw("CASE WHEN used_credits + 1 >= total_credits THEN 'exhausted' ELSE status END"),
+      expires_at: expiresAt,
+      expiry_reminder_7d_sent_at: null,
+      expiry_reminder_1d_sent_at: null,
       updated_at: trx.fn.now(),
     });
 }
 
-async function findPropertyBillingState(trx, propertyId) {
+async function findPropertySlotState(trx, propertyId) {
   return trx(`${PROPERTIES_TABLE} as p`)
     .leftJoin("users as u", "u.id", "p.user_id")
     .where({ "p.id": propertyId })
-    .first("p.id", "p.user_id", "p.credit_consumed_at", "p.expires_at", "u.role as owner_role");
+    .first("p.id", "p.user_id", "p.status", "p.slot_type", "p.expires_at", "u.role as owner_role");
 }
 
-async function markPropertyBilled(trx, propertyId, data) {
-  await trx(PROPERTIES_TABLE)
-    .where({ id: propertyId })
-    .update({
-      subscription_id: data.subscriptionId,
-      credit_consumed_at: trx.fn.now(),
-      expires_at: data.expiresAt,
-      lead_limit: data.leadLimit,
-    });
+// Free listings are lifetime, so every property that ever held a Free slot counts
+async function countFreeSlotsUsed(trx, userId) {
+  const [{ count }] = await trx(PROPERTIES_TABLE).where({ user_id: userId, slot_type: "free" }).count("id as count");
+  return Number(count);
 }
 
-// A pending listing that still needs a credit (never charged, or its validity ended) holds one
-async function countReservedProperties(trx, userId, now) {
+// Pending listings hold or reserve a slot; published ones hold it until they expire
+async function countActiveListings(trx, userId, now) {
   const [{ count }] = await trx(PROPERTIES_TABLE)
-    .where({ user_id: userId, status: "pending" })
-    .andWhere((builder) => builder.whereNull("credit_consumed_at").orWhere("expires_at", "<=", now))
+    .where({ user_id: userId })
+    .andWhere((builder) =>
+      builder
+        .where({ status: "pending" })
+        .orWhere((published) =>
+          published
+            .where({ status: "published" })
+            .whereNotNull("slot_type")
+            .andWhere((live) => live.whereNull("expires_at").orWhere("expires_at", ">", now)),
+        ),
+    )
     .count("id as count");
   return Number(count);
 }
 
+// Without a subscription only brand-new listings can still take a Free slot
+async function countPendingWithoutSlot(trx, userId) {
+  const [{ count }] = await trx(PROPERTIES_TABLE)
+    .where({ user_id: userId, status: "pending" })
+    .whereNull("slot_type")
+    .count("id as count");
+  return Number(count);
+}
 
-async function findLeadLimitForUpdate(trx, propertyId) {
-  const property = await trx(PROPERTIES_TABLE)
+async function markPropertySlotted(trx, propertyId, data) {
+  await trx(PROPERTIES_TABLE)
     .where({ id: propertyId })
-    .forNoKeyUpdate()
-    .first("lead_limit");
-  return property?.lead_limit ?? null;
+    .update({
+      slot_type: data.slotType,
+      subscription_id: data.subscriptionId,
+      expires_at: data.expiresAt,
+      lead_limit: data.leadLimit,
+      slot_activated_at: trx.raw("coalesce(slot_activated_at, now())"),
+    });
+}
+
+// Live listings of the user get unlimited leads and the new shared expiry
+async function applySubscriptionToProperties(trx, userId, data) {
+  return trx(PROPERTIES_TABLE)
+    .where({ user_id: userId })
+    .whereNotNull("slot_type")
+    .whereIn("status", ["published", "pending"])
+    .andWhere((builder) => builder.whereNull("expires_at").orWhere("expires_at", ">", data.now))
+    .update({ subscription_id: data.subscriptionId, lead_limit: null, expires_at: data.expiresAt });
+}
+
+// Lead entitlement is a property column, kept apart from its status and subscription
+async function findLeadEntitlementForUpdate(trx, propertyId) {
+  const property = await trx(PROPERTIES_TABLE).where({ id: propertyId }).forNoKeyUpdate().first("lead_limit", "expires_at");
+  return { leadLimit: property?.lead_limit ?? null, expiresAt: property?.expires_at ?? null };
 }
 
 // 1-based place of the lead among all leads of its property, oldest first
@@ -95,14 +126,17 @@ async function findPropertyLeadPosition(trx, propertyId, leadId) {
 
 module.exports = {
   findPackageByCode,
-  findLeadLimitForUpdate,
-  findPropertyLeadPosition,
   findActivePackageByCode,
-  insertSubscriptionIfAbsent,
   insertSubscription,
-  findUsableSubscriptionsForUpdate,
-  incrementUsedCredits,
-  findPropertyBillingState,
-  markPropertyBilled,
-  countReservedProperties,
+  findActiveSubscriptionsForUpdate,
+  findActiveSubscriptions,
+  setActiveSubscriptionsExpiry,
+  findPropertySlotState,
+  countFreeSlotsUsed,
+  countActiveListings,
+  countPendingWithoutSlot,
+  markPropertySlotted,
+  applySubscriptionToProperties,
+  findLeadEntitlementForUpdate,
+  findPropertyLeadPosition,
 };

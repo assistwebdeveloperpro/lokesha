@@ -6,7 +6,7 @@ import { useEffect } from "react";
 
 const BUY_PATH = "/user/subscription/subscribed-services#buy-standard";
 
-export default function NoCreditsModal({ onClose }: { onClose: () => void }) {
+export default function NoListingsModal({ onClose }: { onClose: () => void }) {
   useEffect(() => {
     const previousOverflow = document.body.style.overflow;
     document.body.style.overflow = "hidden";
@@ -28,7 +28,7 @@ export default function NoCreditsModal({ onClose }: { onClose: () => void }) {
       <div
         role="dialog"
         aria-modal="true"
-        aria-labelledby="no-credits-heading"
+        aria-labelledby="no-listings-heading"
         className="relative w-full max-w-md overflow-hidden rounded-2xl bg-white shadow-2xl"
       >
         <div className="bg-linear-to-r-navy-blue relative px-6 py-6 text-white">
@@ -43,8 +43,8 @@ export default function NoCreditsModal({ onClose }: { onClose: () => void }) {
           <span className="flex h-12 w-12 items-center justify-center rounded-2xl bg-white/10 ring-1 ring-white/20">
             <Crown className="h-6 w-6" strokeWidth={1.75} aria-hidden />
           </span>
-          <h2 id="no-credits-heading" className="font-display mt-4 text-xl font-bold">
-            You are out of listing credits
+          <h2 id="no-listings-heading" className="font-display mt-4 text-xl font-bold">
+            You have no listings left
           </h2>
           <p className="mt-1 text-sm font-medium text-slate-300">Get more with the Standard package and keep publishing.</p>
         </div>

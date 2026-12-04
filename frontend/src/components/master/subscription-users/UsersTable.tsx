@@ -7,8 +7,6 @@ import {
   USER_GRID_CLASS,
   USER_TABLE_COLUMNS,
   USER_TABLE_MIN_WIDTH_CLASS,
-  getCreditsLeft,
-  getCreditsUsedPercent,
   getInitials,
   getUserStatus,
 } from "./usersShared";
@@ -35,31 +33,20 @@ function UserRow({ user, onView }: { user: AdminUserRow; onView: UsersTableProps
       </div>
 
       <div className="flex flex-wrap gap-1.5">
-        {user.packages.map((code) => (
-          <span
-            key={code}
-            className={`rounded-full px-2.5 py-0.5 text-xs font-semibold ring-1 ${
-              code === "standard" ? "bg-sky-50 text-sky-700 ring-sky-200" : "bg-emerald-50 text-emerald-700 ring-emerald-200"
-            }`}
-          >
-            {PACKAGE_LABELS[code]}
-          </span>
-        ))}
+        <span
+          className={`rounded-full px-2.5 py-0.5 text-xs font-semibold ring-1 ${
+            user.package === "standard" ? "bg-sky-50 text-sky-700 ring-sky-200" : "bg-emerald-50 text-emerald-700 ring-emerald-200"
+          }`}
+        >
+          {PACKAGE_LABELS[user.package]}
+        </span>
       </div>
 
-      <div>
-        <p className="text-sm font-semibold text-slate-800">
-          {user.creditsUsed} / {user.creditsBought} used
-        </p>
-        <div className="mt-1.5 h-1.5 w-full overflow-hidden rounded-full bg-slate-200">
-          <div className="h-full rounded-full bg-sky-500" style={{ width: `${getCreditsUsedPercent(user)}%` }} />
-        </div>
-        <p className="mt-1 text-xs font-medium text-slate-500">{getCreditsLeft(user)} left</p>
-      </div>
+      <p className="text-sm font-semibold text-slate-800">{user.additionalListings || "—"}</p>
 
       <div>
-        <p className="text-sm font-semibold text-slate-800">{formatDate(user.startsAt)}</p>
-        <p className="text-xs font-medium text-slate-500">{user.endsAt ? `Until ${formatDate(user.endsAt)}` : "No end date"}</p>
+        <p className="text-sm font-semibold text-slate-800">{user.startsAt ? formatDate(user.startsAt) : "—"}</p>
+        <p className="text-xs font-medium text-slate-500">{user.expiresAt ? `Until ${formatDate(user.expiresAt)}` : "No paid plan"}</p>
       </div>
 
       <p className="text-sm font-bold text-slate-800">{user.amountPaid ? formatRupees(user.amountPaid) : "—"}</p>

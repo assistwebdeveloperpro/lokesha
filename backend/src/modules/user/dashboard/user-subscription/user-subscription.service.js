@@ -2,12 +2,14 @@ const crypto = require("crypto");
 const repository = require("./user-subscription.repository");
 const { razorpayService } = require("../../../shared/subscription/services/razorpay.service");
 const { confirmPayment } = require("../../../shared/subscription/services/subscription-payment.service");
+const { isSubscriptionExempt } = require("../../../shared/subscription/services/subscription-capacity.service");
 const { calculatePrice, toGatewayAmount } = require("../../../shared/subscription/utils/subscription-pricing.util");
 const { addMonths, formatIstDate } = require("../../../shared/subscription/utils/subscription-dates.util");
 const { ORDER_STATUSES, ERROR_CODES } = require("../../../shared/subscription/constants/subscription.constants");
 const { AppError } = require("../../../shared/property/utils/property.errors");
 
 const BAD_REQUEST = 400;
+const FORBIDDEN = 403;
 const NOT_FOUND = 404;
 const CONFLICT = 409;
 const PAYMENT_CAPTURED = "captured";
@@ -24,17 +26,15 @@ function toUserPackage(row) {
     displayTitle: row.display_title,
     description: row.description ?? "",
     benefits: row.benefits,
-    pricePerListingMonth: row.price_per_listing_month,
+    basePrice: row.base_price,
     gstPercent: Number(row.gst_percent),
-    minListings: row.min_listings,
-    maxListings: row.max_listings,
-    minMonths: row.min_months,
-    maxMonths: row.max_months,
-    allowCustomQuantity: row.allow_custom_quantity,
-    allowCustomDuration: row.allow_custom_duration,
-    freeCredits: row.free_credits,
+    minAdditionalListings: row.min_additional_listings,
+    maxAdditionalListings: row.max_additional_listings,
+    minDurationMonths: row.min_duration_months,
+    maxDurationMonths: row.max_duration_months,
+    freeListingLimit: row.free_listing_limit,
     freeLeadLimit: row.free_lead_limit,
-    freePropertyValidityDays: row.free_property_validity_days,
+    freeValidityDays: row.free_validity_days,
   };
 }
 
@@ -43,9 +43,9 @@ function toOrderSummary(order) {
     id: order.id,
     orderNumber: order.order_number,
     status: order.status,
-    listings: order.listings,
-    months: order.months,
-    baseAmount: order.base_amount,
+    additionalListings: order.additional_listings,
+    durationMonths: order.duration_months,
+    subtotalAmount: order.subtotal_amount,
     gstAmount: order.gst_amount,
     totalAmount: order.total_amount,
     paidAt: order.paid_at,
@@ -55,13 +55,21 @@ function toOrderSummary(order) {
 const invalidChoice = (code, field, message) =>
   new AppError(message, BAD_REQUEST, { code, errors: [message], fields: { [field]: message } });
 
-// Without the custom flag the user can only buy the package's own minimum
-function assertChoiceAllowed(pkg, { listings, months }) {
-  if (pkg.allow_custom_quantity ? listings < pkg.min_listings || listings > pkg.max_listings : listings !== pkg.min_listings) {
-    throw invalidChoice(ERROR_CODES.INVALID_QUANTITY, "listings", `Choose between ${pkg.min_listings} and ${pkg.max_listings} listings`);
+// The admin sets the allowed ranges on the package
+function assertChoiceAllowed(pkg, { additionalListings, durationMonths }) {
+  if (additionalListings < pkg.min_additional_listings || additionalListings > pkg.max_additional_listings) {
+    throw invalidChoice(
+      ERROR_CODES.INVALID_QUANTITY,
+      "additionalListings",
+      `Choose between ${pkg.min_additional_listings} and ${pkg.max_additional_listings} additional listings`
+    );
   }
-  if (pkg.allow_custom_duration ? months < pkg.min_months || months > pkg.max_months : months !== pkg.min_months) {
-    throw invalidChoice(ERROR_CODES.INVALID_DURATION, "months", `Choose between ${pkg.min_months} and ${pkg.max_months} months`);
+  if (durationMonths < pkg.min_duration_months || durationMonths > pkg.max_duration_months) {
+    throw invalidChoice(
+      ERROR_CODES.INVALID_DURATION,
+      "durationMonths",
+      `Choose between ${pkg.min_duration_months} and ${pkg.max_duration_months} months`
+    );
   }
 }
 
@@ -74,13 +82,13 @@ async function loadPurchasablePackage() {
 }
 
 // The price always comes from the stored package, never from the client
-function buildQuote(pkg, { listings, months }, now = new Date()) {
-  assertChoiceAllowed(pkg, { listings, months });
+function buildQuote(pkg, { additionalListings, durationMonths }, now = new Date()) {
+  assertChoiceAllowed(pkg, { additionalListings, durationMonths });
 
   const price = calculatePrice({
-    listings,
-    months,
-    pricePerListingMonth: pkg.price_per_listing_month,
+    additionalListings,
+    durationMonths,
+    basePrice: pkg.base_price,
     gstPercent: Number(pkg.gst_percent),
   });
   if (price.totalAmount < MIN_CHARGE) {
@@ -89,14 +97,18 @@ function buildQuote(pkg, { listings, months }, now = new Date()) {
 
   return {
     packageId: pkg.id,
-    listings,
-    months,
-    pricePerListingMonth: pkg.price_per_listing_month,
+    additionalListings,
+    durationMonths,
+    unitPrice: pkg.base_price,
     gstPercent: Number(pkg.gst_percent),
     ...price,
     startsAt: now,
-    endsAt: addMonths(now, months),
-    benefits: [plural(listings, "Property Listing", "Property Listings"), "Unlimited Leads", `${plural(months, "Month", "Months")} Validity`],
+    expiresAt: addMonths(now, durationMonths),
+    benefits: [
+      `${plural(additionalListings, "Additional Property Listing", "Additional Property Listings")}`,
+      "Unlimited Leads",
+      `${plural(durationMonths, "Month", "Months")} Validity`,
+    ],
   };
 }
 
@@ -105,7 +117,7 @@ function generateOrderNumber(now = new Date()) {
   return `ORD-${formatIstDate(now).replaceAll("-", "")}-${crypto.randomBytes(4).toString("hex").toUpperCase()}`;
 }
 
-// Opens the gateway order for a saved order, shared by every kind of purchase
+// Opens the gateway order for a saved order
 async function startCheckout({ order, user, totalAmount, description }) {
   let gatewayOrder;
   try {
@@ -143,24 +155,28 @@ async function getQuote(input) {
   return buildQuote(await loadPurchasablePackage(), input);
 }
 
-async function createOrder(userId, { listings, months, gstin }) {
+async function createOrder(userId, { additionalListings, durationMonths, gstin }) {
   const now = new Date();
-  const pkg = await loadPurchasablePackage();
-  const quote = buildQuote(pkg, { listings, months }, now);
 
   const user = await repository.findCheckoutUser(userId);
   if (!user) throw new AppError("User not found", NOT_FOUND);
+  if (isSubscriptionExempt(user)) {
+    throw new AppError("Your account has unlimited listings and does not need a subscription.", FORBIDDEN);
+  }
+
+  const pkg = await loadPurchasablePackage();
+  const quote = buildQuote(pkg, { additionalListings, durationMonths }, now);
 
   // Saved first with the package terms of this moment, so later admin edits never change this order
   const order = await repository.insertOrder({
     order_number: generateOrderNumber(now),
     user_id: userId,
     package_id: pkg.id,
-    listings,
-    months,
-    price_per_listing_month: quote.pricePerListingMonth,
+    additional_listings: additionalListings,
+    duration_months: durationMonths,
+    unit_price: quote.unitPrice,
+    subtotal_amount: quote.subtotalAmount,
     gst_percent: quote.gstPercent,
-    base_amount: quote.baseAmount,
     gst_amount: quote.gstAmount,
     total_amount: quote.totalAmount,
     status: ORDER_STATUSES.CREATED,

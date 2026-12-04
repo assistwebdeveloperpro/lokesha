@@ -1,7 +1,7 @@
 const writeRepository = require("../repositories/property-write.repository");
 const { STATUS_TRANSITIONS, ADMIN_STATUS_TRANSITIONS } = require("../constants/property.constants");
 const { AppError } = require("../utils/property.errors");
-const { consumeCredit } = require("../../subscription/services/subscription-credit.service");
+const { activateListingSlot } = require("../../subscription/services/subscription-capacity.service");
 const adminNotifications = require("../../../master/dashboard/admin-notifications/admin-notifications.service");
 
 function assertTransition(from, to, actor = {}) {
@@ -30,9 +30,9 @@ async function changeStatus(trx, { propertyId, from, to, actor, reason, notify =
     reason: reason ?? null,
   });
 
-  // Going live spends a credit in the same transaction, exempt and already-billed listings pass through
+  // Going live assigns the slot, expiry and lead limit in the same transaction, exempt and slotted listings pass through
   if (to === "published") {
-    await consumeCredit(trx, propertyId);
+    await activateListingSlot(trx, propertyId);
   }
 
   // Every way into review tells the admins in the same transaction

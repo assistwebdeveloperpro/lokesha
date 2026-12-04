@@ -4,12 +4,10 @@ jest.mock("../../../../config/db", () => ({
   db: { transaction: jest.fn((callback) => callback(mockTrx)) },
 }));
 jest.mock("../repositories/subscription-expiry.repository");
-jest.mock("../repositories/subscription-ledger.repository");
 jest.mock("../../../user/dashboard/user-notifications/user-notifications.repository");
 jest.mock("../../property/services/property-status.service");
 
 const expiryRepository = require("../repositories/subscription-expiry.repository");
-const ledgerRepository = require("../repositories/subscription-ledger.repository");
 const notificationRepository = require("../../../user/dashboard/user-notifications/user-notifications.repository");
 const { changeStatus } = require("../../property/services/property-status.service");
 const { runExpiry, runReminders } = require("./subscription-expiry.service");
@@ -26,7 +24,7 @@ beforeEach(() => {
 });
 
 describe("runExpiry: subscriptions", () => {
-  const subscription = { id: "sub-1", user_id: "user-1", total_credits: 5, used_credits: 2 };
+  const subscription = { id: "sub-1", user_id: "user-1", additional_listings: 3 };
 
   beforeEach(() => {
     expiryRepository.findExpiredSubscriptionIds.mockResolvedValue(["sub-1"]);
@@ -37,18 +35,11 @@ describe("runExpiry: subscriptions", () => {
     ]);
   });
 
-  it("expires the subscription, loses the unused credits, closes its live properties and tells the user once", async () => {
+  it("expires the subscription, closes every listing it covers and tells the user once", async () => {
     const result = await runExpiry(NOW);
 
     expect(expiryRepository.lockExpiredSubscription).toHaveBeenCalledWith(mockTrx, "sub-1", NOW);
     expect(expiryRepository.markSubscriptionExpired).toHaveBeenCalledWith(mockTrx, "sub-1");
-    expect(ledgerRepository.insertEntry).toHaveBeenCalledWith(mockTrx, {
-      subscriptionId: "sub-1",
-      userId: "user-1",
-      type: "expired",
-      credits: -3,
-      reason: "Subscription ended",
-    });
     expect(changeStatus).toHaveBeenCalledTimes(2);
     expect(changeStatus).toHaveBeenCalledWith(mockTrx, {
       propertyId: "p-1",
@@ -63,15 +54,6 @@ describe("runExpiry: subscriptions", () => {
       expect.objectContaining({ user_id: "user-1", type: "subscription_ended", message: expect.stringContaining("2 properties are now offline") }),
     );
     expect(result).toEqual({ expiredSubscriptions: 1, closedProperties: 0 });
-  });
-
-  it("writes no ledger row when every credit was used", async () => {
-    expiryRepository.lockExpiredSubscription.mockResolvedValue({ ...subscription, used_credits: 5 });
-
-    await runExpiry(NOW);
-
-    expect(ledgerRepository.insertEntry).not.toHaveBeenCalled();
-    expect(expiryRepository.markSubscriptionExpired).toHaveBeenCalled();
   });
 
   it("does nothing for a subscription another run already handled", async () => {
@@ -97,7 +79,7 @@ describe("runExpiry: listings past their own validity", () => {
   });
 
   it("closes a Free listing and tells the owner", async () => {
-    expiryRepository.lockExpiredProperty.mockResolvedValue({ id: "p-1", user_id: "user-1", title: "Sky Heights", subscription_ends_at: null });
+    expiryRepository.lockExpiredProperty.mockResolvedValue({ id: "p-1", user_id: "user-1", title: "Sky Heights", subscription_expires_at: null });
 
     const result = await runExpiry(NOW);
 
@@ -110,7 +92,7 @@ describe("runExpiry: listings past their own validity", () => {
   });
 
   it("closes a paid listing without its own notice, the subscription notice covers it", async () => {
-    expiryRepository.lockExpiredProperty.mockResolvedValue({ id: "p-1", user_id: "user-1", title: "T", subscription_ends_at: NOW });
+    expiryRepository.lockExpiredProperty.mockResolvedValue({ id: "p-1", user_id: "user-1", title: "T", subscription_expires_at: NOW });
 
     await runExpiry(NOW);
 
@@ -130,9 +112,9 @@ describe("runReminders", () => {
   const subscription = (endsInHours, overrides = {}) => ({
     id: "sub-1",
     user_id: "user-1",
-    ends_at: inHours(endsInHours),
-    reminder_7d_sent_at: null,
-    reminder_1d_sent_at: null,
+    expires_at: inHours(endsInHours),
+    expiry_reminder_7d_sent_at: null,
+    expiry_reminder_1d_sent_at: null,
     ...overrides,
   });
 
@@ -166,14 +148,14 @@ describe("runReminders", () => {
   });
 
   it("sends the last-day reminder after the seven day one", async () => {
-    expiryRepository.lockSubscriptionForReminder.mockResolvedValue(subscription(20, { reminder_7d_sent_at: inHours(-100) }));
+    expiryRepository.lockSubscriptionForReminder.mockResolvedValue(subscription(20, { expiry_reminder_7d_sent_at: inHours(-100) }));
 
     await expect(runReminders(NOW)).resolves.toEqual({ remindersSent: 1 });
   });
 
   it.each([
-    ["the seven day one was already sent", subscription(6 * 24, { reminder_7d_sent_at: inHours(-1) })],
-    ["the last-day one was already sent", subscription(20, { reminder_1d_sent_at: inHours(-1) })],
+    ["the seven day one was already sent", subscription(6 * 24, { expiry_reminder_7d_sent_at: inHours(-1) })],
+    ["the last-day one was already sent", subscription(20, { expiry_reminder_1d_sent_at: inHours(-1) })],
     ["the subscription already ended", subscription(-1)],
     ["it ends later than a week", subscription(8 * 24)],
     ["the subscription is gone", undefined],

@@ -25,10 +25,9 @@ const getQuote = respond((req) => service.getQuote(req.body));
 const createOrder = respond((req) => service.createOrder(req.user.id, req.body), 201);
 const verifyPayment = respond((req) => service.verifyPayment(req.user.id, req.params.id, req.body));
 const getOverview = respond((req) => overview.getOverview(req.user.id));
-const getCredits = respond((req) => overview.getCredits(req.user.id));
+const getCapacity = respond((req) => overview.getCapacity(req.user.id));
 const listHistory = respond((req) => overview.listHistory(req.user.id, req.validatedQuery));
 const listPayments = respond((req) => overview.listPayments(req.user.id, req.validatedQuery));
-const listLedger = respond((req) => overview.listLedger(req.user.id, req.validatedQuery));
 const listPropertyUsage = respond((req) => overview.listPropertyUsage(req.user.id, req.validatedQuery));
 const downloadInvoice = invoiceDownload((req) => invoiceService.getInvoiceForUser(req.user.id, req.params.id));
 
@@ -38,10 +37,9 @@ module.exports = {
   createOrder,
   verifyPayment,
   getOverview,
-  getCredits,
+  getCapacity,
   listHistory,
   listPayments,
-  listLedger,
   listPropertyUsage,
   downloadInvoice,
 };

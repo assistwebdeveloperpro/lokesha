@@ -24,20 +24,17 @@ type EditPackageDrawerProps = {
 type NumberField = { field: keyof PackageFormState; label: string };
 
 const FREE_FIELDS: NumberField[] = [
-  { field: "freeCredits", label: "Free listings per user" },
+  { field: "freeListingLimit", label: "Free listings per user" },
   { field: "freeLeadLimit", label: "Leads per listing" },
-  { field: "freePropertyValidityDays", label: "Listing validity (days)" },
+  { field: "freeValidityDays", label: "Listing validity (days)" },
 ];
 
 const LIMIT_FIELDS: NumberField[] = [
-  { field: "minListings", label: "Minimum listings" },
-  { field: "maxListings", label: "Maximum listings" },
-  { field: "minMonths", label: "Minimum months" },
-  { field: "maxMonths", label: "Maximum months" },
+  { field: "minAdditionalListings", label: "Minimum listings" },
+  { field: "maxAdditionalListings", label: "Maximum listings" },
+  { field: "minDurationMonths", label: "Minimum months" },
+  { field: "maxDurationMonths", label: "Maximum months" },
 ];
-
-// The API names the price field differently from the form
-const SERVER_FIELD_TO_FORM: Record<string, keyof PackageFormState> = { pricePerListingMonth: "price" };
 
 const textareaClassName =
   "w-full resize-none rounded-xl border border-slate-200 bg-white px-4 py-3 text-sm font-medium text-slate-900 shadow-sm outline-none transition focus:border-sky-500 focus:ring-2 focus:ring-sky-500/20";
@@ -49,28 +46,6 @@ function Section({ title, description, children }: { title: string; description?
       {description ? <p className="mt-0.5 text-xs text-slate-500">{description}</p> : null}
       <div className="mt-4 space-y-4">{children}</div>
     </section>
-  );
-}
-
-function Toggle({ id, label, checked, onChange }: { id: string; label: string; checked: boolean; onChange: (next: boolean) => void }) {
-  return (
-    <div className="flex items-center justify-between gap-3 rounded-xl border border-slate-100 bg-slate-50 px-4 py-3">
-      <label htmlFor={id} className="text-sm font-medium text-slate-700">
-        {label}
-      </label>
-      <button
-        id={id}
-        type="button"
-        role="switch"
-        aria-checked={checked}
-        onClick={() => onChange(!checked)}
-        className={`relative h-6 w-11 shrink-0 cursor-pointer rounded-full transition ${checked ? "bg-emerald-500" : "bg-slate-300"}`}
-      >
-        <span
-          className={`absolute left-0.5 top-0.5 h-5 w-5 rounded-full bg-white shadow transition-transform ${checked ? "translate-x-5" : ""}`}
-        />
-      </button>
-    </div>
   );
 }
 
@@ -120,7 +95,7 @@ export default function EditPackageDrawer({ pkg, onClose, onSave }: EditPackageD
 
     const serverErrors: PackageFormErrors = {};
     Object.entries(result.fields ?? {}).forEach(([field, message]) => {
-      serverErrors[SERVER_FIELD_TO_FORM[field] ?? (field as keyof PackageFormState)] = message;
+      serverErrors[field as keyof PackageFormState] = message;
     });
     setErrors(serverErrors);
     setSubmitError(result.message);
@@ -300,11 +275,11 @@ export default function EditPackageDrawer({ pkg, onClose, onSave }: EditPackageD
                 ) : null}
               </div>
             </div>
-            {isFree ? <p className="-mt-2 text-xs text-slate-500">The Free package is given to every new user and cannot be deactivated.</p> : null}
+            {isFree ? <p className="-mt-2 text-xs text-slate-500">Every user gets the Free package and it cannot be deactivated.</p> : null}
           </Section>
 
           {isFree ? (
-            <Section title="Free package grant" description="Given once to every new user">
+            <Section title="Free package grant" description="Every user gets these listings for life">
               <div className="grid gap-4 sm:grid-cols-2">{FREE_FIELDS.map(renderNumber)}</div>
             </Section>
           ) : (
@@ -316,9 +291,9 @@ export default function EditPackageDrawer({ pkg, onClose, onSave }: EditPackageD
                     label="Price per listing per month (₹)"
                     type="number"
                     inputMode="decimal"
-                    value={form.price}
-                    onChange={(value) => setField("price", value)}
-                    error={errors.price}
+                    value={form.basePrice}
+                    onChange={(value) => setField("basePrice", value)}
+                    error={errors.basePrice}
                   />
                   {gstInput}
                 </div>
@@ -326,18 +301,6 @@ export default function EditPackageDrawer({ pkg, onClose, onSave }: EditPackageD
 
               <Section title="Purchase limits" description="What a user may choose when buying">
                 <div className="grid gap-4 sm:grid-cols-2">{LIMIT_FIELDS.map(renderNumber)}</div>
-                <Toggle
-                  id="package-custom-quantity"
-                  label="Allow custom number of listings"
-                  checked={form.allowCustomQuantity}
-                  onChange={(next) => setField("allowCustomQuantity", next)}
-                />
-                <Toggle
-                  id="package-custom-duration"
-                  label="Allow custom duration"
-                  checked={form.allowCustomDuration}
-                  onChange={(next) => setField("allowCustomDuration", next)}
-                />
               </Section>
             </>
           )}

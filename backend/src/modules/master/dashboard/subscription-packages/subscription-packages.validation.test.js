@@ -16,17 +16,15 @@ describe("updatePackageSchema", () => {
       benefits: [],
       status: "inactive",
       displayOrder: 2,
-      pricePerListingMonth: 1500,
+      basePrice: 1500,
       gstPercent: 18.5,
-      minListings: 1,
-      maxListings: 50,
-      minMonths: 1,
-      maxMonths: 12,
-      allowCustomQuantity: true,
-      allowCustomDuration: false,
-      freeCredits: 2,
+      minAdditionalListings: 1,
+      maxAdditionalListings: 50,
+      minDurationMonths: 1,
+      maxDurationMonths: 12,
+      freeListingLimit: 2,
       freeLeadLimit: 2,
-      freePropertyValidityDays: 30,
+      freeValidityDays: 30,
     };
 
     expect(updatePackageSchema.validate(body).error).toBeUndefined();
@@ -39,15 +37,14 @@ describe("updatePackageSchema", () => {
   it.each([
     [{ status: "deleted" }],
     [{ name: "" }],
-    [{ pricePerListingMonth: -1 }],
-    [{ pricePerListingMonth: 99.5 }],
+    [{ basePrice: -1 }],
+    [{ basePrice: 99.5 }],
     [{ gstPercent: 101 }],
-    [{ minListings: 0 }],
-    [{ maxMonths: 61 }],
-    [{ freeCredits: 0 }],
-    [{ freePropertyValidityDays: 0 }],
+    [{ minAdditionalListings: 0 }],
+    [{ maxDurationMonths: 61 }],
+    [{ freeListingLimit: 0 }],
+    [{ freeValidityDays: 0 }],
     [{ benefits: Array(11).fill("x") }],
-    [{ allowCustomQuantity: "maybe" }],
   ])("rejects %j", (body) => {
     expect(updatePackageSchema.validate(body).error).toBeDefined();
   });

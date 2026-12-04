@@ -35,19 +35,18 @@ const formatRange =(min: number, max: number, unit: string) =>
 function getStats(pkg: SubscriptionPackage): Stat[] {
   if (pkg.code === "free") {
     return [
-      { label: "Free listings", value: String(pkg.freeCredits ?? 0), Icon: Gift },
+      { label: "Free listings", value: String(pkg.freeListingLimit ?? 0), hint: "Per user, for life", Icon: Gift },
       { label: "Leads per listing", value: String(pkg.freeLeadLimit ?? 0), Icon: Users },
-      { label: "Listing validity", value: `${pkg.freePropertyValidityDays ?? 0} days`, Icon: Clock },
+      { label: "Listing validity", value: `${pkg.freeValidityDays ?? 0} days`, Icon: Clock },
       { label: "Price", value: "Free", hint: "No payment needed", Icon: IndianRupee },
     ];
   }
 
-  const customOptions = [pkg.allowCustomQuantity && "Quantity", pkg.allowCustomDuration && "Duration"].filter(Boolean);
   return [
-    { label: "Per listing per month", value: formatRupees(pkg.pricePerListingMonth), hint: `+ ${pkg.gstPercent}% GST`, Icon: IndianRupee },
-    { label: "Listings", value: formatRange(pkg.minListings, pkg.maxListings, "listings"), Icon: Layers },
-    { label: "Duration", value: formatRange(pkg.minMonths, pkg.maxMonths, "months"), Icon: CalendarDays },
-    { label: "Custom choice", value: customOptions.length ? customOptions.join(" & ") : "Fixed", Icon: Users },
+    { label: "Per listing per month", value: formatRupees(pkg.basePrice), hint: `+ ${pkg.gstPercent}% GST`, Icon: IndianRupee },
+    { label: "Additional listings", value: formatRange(pkg.minAdditionalListings, pkg.maxAdditionalListings, "listings"), Icon: Layers },
+    { label: "Duration", value: formatRange(pkg.minDurationMonths, pkg.maxDurationMonths, "months"), Icon: CalendarDays },
+    { label: "Leads", value: "Unlimited", hint: "On every listing", Icon: Users },
   ];
 }
 

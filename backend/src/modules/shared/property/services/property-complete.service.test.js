@@ -7,17 +7,17 @@ jest.mock("../repositories/property-draft.repository");
 jest.mock("../repositories/property-write.repository");
 jest.mock("./property-files.service");
 jest.mock("../../../master/dashboard/admin-notifications/admin-notifications.service");
-jest.mock("../../subscription/services/subscription-credit.service");
+jest.mock("../../subscription/services/subscription-capacity.service");
 
 const { db } = require("../../../../config/db");
-const { assertCanSubmit } = require("../../subscription/services/subscription-credit.service");
+const { assertCanSubmit } = require("../../subscription/services/subscription-capacity.service");
 const draftRepository = require("../repositories/property-draft.repository");
 const writeRepository = require("../repositories/property-write.repository");
 const filesService = require("./property-files.service");
 const { completeDraft } = require("./property-complete.service");
 
 const DRAFT_ID = "3f2b8a52-6c5e-4d0e-9f53-0a1c2d3e4f50";
-const user = { id: "user-1", role: "agent" };
+const user = { id: "user-1", role: "buyer_owner_tenant" };
 
 const buildPayload = () => ({
   listingType: "sale",
@@ -64,7 +64,7 @@ describe("completeDraft", () => {
     const propertyRow = writeRepository.insertProperty.mock.calls[0][1];
     expect(propertyRow).toMatchObject({
       user_id: "user-1",
-      listed_by: "agent",
+      listed_by: "buyer_owner_tenant",
       property_type: "residential",
       property_sub_type_id: "st-1",
       title: "3 BHK Flat/Apartment in Vesu",
@@ -98,20 +98,20 @@ describe("completeDraft", () => {
     );
   });
 
-  it("checks the credits for every listing before saving a submission", async () => {
+  it("checks the slots for every listing before saving a submission", async () => {
     await completeDraft(user, DRAFT_ID, { payload: buildPayload(), submit: true });
 
     expect(assertCanSubmit).toHaveBeenCalledWith(mockTrx, user, 1);
   });
 
-  it("skips the credit check when only saving", async () => {
+  it("skips the slot check when only saving", async () => {
     await completeDraft(user, DRAFT_ID, { payload: buildPayload(), submit: false });
 
     expect(assertCanSubmit).not.toHaveBeenCalled();
   });
 
-  it("saves nothing and keeps the draft when the credits fall short", async () => {
-    assertCanSubmit.mockRejectedValueOnce(Object.assign(new Error("no credits"), { statusCode: 402 }));
+  it("saves nothing and keeps the draft when the slots fall short", async () => {
+    assertCanSubmit.mockRejectedValueOnce(Object.assign(new Error("no slots"), { statusCode: 402 }));
 
     await expect(completeDraft(user, DRAFT_ID, { payload: buildPayload(), submit: true })).rejects.toMatchObject({
       statusCode: 402,

@@ -1,7 +1,7 @@
 const { db } = require("../../../../config/db");
 
 const ACTIONS_TABLE = "subscription_admin_actions";
-const SUBSCRIPTIONS_TABLE = "user_subscriptions";
+const SUBSCRIPTIONS_TABLE = "subscriptions";
 
 const runInTransaction = (callback) => db.transaction(callback);
 
@@ -41,9 +41,13 @@ async function findOrder(id) {
   return db("subscription_orders").where({ id }).first();
 }
 
+async function findSubscription(id) {
+  return db(SUBSCRIPTIONS_TABLE).where({ id }).first("id", "user_id");
+}
+
 // Taken before the subscription lock, the same order an approval uses, so the two can never wait on each other
-async function lockSubscriptionProperties(trx, subscriptionId) {
-  await trx("properties").where({ subscription_id: subscriptionId }).orderBy("id", "asc").forUpdate().select("id");
+async function lockUserProperties(trx, userId) {
+  await trx("properties").where({ user_id: userId }).orderBy("id", "asc").forUpdate().select("id");
 }
 
 // Locks the row, so a purchase, an extension and a refund of one subscription run one after the other
@@ -55,19 +59,19 @@ async function findSubscriptionByOrderForUpdate(trx, orderId) {
   return trx(SUBSCRIPTIONS_TABLE).where({ order_id: orderId }).forUpdate().first();
 }
 
-// The reminders are cleared, so the new end date gets its own 7 day and last day notices
-async function updateSubscriptionEnd(trx, id, endsAt) {
-  await trx(SUBSCRIPTIONS_TABLE)
-    .where({ id })
-    .update({ ends_at: endsAt, reminder_7d_sent_at: null, reminder_1d_sent_at: null, updated_at: trx.fn.now() });
+// All live listings of the user share the one expiry
+async function extendListingsExpiry(trx, userId, expiresAt, now) {
+  return trx("properties")
+    .where({ user_id: userId })
+    .whereNotNull("slot_type")
+    .whereIn("status", ["published", "pending"])
+    .andWhere("expires_at", ">", now)
+    .update({ expires_at: expiresAt });
 }
 
-// Listings of a subscription are valid until its end date, so they move with it
-async function extendPropertyExpiry(trx, subscriptionId, endsAt) {
-  await trx("properties")
-    .where({ subscription_id: subscriptionId })
-    .whereNotNull("expires_at")
-    .update({ expires_at: endsAt });
+async function countCoveredListings(trx, subscriptionId) {
+  const [{ count }] = await trx("properties").where({ subscription_id: subscriptionId, status: "published" }).count("id as count");
+  return Number(count);
 }
 
 async function markSubscriptionRefunded(trx, id) {
@@ -81,10 +85,11 @@ module.exports = {
   countActions,
   findUser,
   findOrder,
-  lockSubscriptionProperties,
+  findSubscription,
+  lockUserProperties,
   findSubscriptionForUpdate,
   findSubscriptionByOrderForUpdate,
-  updateSubscriptionEnd,
-  extendPropertyExpiry,
+  extendListingsExpiry,
+  countCoveredListings,
   markSubscriptionRefunded,
 };

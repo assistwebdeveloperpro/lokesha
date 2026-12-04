@@ -1,6 +1,5 @@
 const { db } = require("../../../../config/db");
 const expiryRepository = require("../repositories/subscription-expiry.repository");
-const ledgerRepository = require("../repositories/subscription-ledger.repository");
 const notificationRepository = require("../../../user/dashboard/user-notifications/user-notifications.repository");
 const {
   subscriptionEndingSoon,
@@ -9,7 +8,6 @@ const {
 } = require("../../../user/dashboard/user-notifications/user-notifications.templates");
 const { changeStatus } = require("../../property/services/property-status.service");
 const { addDays, daysRemaining } = require("../utils/subscription-dates.util");
-const { LEDGER_TYPES } = require("../constants/subscription.constants");
 
 const BATCH_SIZE = 100;
 const DAY_MS = 24 * 60 * 60 * 1000;
@@ -34,24 +32,13 @@ async function processEach(ids, action, label) {
   return done;
 }
 
-// Unused credits are lost, properties go offline, leads and history stay
+// Every listing it covers goes offline together, property data, images and leads stay
 async function expireSubscription(id, now) {
   return db.transaction(async (trx) => {
     const subscription = await expiryRepository.lockExpiredSubscription(trx, id, now);
     if (!subscription) return false;
 
     await expiryRepository.markSubscriptionExpired(trx, id);
-
-    const unused = subscription.total_credits - subscription.used_credits;
-    if (unused > 0) {
-      await ledgerRepository.insertEntry(trx, {
-        subscriptionId: id,
-        userId: subscription.user_id,
-        type: LEDGER_TYPES.EXPIRED,
-        credits: -unused,
-        reason: SUBSCRIPTION_ENDED_REASON,
-      });
-    }
 
     const liveProperties = await expiryRepository.findLivePropertiesOfSubscription(trx, id);
     for (const property of liveProperties) {
@@ -66,15 +53,15 @@ async function expireSubscription(id, now) {
   });
 }
 
-// Free listings have no subscription end date, so their own validity closes them
+// Free listings are not tied to a subscription, so their own 30 day validity closes them
 async function expireProperty(id, now) {
   return db.transaction(async (trx) => {
     const property = await expiryRepository.lockExpiredProperty(trx, id, now);
     if (!property) return false;
 
     await closeProperty(trx, property, VALIDITY_ENDED_REASON);
-    // A paid listing is covered by the one "subscription ended" notice
-    if (!property.subscription_ends_at) {
+    // A covered listing is part of the one "subscription ended" notice
+    if (!property.subscription_expires_at) {
       await notificationRepository.insertNotification(
         trx,
         propertyExpired({ userId: property.user_id, propertyId: property.id, title: property.title })
@@ -100,14 +87,14 @@ async function sendReminder(id, now) {
     const subscription = await expiryRepository.lockSubscriptionForReminder(trx, id);
     if (!subscription) return false;
 
-    const endsAt = new Date(subscription.ends_at);
-    const timeLeft = endsAt.getTime() - now.getTime();
+    const expiresAt = new Date(subscription.expires_at);
+    const timeLeft = expiresAt.getTime() - now.getTime();
     if (timeLeft <= 0 || timeLeft > FIRST_REMINDER_DAYS * DAY_MS) return false;
 
     const isFinalDay = timeLeft <= DAY_MS;
-    if (isFinalDay ? subscription.reminder_1d_sent_at : subscription.reminder_7d_sent_at) return false;
+    if (isFinalDay ? subscription.expiry_reminder_1d_sent_at : subscription.expiry_reminder_7d_sent_at) return false;
 
-    const daysLeft = isFinalDay ? 1 : daysRemaining(endsAt, now);
+    const daysLeft = isFinalDay ? 1 : daysRemaining(expiresAt, now);
     await notificationRepository.insertNotification(trx, subscriptionEndingSoon({ userId: subscription.user_id, daysLeft }));
     await expiryRepository.markRemindersSent(trx, id, { sevenDay: true, oneDay: isFinalDay });
     return true;

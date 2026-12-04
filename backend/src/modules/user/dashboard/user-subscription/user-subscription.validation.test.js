@@ -18,25 +18,28 @@ describe("pagingQuerySchema", () => {
 
 describe("quoteSchema", () => {
   it("accepts whole listings and months, converting numeric text", () => {
-    expect(quoteSchema.validate({ listings: "2", months: 3 }).value).toEqual({ listings: 2, months: 3 });
+    expect(quoteSchema.validate({ additionalListings: "2", durationMonths: 3 }).value).toEqual({
+      additionalListings: 2,
+      durationMonths: 3,
+    });
   });
 
   it.each([
     [{}],
-    [{ listings: 1 }],
-    [{ months: 1 }],
-    [{ listings: 0, months: 1 }],
-    [{ listings: 1, months: 0 }],
-    [{ listings: 1.5, months: 1 }],
-    [{ listings: 1001, months: 1 }],
-    [{ listings: 1, months: 61 }],
+    [{ additionalListings: 1 }],
+    [{ durationMonths: 1 }],
+    [{ additionalListings: 0, durationMonths: 1 }],
+    [{ additionalListings: 1, durationMonths: 0 }],
+    [{ additionalListings: 1.5, durationMonths: 1 }],
+    [{ additionalListings: 1001, durationMonths: 1 }],
+    [{ additionalListings: 1, durationMonths: 61 }],
   ])("rejects %j", (body) => {
     expect(quoteSchema.validate(body).error).toBeDefined();
   });
 });
 
 describe("createOrderSchema", () => {
-  const base = { listings: 2, months: 2 };
+  const base = { additionalListings: 2, durationMonths: 2 };
 
   it("accepts an order without a GSTIN or with an empty one", () => {
     expect(createOrderSchema.validate(base).error).toBeUndefined();

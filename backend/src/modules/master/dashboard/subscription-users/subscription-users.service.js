@@ -1,5 +1,6 @@
 const repository = require("./subscription-users.repository");
 const overview = require("../../../user/dashboard/user-subscription/user-subscription-overview.service");
+const { PACKAGE_CODES } = require("../../../shared/subscription/constants/subscription.constants");
 const { AppError } = require("../../../shared/property/utils/property.errors");
 
 const NOT_FOUND = 404;
@@ -10,11 +11,10 @@ function toUserRow(row) {
     name: row.name,
     mobile: row.mobile_number,
     email: row.email,
-    packages: row.package_codes,
-    creditsBought: row.credits_bought,
-    creditsUsed: row.credits_used,
+    package: row.has_active ? PACKAGE_CODES.STANDARD : PACKAGE_CODES.FREE,
+    additionalListings: row.additional_listings,
     startsAt: row.first_start,
-    endsAt: row.last_end,
+    expiresAt: row.active_expires_at,
     amountPaid: Number(row.amount_paid ?? 0),
     paymentStatus: row.payment_status ?? null,
     hasActiveSubscription: row.has_active,
@@ -51,6 +51,6 @@ const listFor = (load) => async (userId, paging) => {
 
 const listUserHistory = listFor((userId, paging) => overview.listHistory(userId, paging));
 const listUserPayments = listFor((userId, paging) => overview.listPayments(userId, paging));
-const listUserLedger = listFor((userId, paging) => overview.listLedger(userId, paging));
+const listUserProperties = listFor((userId, paging) => overview.listPropertyUsage(userId, paging));
 
-module.exports = { listUsers, getUserDetail, listUserHistory, listUserPayments, listUserLedger };
+module.exports = { listUsers, getUserDetail, listUserHistory, listUserPayments, listUserProperties };

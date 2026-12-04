@@ -18,17 +18,15 @@ export type PackageFormState = {
   benefits: string[];
   status: SubscriptionPackageStatus;
   displayOrder: string;
-  price: string;
+  basePrice: string;
   gstPercent: string;
-  minListings: string;
-  maxListings: string;
-  minMonths: string;
-  maxMonths: string;
-  allowCustomQuantity: boolean;
-  allowCustomDuration: boolean;
-  freeCredits: string;
+  minAdditionalListings: string;
+  maxAdditionalListings: string;
+  minDurationMonths: string;
+  maxDurationMonths: string;
+  freeListingLimit: string;
   freeLeadLimit: string;
-  freePropertyValidityDays: string;
+  freeValidityDays: string;
 };
 
 export type PackageFormErrors = Partial<Record<keyof PackageFormState, string>>;
@@ -65,17 +63,15 @@ export function toFormState(pkg: SubscriptionPackage): PackageFormState {
     benefits: [...pkg.benefits],
     status: pkg.status,
     displayOrder: String(pkg.displayOrder),
-    price: formatRupeesInput(pkg.pricePerListingMonth),
+    basePrice: formatRupeesInput(pkg.basePrice),
     gstPercent: String(pkg.gstPercent),
-    minListings: String(pkg.minListings),
-    maxListings: String(pkg.maxListings),
-    minMonths: String(pkg.minMonths),
-    maxMonths: String(pkg.maxMonths),
-    allowCustomQuantity: pkg.allowCustomQuantity,
-    allowCustomDuration: pkg.allowCustomDuration,
-    freeCredits: toText(pkg.freeCredits),
+    minAdditionalListings: String(pkg.minAdditionalListings),
+    maxAdditionalListings: String(pkg.maxAdditionalListings),
+    minDurationMonths: String(pkg.minDurationMonths),
+    maxDurationMonths: String(pkg.maxDurationMonths),
+    freeListingLimit: toText(pkg.freeListingLimit),
     freeLeadLimit: toText(pkg.freeLeadLimit),
-    freePropertyValidityDays: toText(pkg.freePropertyValidityDays),
+    freeValidityDays: toText(pkg.freeValidityDays),
   };
 }
 
@@ -84,16 +80,16 @@ type IntegerRule = { field: keyof PackageFormState; label: string; min: number; 
 const COMMON_RULES: IntegerRule[] = [{ field: "displayOrder", label: "Display order", min: 0, max: 1000 }];
 
 const FREE_RULES: IntegerRule[] = [
-  { field: "freeCredits", label: "Free listings", min: 1, max: 1000 },
+  { field: "freeListingLimit", label: "Free listings", min: 1, max: 1000 },
   { field: "freeLeadLimit", label: "Lead limit", min: 1, max: 1000 },
-  { field: "freePropertyValidityDays", label: "Listing validity", min: 1, max: 3650 },
+  { field: "freeValidityDays", label: "Listing validity", min: 1, max: 3650 },
 ];
 
 const STANDARD_RULES: IntegerRule[] = [
-  { field: "minListings", label: "Minimum listings", min: 1, max: 1000 },
-  { field: "maxListings", label: "Maximum listings", min: 1, max: 1000 },
-  { field: "minMonths", label: "Minimum months", min: 1, max: 60 },
-  { field: "maxMonths", label: "Maximum months", min: 1, max: 60 },
+  { field: "minAdditionalListings", label: "Minimum listings", min: 1, max: 1000 },
+  { field: "maxAdditionalListings", label: "Maximum listings", min: 1, max: 1000 },
+  { field: "minDurationMonths", label: "Minimum months", min: 1, max: 60 },
+  { field: "maxDurationMonths", label: "Maximum months", min: 1, max: 60 },
 ];
 
 const RULES_BY_CODE: Record<SubscriptionPackageCode, IntegerRule[]> = {
@@ -131,14 +127,14 @@ export function validatePackageForm(form: PackageFormState, code: SubscriptionPa
 
   if (code === "free") return errors;
 
-  const price = parseRupees(form.price);
-  if (price === null || price < 0 || price > MAX_PRICE) errors.price = PRICE_ERROR;
+  const price = parseRupees(form.basePrice);
+  if (price === null || price < 0 || price > MAX_PRICE) errors.basePrice = PRICE_ERROR;
 
   const gst = parseNumber(form.gstPercent);
   if (gst === null || gst < 0 || gst > 100) errors.gstPercent = "GST must be from 0 to 100";
 
-  checkRange(errors, form, "minListings", "maxListings", "listings");
-  checkRange(errors, form, "minMonths", "maxMonths", "months");
+  checkRange(errors, form, "minAdditionalListings", "maxAdditionalListings", "listings");
+  checkRange(errors, form, "minDurationMonths", "maxDurationMonths", "months");
 
   return errors;
 }
@@ -149,21 +145,19 @@ const isSame = (left: unknown, right: unknown) => JSON.stringify(left) === JSON.
 const getPackageSettings = (code: SubscriptionPackageCode, form: PackageFormState): UpdateSubscriptionPackageInput => {
   if (code === "free") {
     return {
-      freeCredits: Number(form.freeCredits),
+      freeListingLimit: Number(form.freeListingLimit),
       freeLeadLimit: Number(form.freeLeadLimit),
-      freePropertyValidityDays: Number(form.freePropertyValidityDays),
+      freeValidityDays: Number(form.freeValidityDays),
     };
   }
 
   return {
-    pricePerListingMonth: parseRupees(form.price) ?? 0,
+    basePrice: parseRupees(form.basePrice) ?? 0,
     gstPercent: Number(form.gstPercent),
-    minListings: Number(form.minListings),
-    maxListings: Number(form.maxListings),
-    minMonths: Number(form.minMonths),
-    maxMonths: Number(form.maxMonths),
-    allowCustomQuantity: form.allowCustomQuantity,
-    allowCustomDuration: form.allowCustomDuration,
+    minAdditionalListings: Number(form.minAdditionalListings),
+    maxAdditionalListings: Number(form.maxAdditionalListings),
+    minDurationMonths: Number(form.minDurationMonths),
+    maxDurationMonths: Number(form.maxDurationMonths),
   };
 };
 
@@ -190,26 +184,24 @@ const FIELD_LABELS: Record<string, string> = {
   benefits: "Benefit points",
   status: "Status",
   displayOrder: "Display order",
-  pricePerListingMonth: "Price per listing per month",
+  basePrice: "Price per listing per month",
   gstPercent: "GST",
-  minListings: "Minimum listings",
-  maxListings: "Maximum listings",
-  minMonths: "Minimum months",
-  maxMonths: "Maximum months",
-  allowCustomQuantity: "Custom quantity",
-  allowCustomDuration: "Custom duration",
-  freeCredits: "Free listings",
+  minAdditionalListings: "Minimum listings",
+  maxAdditionalListings: "Maximum listings",
+  minDurationMonths: "Minimum months",
+  maxDurationMonths: "Maximum months",
+  freeListingLimit: "Free listings",
   freeLeadLimit: "Lead limit per listing",
-  freePropertyValidityDays: "Listing validity",
+  freeValidityDays: "Listing validity",
 };
 
 export const getFieldLabel = (field: string) => FIELD_LABELS[field] ?? field;
 
 export function formatChangeValue(field: string, value: unknown): string {
   if (value === null || value === undefined || value === "") return "—";
-  if (field === "pricePerListingMonth") return formatRupees(Number(value));
+  if (field === "basePrice") return formatRupees(Number(value));
   if (field === "gstPercent") return `${value}%`;
-  if (field === "freePropertyValidityDays") return `${value} days`;
+  if (field === "freeValidityDays") return `${value} days`;
   if (typeof value === "boolean") return value ? "Yes" : "No";
   if (Array.isArray(value)) return value.length ? value.join(" • ") : "—";
   if (field === "status") return String(value).charAt(0).toUpperCase() + String(value).slice(1);

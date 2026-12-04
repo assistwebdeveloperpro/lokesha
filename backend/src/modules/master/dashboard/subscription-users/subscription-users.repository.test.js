@@ -6,10 +6,10 @@ const { buildUsersQuery } = require("./subscription-users.repository");
 const compile = (filters = {}) => buildUsersQuery(filters).select("u.id").toSQL().toNative();
 
 describe("buildUsersQuery", () => {
-  it("lists users who have subscriptions and leaves out Lokesha staff", () => {
+  it("lists every user, with or without a subscription, and leaves out Lokesha staff", () => {
     const { sql, bindings } = compile();
 
-    expect(sql).toContain('from "users" as "u" inner join (select "s"."user_id"');
+    expect(sql).toContain('from "users" as "u" left join (select "s"."user_id"');
     expect(sql).toContain('group by "s"."user_id"');
     expect(sql).toContain('left join (select "user_id", sum(total_amount)::bigint as amount_paid from "subscription_orders" where "status" = $');
     expect(sql).toContain('select distinct on ("user_id") "user_id", "status" from "subscription_orders" order by "user_id" asc, "created_at" desc');
@@ -17,11 +17,16 @@ describe("buildUsersQuery", () => {
     expect(bindings).toContain("lokesha_staff");
   });
 
-  it("filters by package", () => {
+  it("lists users without a subscription as Free", () => {
+    expect(compile({}).sql).toContain('left join (select "s"."user_id"');
+    expect(compile({ package: "free" }).sql).toContain('"t"."has_active" is null or "t"."has_active" = $');
+  });
+
+  it("filters Standard by an active subscription", () => {
     const { sql, bindings } = compile({ package: "standard" });
 
-    expect(sql).toMatch(/\$\d+ = any\(t\.package_codes\)/);
-    expect(bindings).toContain("standard");
+    expect(sql).toContain('"t"."has_active" = $');
+    expect(bindings).toContain(true);
   });
 
   it("filters active by the live flag and other statuses by the status list", () => {

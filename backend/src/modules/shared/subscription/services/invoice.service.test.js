@@ -11,17 +11,17 @@ const ORDER = {
   order_number: "ORD-20261120-AAAA1111",
   user_id: "user-1",
   user_gstin: "24AAACC1206D1ZM",
-  listings: 2,
-  months: 3,
-  price_per_listing_month: 100000,
+  additional_listings: 2,
+  duration_months: 3,
+  unit_price: 100000,
   gst_percent: "18.00",
-  base_amount: 600000,
+  subtotal_amount: 600000,
   gst_amount: 108000,
   total_amount: 708000,
   razorpay_order_id: "order_rzp_1",
   paid_at: ISSUED_AT,
 };
-const SUBSCRIPTION = { starts_at: ISSUED_AT, ends_at: new Date("2027-02-20T10:00:00.000Z") };
+const SUBSCRIPTION = { starts_at: ISSUED_AT, expires_at: new Date("2027-02-20T10:00:00.000Z") };
 const PAYMENT = { id: "pay_1" };
 const SETTINGS = { legal_name: "Lokesha Pvt Ltd", address: "Surat, Gujarat", gstin: "24AAACL0000A1Z5", sac_code: "998314", invoice_prefix: "LOK" };
 
@@ -55,13 +55,13 @@ describe("createInvoiceForOrder", () => {
       invoice: { number: "LOK/2026-27/000123", type: "invoice", issuedAt: "2026-11-20T10:00:00.000Z", orderNumber: "ORD-20261120-AAAA1111" },
       lineItem: {
         description: "Standard package subscription",
-        listings: 2,
-        months: 3,
-        pricePerListingMonth: 100000,
+        additionalListings: 2,
+        durationMonths: 3,
+        unitPrice: 100000,
         startsAt: "2026-11-20T10:00:00.000Z",
-        endsAt: "2027-02-20T10:00:00.000Z",
+        expiresAt: "2027-02-20T10:00:00.000Z",
       },
-      amounts: { baseAmount: 600000, gstPercent: 18, gstAmount: 108000, totalAmount: 708000 },
+      amounts: { subtotalAmount: 600000, gstPercent: 18, gstAmount: 108000, totalAmount: 708000 },
       payment: { razorpayPaymentId: "pay_1", razorpayOrderId: "order_rzp_1", paidAt: "2026-11-20T10:00:00.000Z" },
     });
   });

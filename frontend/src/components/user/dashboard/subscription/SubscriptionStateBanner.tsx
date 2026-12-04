@@ -25,7 +25,7 @@ function getNoticeBanner(notice: PaymentNotice): Banner {
       key: "pending",
       Icon: Clock,
       title: "Payment is being confirmed",
-      text: `Order ${notice.orderNumber} is waiting for the bank. Your credits appear here as soon as it is confirmed.`,
+      text: `Order ${notice.orderNumber} is waiting for the bank. Your listings appear here as soon as it is confirmed.`,
       className: TONES.warning,
       showBuyLink: false,
     };
@@ -42,44 +42,49 @@ function getNoticeBanner(notice: PaymentNotice): Banner {
 }
 
 function getStateBanner({ summary }: SubscriptionOverview): Banner {
-  switch (summary.state) {
-    case "active":
-      return {
-        key: "active",
-        Icon: CheckCircle2,
-        title: "Your subscription is active",
-        text: `You can publish ${plural(summary.submittableCredits, "more property", "more properties")} right now.`,
-        className: TONES.success,
-        showBuyLink: false,
-      };
-    case "low":
-      return {
-        key: "low",
-        Icon: AlertTriangle,
-        title: "You are running low on credits",
-        text: `Only ${plural(summary.remainingCredits, "listing credit")} left. Buy the Standard package so your next property is not held up.`,
-        className: TONES.warning,
-        showBuyLink: true,
-      };
-    case "ended":
-      return {
-        key: "ended",
-        Icon: XCircle,
-        title: "You have no listing credits left",
-        text: "Buy the Standard package to publish more properties. Your existing properties and leads are safe.",
-        className: TONES.danger,
-        showBuyLink: true,
-      };
-    default:
-      return {
-        key: "none",
-        Icon: Info,
-        title: "No active package",
-        text: "Buy the Standard package to start publishing properties.",
-        className: TONES.info,
-        showBuyLink: true,
-      };
+  const hasRoom = summary.remainingListings > 0;
+
+  if (summary.state === "ended") {
+    return {
+      key: "ended",
+      Icon: XCircle,
+      title: "Your subscription has ended",
+      text: "Your listings from that plan have expired. Buy the Standard package to publish again. Your properties and leads are safe.",
+      className: TONES.danger,
+      showBuyLink: true,
+    };
   }
+
+  if (!hasRoom) {
+    return {
+      key: "full",
+      Icon: AlertTriangle,
+      title: "You have used all your listings",
+      text: "Buy the Standard package to publish more properties.",
+      className: TONES.warning,
+      showBuyLink: true,
+    };
+  }
+
+  if (summary.state === "active") {
+    return {
+      key: "active",
+      Icon: CheckCircle2,
+      title: "Your subscription is active",
+      text: `You can publish ${plural(summary.remainingListings, "more property", "more properties")} right now.`,
+      className: TONES.success,
+      showBuyLink: false,
+    };
+  }
+
+  return {
+    key: "free",
+    Icon: Info,
+    title: "You are on the Free package",
+    text: `You can publish ${plural(summary.remainingListings, "more property", "more properties")} for free. Buy the Standard package for more listings and unlimited leads.`,
+    className: TONES.info,
+    showBuyLink: true,
+  };
 }
 
 function BannerCard({ banner }: { banner: Banner }) {

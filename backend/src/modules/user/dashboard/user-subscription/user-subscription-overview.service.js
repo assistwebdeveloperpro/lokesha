@@ -1,20 +1,19 @@
 const repository = require("./user-subscription-overview.repository");
+const { db } = require("../../../../config/db");
+const { getCapacitySummary } = require("../../../shared/subscription/services/subscription-capacity.service");
 const { daysRemaining } = require("../../../shared/subscription/utils/subscription-dates.util");
-const {
-  ORDER_STATUSES,
-  LOW_CREDIT_THRESHOLD,
-  PAYMENT_NOTICE_HOURS,
-} = require("../../../shared/subscription/constants/subscription.constants");
+const { ORDER_STATUSES, PAYMENT_NOTICE_HOURS } = require("../../../shared/subscription/constants/subscription.constants");
 
 const HOUR_MS = 60 * 60 * 1000;
 const NOTICE_STATUSES = [ORDER_STATUSES.PENDING, ORDER_STATUSES.FAILED];
 
-const STATES = { ACTIVE: "active", LOW: "low", ENDED: "ended", NONE: "none" };
+// free: never bought, active: at least one running subscription, ended: bought before, none running now
+const STATES = { FREE: "free", ACTIVE: "active", ENDED: "ended" };
 
 const pageOf = (items, total, { page, limit }) => ({ items, page, limit, total });
 
 function toSubscription(row, now) {
-  const endsAt = row.ends_at ? new Date(row.ends_at) : null;
+  const expiresAt = new Date(row.expires_at);
 
   return {
     id: row.id,
@@ -23,13 +22,13 @@ function toSubscription(row, now) {
     packageTitle: row.package_title || row.package_name,
     source: row.source,
     status: row.status,
-    totalCredits: row.total_credits,
-    usedCredits: row.used_credits,
-    remainingCredits: row.total_credits - row.used_credits,
-    leadLimit: row.lead_limit,
+    additionalListings: row.additional_listings,
+    durationMonths: row.duration_months,
+    unitPrice: row.unit_price,
+    totalAmount: row.total_amount,
     startsAt: row.starts_at,
-    endsAt: row.ends_at,
-    daysLeft: endsAt ? daysRemaining(endsAt, now) : null,
+    expiresAt: row.expires_at,
+    daysLeft: daysRemaining(expiresAt, now),
   };
 }
 
@@ -38,11 +37,11 @@ function toOrder(row) {
     id: row.id,
     orderNumber: row.order_number,
     status: row.status,
-    listings: row.listings,
-    months: row.months,
-    pricePerListingMonth: row.price_per_listing_month,
+    additionalListings: row.additional_listings,
+    durationMonths: row.duration_months,
+    unitPrice: row.unit_price,
     gstPercent: Number(row.gst_percent),
-    baseAmount: row.base_amount,
+    subtotalAmount: row.subtotal_amount,
     gstAmount: row.gst_amount,
     totalAmount: row.total_amount,
     failureReason: row.failure_reason,
@@ -51,17 +50,6 @@ function toOrder(row) {
     invoice: row.invoice_id ? { id: row.invoice_id, number: row.invoice_number } : null,
   };
 }
-
-const toLedgerEntry = (row) => ({
-  id: row.id,
-  type: row.type,
-  credits: row.credits,
-  step: Number(row.step_no),
-  balanceAfter: Number(row.balance_after),
-  reason: row.reason,
-  createdAt: row.created_at,
-  property: row.property_id ? { id: row.property_id, title: row.property_title, listingNumber: Number(row.listing_number) } : null,
-});
 
 function toPropertyUsage(row) {
   const leadsReceived = Number(row.leads_count);
@@ -72,6 +60,7 @@ function toPropertyUsage(row) {
     title: row.project_name || row.title,
     listingNumber: Number(row.listing_number),
     status: row.status,
+    slotType: row.slot_type,
     leadLimit,
     leadsReceived,
     isLimitReached: leadLimit !== null && leadsReceived >= leadLimit,
@@ -87,47 +76,45 @@ function toNotice(order, now) {
   return { type: order.status, orderId: order.id, orderNumber: order.order_number, createdAt: order.created_at };
 }
 
-function resolveState(remaining, hasHistory) {
-  if (remaining > LOW_CREDIT_THRESHOLD) return STATES.ACTIVE;
-  if (remaining > 0) return STATES.LOW;
-  return hasHistory ? STATES.ENDED : STATES.NONE;
+const resolveState = (hasActive, hasHistory) => {
+  if (hasActive) return STATES.ACTIVE;
+  return hasHistory ? STATES.ENDED : STATES.FREE;
+};
+
+function toCapacity(summary) {
+  return {
+    freeListingLimit: summary.free.listingLimit,
+    freeListingsUsed: summary.freeUsed,
+    freeLeadLimit: summary.free.leadLimit,
+    freeValidityDays: summary.free.validityDays,
+    additionalListings: summary.subscriptions.reduce((sum, item) => sum + item.additional_listings, 0),
+    totalListingLimit: summary.capacity,
+    activeListings: summary.activeListings,
+    remainingListings: summary.remaining,
+  };
 }
 
-async function loadCredits(userId, now) {
-  const [current, reserved] = await Promise.all([repository.findCurrentSubscriptions(userId, now), repository.countReservedProperties(userId, now)]);
-  const available = current.reduce((sum, row) => sum + row.total_credits - row.used_credits, 0);
-
-  return { current, available, reserved, submittable: Math.max(0, available - reserved) };
-}
-
-// What Post Property shows: credits left after listings already waiting for review
-async function getCredits(userId, now = new Date()) {
-  const { available, reserved, submittable } = await loadCredits(userId, now);
-  return { available, reserved, submittable };
+// What Post Property shows: listing slots left after listings already waiting for review
+async function getCapacity(userId, now = new Date()) {
+  return toCapacity(await getCapacitySummary(db, userId, now, { lock: false }));
 }
 
 async function getOverview(userId, now = new Date()) {
-  const [{ current, available, reserved, submittable }, hasHistory, latestOrder] = await Promise.all([
-    loadCredits(userId, now),
+  const [summary, hasHistory, latestOrder] = await Promise.all([
+    getCapacitySummary(db, userId, now, { lock: false }),
     repository.hasAnySubscription(userId),
     repository.findLatestOrder(userId),
   ]);
 
-  const subscriptions = current.map((row) => toSubscription(row, now));
-  const nextEnding = subscriptions.find((item) => item.endsAt);
-
+  const [current] = summary.subscriptions;
   return {
     summary: {
-      state: resolveState(available, hasHistory),
-      totalCredits: subscriptions.reduce((sum, item) => sum + item.totalCredits, 0),
-      usedCredits: subscriptions.reduce((sum, item) => sum + item.usedCredits, 0),
-      remainingCredits: available,
-      reservedCredits: reserved,
-      submittableCredits: submittable,
-      nextEndsAt: nextEnding?.endsAt ?? null,
-      daysLeft: nextEnding?.daysLeft ?? null,
+      state: resolveState(summary.subscriptions.length > 0, hasHistory),
+      ...toCapacity(summary),
+      // All active subscriptions share one expiry after a purchase
+      expiresAt: current?.expires_at ?? null,
+      daysLeft: current ? daysRemaining(new Date(current.expires_at), now) : null,
     },
-    subscriptions,
     notice: toNotice(latestOrder, now),
   };
 }
@@ -142,14 +129,9 @@ async function listPayments(userId, paging) {
   return pageOf(rows.map(toOrder), total, paging);
 }
 
-async function listLedger(userId, paging) {
-  const [rows, total] = await Promise.all([repository.findLedger(userId, paging), repository.countLedger(userId)]);
-  return pageOf(rows.map(toLedgerEntry), total, paging);
-}
-
 async function listPropertyUsage(userId, paging) {
   const [rows, total] = await Promise.all([repository.findPropertyLeadUsage(userId, paging), repository.countPropertyLeadUsage(userId)]);
   return pageOf(rows.map(toPropertyUsage), total, paging);
 }
 
-module.exports = { getCredits, getOverview, listHistory, listPayments, listLedger, listPropertyUsage };
+module.exports = { getCapacity, getOverview, listHistory, listPayments, listPropertyUsage };

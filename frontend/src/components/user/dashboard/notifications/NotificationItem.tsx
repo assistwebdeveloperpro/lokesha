@@ -23,8 +23,7 @@ const IMAGE_DIR = "/assets/images/notifications";
 // Notifications without a property have no photo, so the type picks the picture
 const TYPE_IMAGES: Record<string, string> = {
   free_package_granted: `${IMAGE_DIR}/welcome.svg`,
-  credits_added: `${IMAGE_DIR}/credits.svg`,
-  credits_low: `${IMAGE_DIR}/alert.svg`,
+  listings_granted: `${IMAGE_DIR}/credits.svg`,
   payment_success: `${IMAGE_DIR}/payment.svg`,
   subscription_purchased: `${IMAGE_DIR}/payment.svg`,
   payment_failed: `${IMAGE_DIR}/alert.svg`,

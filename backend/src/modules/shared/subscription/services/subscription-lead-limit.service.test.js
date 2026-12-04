@@ -10,22 +10,31 @@ const PROPERTY = { id: "prop-1", user_id: "user-1", title: "Sky Heights" };
 
 describe("assertSendCapacity", () => {
   it("allows any number of leads when the property has no limit", async () => {
-    subscriptionRepository.findLeadLimitForUpdate.mockResolvedValue(null);
+    subscriptionRepository.findLeadEntitlementForUpdate.mockResolvedValue({ leadLimit: null, expiresAt: null });
 
     await expect(assertSendCapacity(TRX, "prop-1", "lead-1")).resolves.toEqual({ limit: null, received: 0 });
     expect(subscriptionRepository.findPropertyLeadPosition).not.toHaveBeenCalled();
   });
 
   it("allows a lead while the limit is not used", async () => {
-    subscriptionRepository.findLeadLimitForUpdate.mockResolvedValue(2);
+    subscriptionRepository.findLeadEntitlementForUpdate.mockResolvedValue({ leadLimit: 2, expiresAt: null });
     subscriptionRepository.findPropertyLeadPosition.mockResolvedValue(2);
 
     await expect(assertSendCapacity(TRX, "prop-1", "lead-1")).resolves.toEqual({ limit: 2, received: 1 });
-    expect(subscriptionRepository.findLeadLimitForUpdate).toHaveBeenCalledWith(TRX, "prop-1");
+    expect(subscriptionRepository.findLeadEntitlementForUpdate).toHaveBeenCalledWith(TRX, "prop-1");
+  });
+
+  it("refuses a lead for an expired property", async () => {
+    subscriptionRepository.findLeadEntitlementForUpdate.mockResolvedValue({ leadLimit: null, expiresAt: new Date("2026-12-01T00:00:00Z") });
+
+    await expect(assertSendCapacity(TRX, "prop-1", "lead-1", new Date("2026-12-10T00:00:00Z"))).rejects.toMatchObject({
+      statusCode: 409,
+      details: { code: "PROPERTY_EXPIRED" },
+    });
   });
 
   it.each([3, 4])("refuses a lead that is number %i on a property with a limit of 2", async (received) => {
-    subscriptionRepository.findLeadLimitForUpdate.mockResolvedValue(2);
+    subscriptionRepository.findLeadEntitlementForUpdate.mockResolvedValue({ leadLimit: 2, expiresAt: null });
     subscriptionRepository.findPropertyLeadPosition.mockResolvedValue(received);
 
     await expect(assertSendCapacity(TRX, "prop-1", "lead-1")).rejects.toMatchObject({

@@ -17,10 +17,9 @@ const router = express.Router();
 router.use(authMiddleware);
 
 router.get("/me", controller.getOverview);
-router.get("/credits", controller.getCredits);
+router.get("/capacity", controller.getCapacity);
 router.get("/history", validateQuery(pagingQuerySchema), controller.listHistory);
 router.get("/payments", validateQuery(pagingQuerySchema), controller.listPayments);
-router.get("/usage/ledger", validateQuery(pagingQuerySchema), controller.listLedger);
 router.get("/usage/properties", validateQuery(pagingQuerySchema), controller.listPropertyUsage);
 router.get("/packages", controller.listPackages);
 router.post("/quote", validate(quoteSchema), controller.getQuote);

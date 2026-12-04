@@ -1,7 +1,7 @@
 const Joi = require("joi");
 
-const MAX_LISTINGS = 1000;
-const MAX_MONTHS = 60;
+const MAX_ADDITIONAL_LISTINGS = 1000;
+const MAX_DURATION_MONTHS = 60;
 const GSTIN_PATTERN = /^[0-9]{2}[A-Z]{5}[0-9]{4}[A-Z][1-9A-Z]Z[0-9A-Z]$/;
 
 const gstinField = Joi.string().trim().uppercase().pattern(GSTIN_PATTERN).allow("").messages({
@@ -9,8 +9,8 @@ const gstinField = Joi.string().trim().uppercase().pattern(GSTIN_PATTERN).allow(
 });
 
 const quoteSchema = Joi.object({
-  listings: Joi.number().integer().min(1).max(MAX_LISTINGS).required(),
-  months: Joi.number().integer().min(1).max(MAX_MONTHS).required(),
+  additionalListings: Joi.number().integer().min(1).max(MAX_ADDITIONAL_LISTINGS).required(),
+  durationMonths: Joi.number().integer().min(1).max(MAX_DURATION_MONTHS).required(),
 });
 
 const createOrderSchema = quoteSchema.keys({ gstin: gstinField });

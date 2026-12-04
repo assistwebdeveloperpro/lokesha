@@ -16,11 +16,9 @@ describe("listUsers", () => {
         name: "Asha Rao",
         mobile_number: "9876543210",
         email: "asha@example.com",
-        package_codes: ["free", "standard"],
-        credits_bought: 7,
-        credits_used: 3,
+        additional_listings: 3,
         first_start: new Date("2026-11-01T00:00:00Z"),
-        last_end: new Date("2027-02-01T00:00:00Z"),
+        active_expires_at: new Date("2027-02-01T00:00:00Z"),
         has_active: true,
         amount_paid: "708000",
         payment_status: "paid",
@@ -30,11 +28,9 @@ describe("listUsers", () => {
         name: "Ravi",
         mobile_number: "9000000001",
         email: null,
-        package_codes: ["free"],
-        credits_bought: 2,
-        credits_used: 2,
-        first_start: new Date("2026-11-02T00:00:00Z"),
-        last_end: null,
+        additional_listings: 0,
+        first_start: null,
+        active_expires_at: null,
         has_active: false,
         amount_paid: null,
         payment_status: null,
@@ -51,16 +47,15 @@ describe("listUsers", () => {
       name: "Asha Rao",
       mobile: "9876543210",
       email: "asha@example.com",
-      packages: ["free", "standard"],
-      creditsBought: 7,
-      creditsUsed: 3,
+      package: "standard",
+      additionalListings: 3,
       startsAt: new Date("2026-11-01T00:00:00Z"),
-      endsAt: new Date("2027-02-01T00:00:00Z"),
+      expiresAt: new Date("2027-02-01T00:00:00Z"),
       amountPaid: 708000,
       paymentStatus: "paid",
       hasActiveSubscription: true,
     });
-    expect(result.items[1]).toMatchObject({ amountPaid: 0, paymentStatus: null, endsAt: null, hasActiveSubscription: false });
+    expect(result.items[1]).toMatchObject({ amountPaid: 0, paymentStatus: null, package: "free", expiresAt: null, hasActiveSubscription: false });
   });
 });
 
@@ -90,7 +85,7 @@ describe("user lists", () => {
   it.each([
     ["history", "listUserHistory", "listHistory"],
     ["payments", "listUserPayments", "listPayments"],
-    ["ledger", "listUserLedger", "listLedger"],
+    ["properties", "listUserProperties", "listPropertyUsage"],
   ])("returns the %s of an existing user", async (_label, serviceMethod, overviewMethod) => {
     repository.findUser.mockResolvedValue(USER);
     overview[overviewMethod].mockResolvedValue({ items: [], page: 1, limit: 10, total: 0 });

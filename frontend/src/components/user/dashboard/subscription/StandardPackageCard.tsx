@@ -14,7 +14,7 @@ export default function StandardPackageCard({ pkg, flow }: StandardPackageCardPr
   const { listings, months, listingChoices, monthChoices, phase } = flow;
   const isBusy = phase !== "idle";
   const benefits = [
-    { icon: ListChecks, text: plural(listings, "Property Listing") },
+    { icon: ListChecks, text: plural(listings, "Additional Property Listing") },
     { icon: InfinityIcon, text: "Unlimited Leads" },
     { icon: CalendarClock, text: `${plural(months, "Month")} Validity` },
   ];
@@ -34,7 +34,7 @@ export default function StandardPackageCard({ pkg, flow }: StandardPackageCardPr
           </div>
         </div>
         <div className="@md:text-right">
-          <p className="font-display text-2xl font-bold">{formatRupees(pkg.pricePerListingMonth)}</p>
+          <p className="font-display text-2xl font-bold">{formatRupees(pkg.basePrice)}</p>
           <p className="text-xs font-medium text-slate-300">per listing / month + {pkg.gstPercent}% GST</p>
         </div>
       </div>

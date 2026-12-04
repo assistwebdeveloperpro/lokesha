@@ -34,9 +34,9 @@ export default function OrderSummaryModal({ flow }: OrderSummaryModalProps) {
       <dl className="divide-y divide-slate-100 rounded-xl border border-slate-100 text-sm">
         {[
           ["Package", "Standard"],
-          ["Listings", plural(quote.listings, "listing")],
-          ["Duration", plural(quote.months, "month")],
-          ["Price per listing per month", formatRupees(quote.pricePerListingMonth)],
+          ["Additional listings", plural(quote.additionalListings, "listing")],
+          ["Duration", plural(quote.durationMonths, "month")],
+          ["Price per listing per month", formatRupees(quote.unitPrice)],
         ].map(([label, value]) => (
           <div key={label} className="flex items-center justify-between gap-4 px-4 py-3">
             <dt className="font-medium text-slate-500">{label}</dt>
@@ -49,12 +49,12 @@ export default function OrderSummaryModal({ flow }: OrderSummaryModalProps) {
         <CalendarDays className="mt-0.5 h-5 w-5 shrink-0 text-sky-600" aria-hidden />
         <p className="text-sm font-medium text-sky-900">
           Valid from <span className="font-bold">{formatDate(quote.startsAt)}</span> to{" "}
-          <span className="font-bold">{formatDate(quote.endsAt)}</span>
+          <span className="font-bold">{formatDate(quote.expiresAt)}</span>
         </p>
       </div>
 
       <PriceBreakdown
-        baseAmount={quote.baseAmount}
+        subtotalAmount={quote.subtotalAmount}
         gstAmount={quote.gstAmount}
         totalAmount={quote.totalAmount}
         gstPercent={quote.gstPercent}

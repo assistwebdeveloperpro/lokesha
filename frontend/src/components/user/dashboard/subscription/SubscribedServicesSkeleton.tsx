@@ -4,34 +4,6 @@ const bar ="animate-pulse rounded bg-slate-200/80";
 
 const TILE_COUNT = 4;
 
-function SubscriptionCardSkeleton() {
-  return (
-    <li className="rounded-2xl border border-slate-200/90 bg-white p-5 shadow-sm">
-      <div className="flex items-start justify-between gap-3">
-        <div className="flex items-center gap-3">
-          <span className={`${bar} h-11 w-11 rounded-xl`} />
-          <div className="space-y-2">
-            <div className={`${bar} h-4 w-36`} />
-            <div className={`${bar} h-3 w-24`} />
-          </div>
-        </div>
-        <div className={`${bar} h-6 w-20 rounded-full`} />
-      </div>
-      <div className="mt-5 space-y-2">
-        <div className="flex justify-between">
-          <div className={`${bar} h-4 w-24`} />
-          <div className={`${bar} h-4 w-20`} />
-        </div>
-        <div className={`${bar} h-2.5 w-full rounded-full`} />
-      </div>
-      <div className="mt-5 grid gap-3 sm:grid-cols-2">
-        <div className={`${bar} h-14 rounded-xl`} />
-        <div className={`${bar} h-14 rounded-xl`} />
-      </div>
-    </li>
-  );
-}
-
 function SectionPanelSkeleton({ children }: { children: ReactNode }) {
   return (
     <div className="overflow-hidden rounded-2xl border border-slate-200 bg-slate-50/70 shadow-sm">
@@ -64,13 +36,6 @@ export default function SubscribedServicesSkeleton() {
           </div>
         ))}
       </div>
-
-      <SectionPanelSkeleton>
-        <ul className="grid gap-4 xl:grid-cols-2">
-          <SubscriptionCardSkeleton />
-          <SubscriptionCardSkeleton />
-        </ul>
-      </SectionPanelSkeleton>
 
       <SectionPanelSkeleton>
         <div className="grid items-start gap-5 sm:gap-6 xl:grid-cols-[minmax(0,1.7fr)_minmax(0,1fr)]">

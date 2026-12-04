@@ -1,26 +1,25 @@
 "use client";
 
-import { CalendarPlus, Gift, X } from "lucide-react";
+import { Gift, X } from "lucide-react";
 import { useEffect, useState } from "react";
 import ExtendSubscriptionModal from "@/components/master/subscription-actions/ExtendSubscriptionModal";
-import GiftCreditsModal from "@/components/master/subscription-actions/GiftCreditsModal";
+import GrantSubscriptionModal from "@/components/master/subscription-actions/GrantSubscriptionModal";
 import RefundOrderModal from "@/components/master/subscription-actions/RefundOrderModal";
 import { useToast } from "@/components/shared/ui/ToastProvider";
-import CreditSummaryTiles from "@/components/user/dashboard/subscription/CreditSummaryTiles";
-import CurrentSubscriptionCard from "@/components/user/dashboard/subscription/CurrentSubscriptionCard";
+import ListingSummaryTiles from "@/components/user/dashboard/subscription/ListingSummaryTiles";
 import { formatDate } from "@/components/user/dashboard/subscription/subscriptionShared";
 import { cn } from "@/lib/utils";
 import type { PaymentRecord, UserSubscription } from "@/services/shared/userSubscription.service";
-import { ActionsTab, CreditsTab, PaymentsTab, SubscriptionsTab } from "./UserDetailTabs";
+import { ActionsTab, PaymentsTab, PropertiesTab, SubscriptionsTab } from "./UserDetailTabs";
 import { UserDetailSkeleton } from "./UserDetailSkeletons";
 import { useUserDetail } from "./useUserDetail";
 
-type DetailTab = "payments" | "subscriptions" | "credits" | "actions";
+type DetailTab = "payments" | "subscriptions" | "properties" | "actions";
 
 const TABS: { id: DetailTab; label: string }[] = [
   { id: "payments", label: "Payments" },
   { id: "subscriptions", label: "Subscriptions" },
-  { id: "credits", label: "Credit activity" },
+  { id: "properties", label: "Properties" },
   { id: "actions", label: "Admin actions" },
 ];
 
@@ -35,10 +34,10 @@ export default function UserDetailDrawer({ user, onClose, onChanged }: UserDetai
   const { showToast } = useToast();
   const { detail, isLoading, error, version, refresh, reload } = useUserDetail(user.id);
   const [activeTab, setActiveTab] = useState<DetailTab>("payments");
-  const [isGifting, setIsGifting] = useState(false);
+  const [isGranting, setIsGranting] = useState(false);
   const [extending, setExtending] = useState<UserSubscription | null>(null);
   const [refunding, setRefunding] = useState<PaymentRecord | null>(null);
-  const hasOpenDialog = isGifting || extending !== null || refunding !== null;
+  const hasOpenDialog = isGranting || extending !== null || refunding !== null;
 
   useEffect(() => {
     const previousOverflow = document.body.style.overflow;
@@ -58,7 +57,7 @@ export default function UserDetailDrawer({ user, onClose, onChanged }: UserDetai
 
   const handleDone = (message: string) => {
     showToast(message, "success");
-    setIsGifting(false);
+    setIsGranting(false);
     setExtending(null);
     setRefunding(null);
     refresh();
@@ -87,11 +86,11 @@ export default function UserDetailDrawer({ user, onClose, onChanged }: UserDetai
             <button
               type="button"
               disabled={!detail}
-              onClick={() => setIsGifting(true)}
+              onClick={() => setIsGranting(true)}
               className="inline-flex min-h-10 cursor-pointer items-center gap-2 rounded-xl bg-white/10 px-4 text-sm font-semibold text-white ring-1 ring-white/25 transition hover:bg-white/20 disabled:cursor-not-allowed disabled:opacity-50"
             >
               <Gift className="h-4 w-4" aria-hidden />
-              Gift credits
+              Grant listings
             </button>
             <button
               type="button"
@@ -122,34 +121,7 @@ export default function UserDetailDrawer({ user, onClose, onChanged }: UserDetai
             </div>
           ) : (
             <div className="space-y-6">
-              <CreditSummaryTiles summary={detail.summary} />
-
-              {detail.subscriptions.length ? (
-                <ul className="grid gap-4 lg:grid-cols-2">
-                  {detail.subscriptions.map((subscription) => (
-                    <CurrentSubscriptionCard
-                      key={subscription.id}
-                      subscription={subscription}
-                      footer={
-                        subscription.endsAt ? (
-                          <button
-                            type="button"
-                            onClick={() => setExtending(subscription)}
-                            className="inline-flex min-h-9 cursor-pointer items-center gap-1.5 rounded-lg border border-slate-200 bg-white px-3 text-xs font-semibold text-slate-700 shadow-sm transition hover:border-sky-300 hover:bg-sky-50 hover:text-sky-700"
-                          >
-                            <CalendarPlus className="h-3.5 w-3.5" aria-hidden />
-                            Extend
-                          </button>
-                        ) : undefined
-                      }
-                    />
-                  ))}
-                </ul>
-              ) : (
-                <p className="rounded-2xl border border-dashed border-slate-300 bg-white px-6 py-8 text-center text-sm font-medium text-slate-500">
-                  This user has no running subscription.
-                </p>
-              )}
+              <ListingSummaryTiles summary={detail.summary} />
 
               <div>
                 <div role="tablist" aria-label="User subscription details" className="flex gap-1 overflow-x-auto rounded-xl bg-slate-200/70 p-1 [-ms-overflow-style:none] scrollbar-none [&::-webkit-scrollbar]:hidden">
@@ -174,8 +146,8 @@ export default function UserDetailDrawer({ user, onClose, onChanged }: UserDetai
 
                 <div id="user-tab-panel" role="tabpanel" aria-labelledby={`user-tab-${activeTab}`} className="mt-4">
                   {activeTab === "payments" ? <PaymentsTab userId={user.id} refreshKey={version} onRefund={setRefunding} /> : null}
-                  {activeTab === "subscriptions" ? <SubscriptionsTab userId={user.id} refreshKey={version} /> : null}
-                  {activeTab === "credits" ? <CreditsTab userId={user.id} refreshKey={version} /> : null}
+                  {activeTab === "subscriptions" ? <SubscriptionsTab userId={user.id} refreshKey={version} onExtend={setExtending} /> : null}
+                  {activeTab === "properties" ? <PropertiesTab userId={user.id} refreshKey={version} /> : null}
                   {activeTab === "actions" ? <ActionsTab userId={user.id} refreshKey={version} /> : null}
                 </div>
               </div>
@@ -184,10 +156,10 @@ export default function UserDetailDrawer({ user, onClose, onChanged }: UserDetai
         </div>
       </aside>
 
-      {isGifting ? <GiftCreditsModal user={user} onClose={() => setIsGifting(false)} onDone={handleDone} /> : null}
-      {extending && extending.endsAt ? (
+      {isGranting ? <GrantSubscriptionModal user={user} onClose={() => setIsGranting(false)} onDone={handleDone} /> : null}
+      {extending ? (
         <ExtendSubscriptionModal
-          subscription={{ id: extending.id, packageName: extending.packageName, endsAt: extending.endsAt }}
+          subscription={{ id: extending.id, packageName: extending.packageName, expiresAt: extending.expiresAt }}
           onClose={() => setExtending(null)}
           onDone={handleDone}
         />

@@ -1,5 +1,4 @@
 const repository = require("./auth.repository");
-const { grantFreePackage } = require("../../shared/subscription/services/subscription-grant.service");
 const { generateOtp, getOtpExpiry, buildOtpDelivery, OTP_EXPIRY_SECONDS } = require("../../../utils/otp");
 const {
   signToken,
@@ -67,7 +66,6 @@ async function signup({
       { role, name, agency_name, company_name, email, mobile_number, agreed_to_terms },
       trx,
     );
-    await grantFreePackage(trx, user);
     return user;
   });
 }
@@ -142,7 +140,6 @@ async function verifyPendingRegistration({ mobile_number, otp }) {
       },
       trx,
     );
-    await grantFreePackage(trx, user);
     await repository.deletePendingRegistration(mobile_number);
     return user;
   });
@@ -249,15 +246,9 @@ async function registerWithOtp({ registration_token, name, email, agreed_to_term
   await assertEmailAvailable(email);
 
   try {
-    // The Free package is granted with the account or not at all
-    const user = await repository.runInTransaction(async (trx) => {
-      const createdUser = await repository.createUser(
-        { role: CONNECT_SELLER_ROLE, name, email, mobile_number, agreed_to_terms },
-        trx,
-      );
-      await grantFreePackage(trx, createdUser);
-      return createdUser;
-    });
+    const user = await repository.runInTransaction((trx) =>
+      repository.createUser({ role: CONNECT_SELLER_ROLE, name, email, mobile_number, agreed_to_terms }, trx),
+    );
 
     return buildSession(user);
   } catch (error) {

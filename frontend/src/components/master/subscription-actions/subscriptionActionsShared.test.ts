@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { toWholeNumber, validateExtend, validateGift, validateReason, validateRefund } from "./subscriptionActionsShared";
+import { toWholeNumber, validateExtend, validateGrant, validateReason, validateRefund } from "./subscriptionActionsShared";
 
 describe("validateReason", () => {
   it("accepts a reason of five to five hundred characters, ignoring surrounding spaces", () => {
@@ -18,26 +18,32 @@ describe("validateReason", () => {
   });
 });
 
-describe("validateGift", () => {
+describe("validateGrant", () => {
+  const valid = { additionalListings: "3", durationMonths: "2", reason: "Goodwill" };
+
   it("accepts valid values", () => {
-    expect(validateGift({ credits: "3", months: "2", reason: "Goodwill" })).toEqual({});
+    expect(validateGrant(valid)).toEqual({});
   });
 
   it.each([
-    [{ credits: "", months: "2", reason: "Goodwill" }, "credits"],
-    [{ credits: "0", months: "2", reason: "Goodwill" }, "credits"],
-    [{ credits: "1001", months: "2", reason: "Goodwill" }, "credits"],
-    [{ credits: "1.5", months: "2", reason: "Goodwill" }, "credits"],
-    [{ credits: "abc", months: "2", reason: "Goodwill" }, "credits"],
-    [{ credits: "3", months: "0", reason: "Goodwill" }, "months"],
-    [{ credits: "3", months: "61", reason: "Goodwill" }, "months"],
-    [{ credits: "3", months: "2", reason: "" }, "reason"],
+    [{ ...valid, additionalListings: "" }, "additionalListings"],
+    [{ ...valid, additionalListings: "0" }, "additionalListings"],
+    [{ ...valid, additionalListings: "1001" }, "additionalListings"],
+    [{ ...valid, additionalListings: "1.5" }, "additionalListings"],
+    [{ ...valid, additionalListings: "abc" }, "additionalListings"],
+    [{ ...valid, durationMonths: "0" }, "durationMonths"],
+    [{ ...valid, durationMonths: "61" }, "durationMonths"],
+    [{ ...valid, reason: "" }, "reason"],
   ])("flags %j on %s only", (form, field) => {
-    expect(Object.keys(validateGift(form))).toEqual([field]);
+    expect(Object.keys(validateGrant(form))).toEqual([field]);
   });
 
   it("reports every problem at once", () => {
-    expect(Object.keys(validateGift({ credits: "", months: "", reason: "" }))).toEqual(["credits", "months", "reason"]);
+    expect(Object.keys(validateGrant({ additionalListings: "", durationMonths: "", reason: "" }))).toEqual([
+      "additionalListings",
+      "durationMonths",
+      "reason",
+    ]);
   });
 });
 

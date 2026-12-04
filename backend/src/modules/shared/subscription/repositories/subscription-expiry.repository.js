@@ -1,26 +1,24 @@
 const { db } = require("../../../../config/db");
 
-const SUBSCRIPTIONS_TABLE = "user_subscriptions";
+const SUBSCRIPTIONS_TABLE = "subscriptions";
 const PROPERTIES_TABLE = "properties";
 
 async function findExpiredSubscriptionIds(now, limit) {
   return db(SUBSCRIPTIONS_TABLE)
     .where({ status: "active" })
-    .whereNotNull("ends_at")
-    .andWhere("ends_at", "<=", now)
-    .orderBy("ends_at", "asc")
+    .andWhere("expires_at", "<=", now)
+    .orderBy("expires_at", "asc")
     .limit(limit)
     .pluck("id");
 }
 
-
 async function lockExpiredSubscription(trx, id, now) {
   return trx(SUBSCRIPTIONS_TABLE)
     .where({ id, status: "active" })
-    .andWhere("ends_at", "<=", now)
+    .andWhere("expires_at", "<=", now)
     .forUpdate()
     .skipLocked()
-    .first("id", "user_id", "total_credits", "used_credits");
+    .first("id", "user_id", "additional_listings");
 }
 
 async function markSubscriptionExpired(trx, id) {
@@ -28,7 +26,10 @@ async function markSubscriptionExpired(trx, id) {
 }
 
 async function findLivePropertiesOfSubscription(trx, subscriptionId) {
-  return trx(PROPERTIES_TABLE).where({ subscription_id: subscriptionId, status: "published" }).forUpdate().select("id", "user_id", "title");
+  return trx(PROPERTIES_TABLE)
+    .where({ subscription_id: subscriptionId, status: "published" })
+    .forUpdate()
+    .select("id", "user_id", "title");
 }
 
 async function findExpiredPropertyIds(now, limit) {
@@ -41,7 +42,6 @@ async function findExpiredPropertyIds(now, limit) {
     .pluck("id");
 }
 
-
 async function lockExpiredProperty(trx, id, now) {
   return trx(`${PROPERTIES_TABLE} as p`)
     .leftJoin(`${SUBSCRIPTIONS_TABLE} as s`, "s.id", "p.subscription_id")
@@ -49,16 +49,16 @@ async function lockExpiredProperty(trx, id, now) {
     .andWhere("p.expires_at", "<=", now)
     .forUpdate("p")
     .skipLocked()
-    .first("p.id", "p.user_id", "p.title", "s.ends_at as subscription_ends_at");
+    .first("p.id", "p.user_id", "p.title", "s.expires_at as subscription_expires_at");
 }
 
 async function findDueReminderIds(now, windowEnd, limit) {
   return db(SUBSCRIPTIONS_TABLE)
     .where({ status: "active" })
-    .andWhere("ends_at", ">", now)
-    .andWhere("ends_at", "<=", windowEnd)
-    .andWhere((builder) => builder.whereNull("reminder_7d_sent_at").orWhereNull("reminder_1d_sent_at"))
-    .orderBy("ends_at", "asc")
+    .andWhere("expires_at", ">", now)
+    .andWhere("expires_at", "<=", windowEnd)
+    .andWhere((builder) => builder.whereNull("expiry_reminder_7d_sent_at").orWhereNull("expiry_reminder_1d_sent_at"))
+    .orderBy("expires_at", "asc")
     .limit(limit)
     .pluck("id");
 }
@@ -68,7 +68,7 @@ async function lockSubscriptionForReminder(trx, id) {
     .where({ id, status: "active" })
     .forUpdate()
     .skipLocked()
-    .first("id", "user_id", "ends_at", "reminder_7d_sent_at", "reminder_1d_sent_at");
+    .first("id", "user_id", "expires_at", "expiry_reminder_7d_sent_at", "expiry_reminder_1d_sent_at");
 }
 
 async function markRemindersSent(trx, id, { sevenDay, oneDay }) {
@@ -76,8 +76,8 @@ async function markRemindersSent(trx, id, { sevenDay, oneDay }) {
   await trx(SUBSCRIPTIONS_TABLE)
     .where({ id })
     .update({
-      ...(sevenDay ? { reminder_7d_sent_at: sentAt } : {}),
-      ...(oneDay ? { reminder_1d_sent_at: sentAt } : {}),
+      ...(sevenDay ? { expiry_reminder_7d_sent_at: sentAt } : {}),
+      ...(oneDay ? { expiry_reminder_1d_sent_at: sentAt } : {}),
       updated_at: sentAt,
     });
 }

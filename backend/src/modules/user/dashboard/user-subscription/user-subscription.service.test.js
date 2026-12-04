@@ -24,17 +24,15 @@ const standardRow = (overrides = {}) => ({
   display_title: "Standard Package",
   description: null,
   benefits: [],
-  price_per_listing_month: 1000,
+  base_price: 1000,
   gst_percent: "18.00",
-  min_listings: 1,
-  max_listings: 50,
-  min_months: 1,
-  max_months: 12,
-  allow_custom_quantity: true,
-  allow_custom_duration: true,
-  free_credits: null,
+  min_additional_listings: 1,
+  max_additional_listings: 50,
+  min_duration_months: 1,
+  max_duration_months: 12,
+  free_listing_limit: null,
   free_lead_limit: null,
-  free_property_validity_days: null,
+  free_validity_days: null,
   ...overrides,
 });
 
@@ -43,9 +41,9 @@ const orderRow = (overrides = {}) => ({
   order_number: "ORD-20261120-AAAA1111",
   user_id: "user-1",
   status: "pending",
-  listings: 2,
-  months: 2,
-  base_amount: 4000,
+  additional_listings: 2,
+  duration_months: 2,
+  subtotal_amount: 4000,
   gst_amount: 720,
   total_amount: 4720,
   razorpay_order_id: "order_rzp_1",
@@ -55,7 +53,7 @@ const orderRow = (overrides = {}) => ({
 
 beforeEach(() => {
   repository.findPurchasablePackage.mockResolvedValue(standardRow());
-  repository.findCheckoutUser.mockResolvedValue({ id: "user-1", name: "Asha Rao", email: "asha@example.com", mobile_number: "9876543210" });
+  repository.findCheckoutUser.mockResolvedValue({ id: "user-1", name: "Asha Rao", email: "asha@example.com", mobile_number: "9876543210", role: "agent" });
   repository.insertOrder.mockImplementation(async (row) => ({ id: "order-1", paid_at: null, ...row }));
   repository.updateOrder.mockResolvedValue({});
   razorpayService.createOrder.mockResolvedValue({ id: "order_rzp_1" });
@@ -63,49 +61,47 @@ beforeEach(() => {
 
 describe("buildQuote", () => {
   it("prices the choice on the server and shows the end date and the benefit lines", () => {
-    const quote = service.buildQuote(standardRow(), { listings: 2, months: 2 }, NOW);
+    const quote = service.buildQuote(standardRow(), { additionalListings: 2, durationMonths: 2 }, NOW);
 
     expect(quote).toMatchObject({
       packageId: "pkg-std",
-      listings: 2,
-      months: 2,
-      pricePerListingMonth: 1000,
+      additionalListings: 2,
+      durationMonths: 2,
+      unitPrice: 1000,
       gstPercent: 18,
-      baseAmount: 4000,
+      subtotalAmount: 4000,
       gstAmount: 720,
       totalAmount: 4720,
       startsAt: NOW,
-      endsAt: new Date("2027-01-20T10:00:00.000Z"),
-      benefits: ["2 Property Listings", "Unlimited Leads", "2 Months Validity"],
+      expiresAt: new Date("2027-01-20T10:00:00.000Z"),
+      benefits: ["2 Additional Property Listings", "Unlimited Leads", "2 Months Validity"],
     });
   });
 
+  it("follows the base price configured by the admin", () => {
+    const quote = service.buildQuote(standardRow({ base_price: 1500, gst_percent: "0.00" }), { additionalListings: 2, durationMonths: 3 }, NOW);
+
+    expect(quote.totalAmount).toBe(9000);
+  });
+
   it("uses singular wording for one listing and one month", () => {
-    expect(service.buildQuote(standardRow(), { listings: 1, months: 1 }, NOW).benefits).toEqual([
-      "1 Property Listing",
+    expect(service.buildQuote(standardRow(), { additionalListings: 1, durationMonths: 1 }, NOW).benefits).toEqual([
+      "1 Additional Property Listing",
       "Unlimited Leads",
       "1 Month Validity",
     ]);
   });
 
   it.each([
-    ["too many listings", { listings: 51, months: 1 }, "SUBSCRIPTION_INVALID_QUANTITY"],
-    ["too few months", { listings: 1, months: 0 }, "SUBSCRIPTION_INVALID_DURATION"],
-    ["too many months", { listings: 1, months: 13 }, "SUBSCRIPTION_INVALID_DURATION"],
+    ["too many listings", { additionalListings: 51, durationMonths: 1 }, "SUBSCRIPTION_INVALID_QUANTITY"],
+    ["too few months", { additionalListings: 1, durationMonths: 0 }, "SUBSCRIPTION_INVALID_DURATION"],
+    ["too many months", { additionalListings: 1, durationMonths: 13 }, "SUBSCRIPTION_INVALID_DURATION"],
   ])("rejects %s", (_label, input, code) => {
     expect(() => service.buildQuote(standardRow(), input, NOW)).toThrow(expect.objectContaining({ statusCode: 400, details: expect.objectContaining({ code }) }));
   });
 
-  it("allows only the minimum when custom choices are switched off", () => {
-    const fixed = standardRow({ allow_custom_quantity: false, allow_custom_duration: false });
-
-    expect(service.buildQuote(fixed, { listings: 1, months: 1 }, NOW).totalAmount).toBe(1180);
-    expect(() => service.buildQuote(fixed, { listings: 2, months: 1 }, NOW)).toThrow(expect.objectContaining({ statusCode: 400 }));
-    expect(() => service.buildQuote(fixed, { listings: 1, months: 2 }, NOW)).toThrow(expect.objectContaining({ statusCode: 400 }));
-  });
-
   it("refuses an online charge below the gateway minimum", () => {
-    expect(() => service.buildQuote(standardRow({ price_per_listing_month: 0 }), { listings: 1, months: 1 }, NOW)).toThrow(
+    expect(() => service.buildQuote(standardRow({ base_price: 0 }), { additionalListings: 1, durationMonths: 1 }, NOW)).toThrow(
       expect.objectContaining({ statusCode: 409 }),
     );
   });
@@ -115,7 +111,7 @@ describe("getQuote and listPackages", () => {
   it("refuses a quote when the package is inactive", async () => {
     repository.findPurchasablePackage.mockResolvedValue(undefined);
 
-    await expect(service.getQuote({ listings: 1, months: 1 })).rejects.toMatchObject({
+    await expect(service.getQuote({ additionalListings: 1, durationMonths: 1 })).rejects.toMatchObject({
       statusCode: 409,
       details: { code: "SUBSCRIPTION_PACKAGE_INACTIVE" },
     });
@@ -126,7 +122,7 @@ describe("getQuote and listPackages", () => {
 
     const { items } = await service.listPackages();
 
-    expect(items[0]).toMatchObject({ code: "standard", gstPercent: 18, maxListings: 50 });
+    expect(items[0]).toMatchObject({ code: "standard", gstPercent: 18, maxAdditionalListings: 50, basePrice: 1000 });
     expect(items[0]).not.toHaveProperty("status");
     expect(items[0]).not.toHaveProperty("createdAt");
   });
@@ -134,15 +130,16 @@ describe("getQuote and listPackages", () => {
 
 describe("createOrder", () => {
   it("saves a priced order, creates the gateway order for the same amount and returns the checkout details", async () => {
-    const result = await service.createOrder("user-1", { listings: 2, months: 2, gstin: "24AAACC1206D1ZM" });
+    const result = await service.createOrder("user-1", { additionalListings: 2, durationMonths: 2, gstin: "24AAACC1206D1ZM" });
 
     expect(repository.insertOrder).toHaveBeenCalledWith(
       expect.objectContaining({
         user_id: "user-1",
         package_id: "pkg-std",
-        listings: 2,
-        months: 2,
-        base_amount: 4000,
+        additional_listings: 2,
+        duration_months: 2,
+        unit_price: 1000,
+        subtotal_amount: 4000,
         gst_amount: 720,
         total_amount: 4720,
         status: "created",
@@ -167,7 +164,7 @@ describe("createOrder", () => {
   });
 
   it("stores no GSTIN when none is given", async () => {
-    await service.createOrder("user-1", { listings: 1, months: 1, gstin: "" });
+    await service.createOrder("user-1", { additionalListings: 1, durationMonths: 1, gstin: "" });
 
     expect(repository.insertOrder).toHaveBeenCalledWith(expect.objectContaining({ user_gstin: null }));
   });
@@ -176,14 +173,25 @@ describe("createOrder", () => {
     const gatewayError = Object.assign(new Error("down"), { statusCode: 502 });
     razorpayService.createOrder.mockRejectedValue(gatewayError);
 
-    await expect(service.createOrder("user-1", { listings: 1, months: 1 })).rejects.toBe(gatewayError);
+    await expect(service.createOrder("user-1", { additionalListings: 1, durationMonths: 1 })).rejects.toBe(gatewayError);
     expect(repository.updateOrder).toHaveBeenCalledWith("order-1", expect.objectContaining({ status: "failed" }));
   });
 
   it("creates nothing when the choice is invalid", async () => {
-    await expect(service.createOrder("user-1", { listings: 99, months: 1 })).rejects.toMatchObject({ statusCode: 400 });
+    await expect(service.createOrder("user-1", { additionalListings: 99, durationMonths: 1 })).rejects.toMatchObject({ statusCode: 400 });
     expect(repository.insertOrder).not.toHaveBeenCalled();
     expect(razorpayService.createOrder).not.toHaveBeenCalled();
+  });
+
+  it("refuses staff, who have unlimited listings and never buy a plan", async () => {
+    repository.findCheckoutUser.mockResolvedValue({ id: "staff-1", role: "lokesha_staff" });
+
+    await expect(service.createOrder("staff-1", { additionalListings: 1, durationMonths: 1 })).rejects.toMatchObject({ statusCode: 403 });
+    expect(repository.insertOrder).not.toHaveBeenCalled();
+  });
+
+  it("lets a user buy again while an earlier subscription is still active", async () => {
+    await expect(service.createOrder("user-1", { additionalListings: 1, durationMonths: 1 })).resolves.toHaveProperty("checkout");
   });
 });
 

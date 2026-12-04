@@ -5,11 +5,15 @@ const { ERROR_CODES } = require("../constants/subscription.constants");
 const { AppError } = require("../../property/utils/property.errors");
 
 const CONFLICT = 409;
+const EXPIRED_MESSAGE = "This property has expired and can no longer receive leads.";
 const LIMIT_REACHED_MESSAGE = "Lead limit reached. This lead can be sent once the lister upgrades this property.";
 
-// Locks the property and refuses leads beyond its first `limit` ones; a null limit means unlimited
-async function assertSendCapacity(trx, propertyId, leadId) {
-  const limit = await subscriptionRepository.findLeadLimitForUpdate(trx, propertyId);
+// Locks the property, refuses leads once it expired or beyond its first `limit` ones; a null limit means unlimited
+async function assertSendCapacity(trx, propertyId, leadId, now = new Date()) {
+  const { leadLimit: limit, expiresAt } = await subscriptionRepository.findLeadEntitlementForUpdate(trx, propertyId);
+  if (expiresAt && new Date(expiresAt) <= now) {
+    throw new AppError(EXPIRED_MESSAGE, CONFLICT, { code: ERROR_CODES.PROPERTY_EXPIRED });
+  }
   if (limit === null) return { limit: null, received: 0 };
 
   const received = (await subscriptionRepository.findPropertyLeadPosition(trx, propertyId, leadId)) - 1;

@@ -18,17 +18,15 @@ const standard: SubscriptionPackage = {
   benefits: ["Unlimited leads"],
   status: "active",
   displayOrder: 2,
-  pricePerListingMonth: 1000,
+  basePrice: 1000,
   gstPercent: 18,
-  minListings: 1,
-  maxListings: 50,
-  minMonths: 1,
-  maxMonths: 12,
-  allowCustomQuantity: true,
-  allowCustomDuration: true,
-  freeCredits: null,
+  minAdditionalListings: 1,
+  maxAdditionalListings: 50,
+  minDurationMonths: 1,
+  maxDurationMonths: 12,
+  freeListingLimit: null,
   freeLeadLimit: null,
-  freePropertyValidityDays: null,
+  freeValidityDays: null,
   createdAt: "2026-11-20T00:00:00.000Z",
   updatedAt: "2026-11-20T00:00:00.000Z",
 };
@@ -38,15 +36,13 @@ const free: SubscriptionPackage = {
   id: "pkg-free",
   code: "free",
   name: "Free",
-  pricePerListingMonth: 0,
+  basePrice: 0,
   gstPercent: 0,
-  maxListings: 1,
-  maxMonths: 1,
-  allowCustomQuantity: false,
-  allowCustomDuration: false,
-  freeCredits: 2,
+  maxAdditionalListings: 1,
+  maxDurationMonths: 1,
+  freeListingLimit: 2,
   freeLeadLimit: 2,
-  freePropertyValidityDays: 30,
+  freeValidityDays: 30,
 };
 
 describe("money helpers", () => {
@@ -72,34 +68,39 @@ describe("validatePackageForm", () => {
   });
 
   it("flags empty text, blank benefit points and a missing price", () => {
-    const form = { ...toFormState(standard), name: " ", displayTitle: "", benefits: ["ok", " "], price: "" };
+    const form = { ...toFormState(standard), name: " ", displayTitle: "", benefits: ["ok", " "], basePrice: "" };
 
     expect(validatePackageForm(form, "standard")).toMatchObject({
       name: expect.any(String),
       displayTitle: expect.any(String),
       benefits: expect.any(String),
-      price: expect.any(String),
+      basePrice: expect.any(String),
     });
   });
 
   it("flags ranges and bounds on the paid package", () => {
-    const form = { ...toFormState(standard), minListings: "10", maxListings: "5", gstPercent: "120", maxMonths: "0" };
+    const form = {
+      ...toFormState(standard),
+      minAdditionalListings: "10",
+      maxAdditionalListings: "5",
+      gstPercent: "120",
+      maxDurationMonths: "0",
+    };
     const errors = validatePackageForm(form, "standard");
 
-    expect(errors.maxListings).toBe("Maximum listings cannot be less than minimum");
+    expect(errors.maxAdditionalListings).toBe("Maximum listings cannot be less than minimum");
     expect(errors.gstPercent).toBeDefined();
-    expect(errors.maxMonths).toBeDefined();
+    expect(errors.maxDurationMonths).toBeDefined();
   });
 
   it("checks only the free-grant settings on the Free package", () => {
-    const form = { ...toFormState(free), freeCredits: "0", freeLeadLimit: "1.5", price: "bad" };
+    const form = { ...toFormState(free), freeListingLimit: "0", freeLeadLimit: "1.5", basePrice: "bad" };
     const errors = validatePackageForm(form, "free");
 
-    expect(errors.freeCredits).toBeDefined();
+    expect(errors.freeListingLimit).toBeDefined();
     expect(errors.freeLeadLimit).toBeDefined();
-    expect(errors.price).toBeUndefined();
+    expect(errors.basePrice).toBeUndefined();
   });
-
 });
 
 describe("buildUpdateInput", () => {
@@ -109,12 +110,12 @@ describe("buildUpdateInput", () => {
   });
 
   it("sends only the changed fields, with the price in rupees", () => {
-    const form = { ...toFormState(standard), price: "1500", name: " Standard Plus ", maxListings: "60" };
+    const form = { ...toFormState(standard), basePrice: "1500", name: " Standard Plus ", maxAdditionalListings: "60" };
 
     expect(buildUpdateInput(standard, form)).toEqual({
       name: "Standard Plus",
-      pricePerListingMonth: 1500,
-      maxListings: 60,
+      basePrice: 1500,
+      maxAdditionalListings: 60,
     });
   });
 
@@ -128,18 +129,18 @@ describe("buildUpdateInput", () => {
   });
 
   it("never sends paid-only fields for the Free package", () => {
-    const form = { ...toFormState(free), freeCredits: "3", price: "999", gstPercent: "5" };
+    const form = { ...toFormState(free), freeListingLimit: "3", basePrice: "999", gstPercent: "5" };
 
-    expect(buildUpdateInput(free, form)).toEqual({ freeCredits: 3 });
+    expect(buildUpdateInput(free, form)).toEqual({ freeListingLimit: 3 });
   });
 });
 
 describe("formatChangeValue", () => {
   it.each([
-    ["pricePerListingMonth", 1500, "₹1,500"],
+    ["basePrice", 1500, "₹1,500"],
     ["gstPercent", 18, "18%"],
-    ["freePropertyValidityDays", 30, "30 days"],
-    ["allowCustomQuantity", true, "Yes"],
+    ["freeValidityDays", 30, "30 days"],
+    ["isFeatured", true, "Yes"],
     ["status", "inactive", "Inactive"],
     ["benefits", ["A", "B"], "A • B"],
     ["benefits", [], "—"],

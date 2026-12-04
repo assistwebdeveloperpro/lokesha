@@ -4,7 +4,7 @@ import type { AdminAction, AdminActionType } from "@/services/master/adminSubscr
 import { describeAction } from "./usersShared";
 
 const ACTION_STYLES: Record<AdminActionType, { Icon: LucideIcon; className: string }> = {
-  gift_credits: { Icon: Gift, className: "bg-emerald-50 text-emerald-600" },
+  grant: { Icon: Gift, className: "bg-emerald-50 text-emerald-600" },
   extend: { Icon: CalendarPlus, className: "bg-sky-50 text-sky-600" },
   refund: { Icon: Undo2, className: "bg-red-50 text-red-600" },
 };

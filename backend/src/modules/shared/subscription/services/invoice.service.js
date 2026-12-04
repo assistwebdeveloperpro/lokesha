@@ -17,11 +17,11 @@ const toSeller = (settings) => ({
 function buildLineItem({ order, subscription }) {
   return {
     description: LINE_ITEM_DESCRIPTION,
-    listings: order.listings,
-    months: order.months,
-    pricePerListingMonth: order.price_per_listing_month,
+    additionalListings: order.additional_listings,
+    durationMonths: order.duration_months,
+    unitPrice: order.unit_price,
     startsAt: subscription.starts_at,
-    endsAt: subscription.ends_at,
+    expiresAt: subscription.expires_at,
   };
 }
 
@@ -33,7 +33,7 @@ function buildSnapshot({ settings, buyer, order, subscription, payment, invoiceN
     invoice: { number: invoiceNumber, type: INVOICE_TYPES.INVOICE, issuedAt, orderNumber: order.order_number },
     lineItem: buildLineItem({ order, subscription }),
     amounts: {
-      baseAmount: order.base_amount,
+      subtotalAmount: order.subtotal_amount,
       gstPercent: Number(order.gst_percent),
       gstAmount: order.gst_amount,
       totalAmount: order.total_amount,
