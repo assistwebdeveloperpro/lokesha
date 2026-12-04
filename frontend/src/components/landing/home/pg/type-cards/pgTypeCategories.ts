@@ -18,13 +18,13 @@ export const PG_FOOD_AVAILABLE_OPTIONS = ["breakfast", "lunch", "dinner", "veg",
 export const PG_TYPE_CATEGORIES: PgTypeCategory[] = [
   {
     id: "for-boys",
-    title: "For Boys",
+    title: "PG For Boys",
     imageSrc: `${BANNER_PATH}/pg-for-boys.jpg`,
     genders: ["male"],
   },
   {
     id: "for-girls",
-    title: "For Girls",
+    title: "PG For Girls",
     imageSrc: `${BANNER_PATH}/pg-for-girls.jpg`,
     genders: ["female"],
   },

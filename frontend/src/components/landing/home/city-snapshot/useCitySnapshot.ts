@@ -14,10 +14,12 @@ type SnapshotResult = {
   snapshot: CitySnapshot | null;
 };
 
-// PG has no snapshot, any other category than commercial keeps the residential snapshot
+const HIDDEN_CATEGORIES = new Set(["pg-co-living", "plot-land"]);
+
+// PG and plots/lands have no snapshot, any other category than commercial keeps the residential snapshot
 export function useCitySnapshot(city: string) {
   const criteria = useLandingUrlCriteria();
-  const isHidden = criteria?.category === "pg-co-living";
+  const isHidden = HIDDEN_CATEGORIES.has(criteria?.category ?? "");
   const category: CitySnapshotCategory =
     criteria?.category === "commercial-real-estate" ? "commercial" : "residential";
   const requestKey = `${category}:${city}`;

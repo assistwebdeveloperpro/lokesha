@@ -182,6 +182,46 @@ export function buildCommercialOptionsColumns(
   ];
 }
 
+export type PlotLandLocalities = {
+  commercialPlot: TopLocality[];
+  plot: TopLocality[];
+  residentialLand: TopLocality[];
+  agricultureLand: TopLocality[];
+};
+
+const PLOT_LAND_CATEGORY = "plot-land";
+const PLOT_TYPES = ["residential-plot", "industrial-plot", "commercial-plot"];
+
+function buildPlotLandLocalityColumn(
+  city: string,
+  id: string,
+  title: string,
+  labelPrefix: string,
+  propertyTypes: string[],
+  localities: TopLocality[],
+): PropertyOptionsColumn {
+  return {
+    id,
+    title,
+    options: localities.map(({ locality }) => ({
+      label: `${labelPrefix} ${locality}`,
+      href: buildUrl(city, { localities: [locality], propertyTypes }, PLOT_LAND_CATEGORY),
+    })),
+  };
+}
+
+export function buildPlotLandOptionsColumns(
+  city: string,
+  { commercialPlot, plot, residentialLand, agricultureLand }: PlotLandLocalities,
+): PropertyOptionsColumn[] {
+  return [
+    buildPlotLandLocalityColumn(city, "commercial-plot-localities", "Popular Commercial Plot Searches by Locality", "Commercial Plots for sale in", ["commercial-plot"], commercialPlot),
+    buildPlotLandLocalityColumn(city, "plot-localities", "Plots by Locality", "Plots for sale in", PLOT_TYPES, plot),
+    buildPlotLandLocalityColumn(city, "residential-land-localities", "Residential Lands", "Residential Lands in", ["residential-land"], residentialLand),
+    buildPlotLandLocalityColumn(city, "agriculture-land-localities", "Agriculture Land", "Agriculture Land in", ["agriculture-land"], agricultureLand),
+  ];
+}
+
 export type PgLocalities = {
   boysWithFood: TopLocality[];
   girlsWithFood: TopLocality[];

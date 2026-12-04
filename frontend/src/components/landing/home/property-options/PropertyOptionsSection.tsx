@@ -4,7 +4,7 @@ import { ChevronDown, ChevronUp, ListChecks } from "lucide-react";
 import { useMemo, useState } from "react";
 import { useHeaderCity } from "@/components/shared/layout/city-selector/useHeaderCity";
 import { ProjectSlider } from "@/components/shared/ui/ProjectSlider";
-import type { TopLocalitiesScope } from "@/services/landing/topLocalities.service";
+import type { TopLocalitiesCountScope, TopLocalitiesScope } from "@/services/landing/topLocalities.service";
 import { useLandingUrlCriteria } from "../limelight-projects/useLandingUrlCriteria";
 import { useTopLocalities } from "../top-localities/useTopLocalities";
 import { PropertyOptionsColumn } from "./PropertyOptionsColumn";
@@ -14,6 +14,7 @@ import { PG_FOOD_AVAILABLE_OPTIONS } from "../pg/type-cards/pgTypeCategories";
 import {
   buildCommercialOptionsColumns,
   buildPgOptionsColumns,
+  buildPlotLandOptionsColumns,
   buildPropertyOptionsColumns,
   getOptionsTitle,
 } from "./propertyOptionsContent";
@@ -24,6 +25,11 @@ const COMMERCIAL_SCOPE: TopLocalitiesScope = { category: "commercial", listingTy
 const OFFICE_SCOPE: TopLocalitiesScope = { ...COMMERCIAL_SCOPE, subType: "office" };
 const SHOP_SCOPE: TopLocalitiesScope = { ...COMMERCIAL_SCOPE, subType: "shop" };
 const SHOWROOM_SCOPE: TopLocalitiesScope = { ...COMMERCIAL_SCOPE, subType: "showroom" };
+
+const PLOT_SCOPE: TopLocalitiesCountScope = { category: "plot", listingType: "sale" };
+const COMMERCIAL_PLOT_SCOPE: TopLocalitiesScope = { category: "plot-land", listingType: "sale", subType: "commercial-plot" };
+const RESIDENTIAL_LAND_SCOPE: TopLocalitiesScope = { category: "plot-land", listingType: "sale", subType: "residential-land" };
+const AGRICULTURE_LAND_SCOPE: TopLocalitiesScope = { category: "plot-land", listingType: "sale", subType: "agriculture-land" };
 
 const PG_FOOD_SCOPE: TopLocalitiesScope = {
   category: "pg-co-living",
@@ -38,7 +44,12 @@ export function PropertyOptionsSection() {
   const criteria = useLandingUrlCriteria();
   const isCommercial = criteria?.category === "commercial-real-estate";
   const isPg = criteria?.category === "pg-co-living";
-  const residential = useTopLocalities(city, undefined, isCommercial || isPg ? null : undefined);
+  const isPlotLand = criteria?.category === "plot-land";
+  const residential = useTopLocalities(city, undefined, isCommercial || isPg || isPlotLand ? null : undefined);
+  const commercialPlot = useTopLocalities(city, undefined, isPlotLand ? COMMERCIAL_PLOT_SCOPE : null);
+  const plot = useTopLocalities(city, undefined, isPlotLand ? PLOT_SCOPE : null);
+  const residentialLand = useTopLocalities(city, undefined, isPlotLand ? RESIDENTIAL_LAND_SCOPE : null);
+  const agricultureLand = useTopLocalities(city, undefined, isPlotLand ? AGRICULTURE_LAND_SCOPE : null);
   const boysPg = useTopLocalities(city, undefined, isPg ? BOYS_PG_SCOPE : null);
   const girlsPg = useTopLocalities(city, undefined, isPg ? GIRLS_PG_SCOPE : null);
   const commercial = useTopLocalities(city, undefined, isCommercial ? COMMERCIAL_SCOPE : null);
@@ -52,7 +63,9 @@ export function PropertyOptionsSection() {
     ? commercial.isLoading || office.isLoading || shop.isLoading || showroom.isLoading
     : isPg
       ? boysPg.isLoading || girlsPg.isLoading
-      : residential.isLoading;
+      : isPlotLand
+        ? commercialPlot.isLoading || plot.isLoading || residentialLand.isLoading || agricultureLand.isLoading
+        : residential.isLoading;
 
   const columns = useMemo(() => {
     if (isCommercial) {
@@ -66,11 +79,24 @@ export function PropertyOptionsSection() {
     if (isPg) {
       return buildPgOptionsColumns(city, { boysWithFood: boysPg.localities, girlsWithFood: girlsPg.localities });
     }
+    if (isPlotLand) {
+      return buildPlotLandOptionsColumns(city, {
+        commercialPlot: commercialPlot.localities,
+        plot: plot.localities,
+        residentialLand: residentialLand.localities,
+        agricultureLand: agricultureLand.localities,
+      });
+    }
     return buildPropertyOptionsColumns(city, residential.localities);
   }, [
     city,
     isCommercial,
     isPg,
+    isPlotLand,
+    commercialPlot.localities,
+    plot.localities,
+    residentialLand.localities,
+    agricultureLand.localities,
     boysPg.localities,
     girlsPg.localities,
     residential.localities,

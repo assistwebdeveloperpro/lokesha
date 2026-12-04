@@ -10,6 +10,7 @@ import { searchProperties } from "@/services/landing/propertySearch.service";
 import { useLandingUrlCriteria } from "../../limelight-projects/useLandingUrlCriteria";
 import { ResidentialCategoryCard } from "../../residential-properties/ResidentialCategoryCard";
 import { buildPgCategoryCriteria, PG_TYPE_CATEGORIES, type PgTypeCategory } from "./pgTypeCategories";
+import { usePgPropertyCounts } from "./usePgPropertyCounts";
 
 const SECTION_TITLE = "PG/Hostel";
 const PG_URL_CATEGORY = "pg-co-living";
@@ -24,6 +25,7 @@ export function PgTypeCardsSection() {
   const [checkingId, setCheckingId] = useState<string | null>(null);
   const [unavailableMessage, setUnavailableMessage] = useState<string | null>(null);
   const cityName = criteria?.cityName;
+  const counts = usePgPropertyCounts(cityName, criteria?.category === PG_URL_CATEGORY);
 
   const handleSelect = (category: PgTypeCategory) => async (event: MouseEvent<HTMLAnchorElement>) => {
     // Let modified clicks open the link in a new tab as usual
@@ -77,6 +79,7 @@ export function PgTypeCardsSection() {
                 key={category.id}
                 category={category}
                 href={buildSearchUrl(buildPgCategoryCriteria(category, cityName))}
+                propertyCount={counts[category.id]}
                 isChecking={checkingId === category.id}
                 onSelect={handleSelect(category)}
               />

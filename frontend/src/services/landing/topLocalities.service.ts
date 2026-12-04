@@ -16,7 +16,12 @@ export type TopLocalitiesScope = {
   foods?: string[];
 };
 
-export type TopLocalitiesQuery = Partial<TopLocalitiesScope> & {
+// Plots alone (without lands) are only countable, they have no landing category
+export type TopLocalitiesCountScope = Omit<TopLocalitiesScope, "category"> & {
+  category: TopLocalitiesScope["category"] | "plot";
+};
+
+export type TopLocalitiesQuery = Partial<TopLocalitiesCountScope> & {
   city?: string;
   limit?: number;
 };

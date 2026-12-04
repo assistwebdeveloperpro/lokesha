@@ -1,6 +1,6 @@
 "use client";
 
-import { Loader2 } from "lucide-react";
+import { Building2, Loader2 } from "lucide-react";
 import Image from "next/image";
 import Link from "next/link";
 import type { MouseEvent } from "react";
@@ -9,6 +9,7 @@ import type { ResidentialCategory } from "./residentialCategories";
 type ResidentialCategoryCardProps = {
   category: ResidentialCategory;
   href: string;
+  propertyCount?: number;
   isChecking?: boolean;
   onSelect?: (event: MouseEvent<HTMLAnchorElement>) => void;
 };
@@ -16,6 +17,7 @@ type ResidentialCategoryCardProps = {
 export function ResidentialCategoryCard({
   category,
   href,
+  propertyCount,
   isChecking = false,
   onSelect,
 }: ResidentialCategoryCardProps) {
@@ -40,9 +42,18 @@ export function ResidentialCategoryCard({
           </div>
         )}
       </div>
-      <h3 className="truncate whitespace-nowrap px-4 py-3.5 text-sm font-semibold text-slate-800 sm:text-base">
-        {category.title}
-      </h3>
+      <div className="flex items-center justify-between gap-3 px-4 py-3.5">
+        <h3 className="truncate whitespace-nowrap text-sm font-semibold text-slate-800 sm:text-base">
+          {category.title}
+        </h3>
+        {propertyCount !== undefined && (
+          <span className="inline-flex shrink-0 items-center gap-1.5 rounded-full bg-sky-400 py-1 pr-3 pl-2 text-xs font-semibold text-white shadow-sm shadow-sky-500/30 transition group-hover:shadow-md group-hover:shadow-sky-500/40 motion-reduce:transition-none">
+            <Building2 className="h-3.5 w-3.5" aria-hidden />
+            <span className="tabular-nums">{propertyCount}</span>
+            {propertyCount === 1 ? "Property" : "Properties"}
+          </span>
+        )}
+      </div>
     </Link>
   );
 }

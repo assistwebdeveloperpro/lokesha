@@ -4,7 +4,7 @@ import { useEffect, useState } from "react";
 import { ALL_INDIA_LABEL } from "@/components/shared/layout/city-selector/citySelector.shared";
 import {
   fetchTopLocalities,
-  type TopLocalitiesScope,
+  type TopLocalitiesCountScope,
   type TopLocality,
 } from "@/services/landing/topLocalities.service";
 
@@ -15,7 +15,7 @@ type TopLocalitiesResult = {
 
 // Failures only hide the localities, so the rest of the page is never affected
 // Without a scope the backend counts residential properties on sale
-export function useTopLocalities(city: string, limit?: number, scope?: TopLocalitiesScope | null) {
+export function useTopLocalities(city: string, limit?: number, scope?: TopLocalitiesCountScope | null) {
   const category = scope?.category;
   const listingType = scope?.listingType;
   const subType = scope?.subType;
