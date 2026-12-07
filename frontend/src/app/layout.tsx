@@ -3,8 +3,9 @@ import localFont from "next/font/local";
 import { RecentSearchesSync } from "@/components/landing/recent-searches/RecentSearchesSync";
 import { SeenHistorySync } from "@/components/landing/seen-properties/SeenHistorySync";
 import { ToastProvider } from "@/components/shared/ui/ToastProvider";
+import { HOME_TITLE } from "@/lib/seo/landingMetadata";
 import { DEFAULT_OG_IMAGE_PATH, SITE_DESCRIPTION } from "@/lib/seo/pageMetadata";
-import { SITE_NAME, SITE_URL } from "@/lib/siteUrl";
+import { IS_PRODUCTION, SITE_NAME, SITE_URL } from "@/lib/siteUrl";
 import "./globals.css";
 
 const inter = localFont({
@@ -36,21 +37,24 @@ const plusJakarta = localFont({
 
 export const metadata: Metadata = {
   metadataBase: new URL(SITE_URL),
-  title: "Lokesha",
+  title: HOME_TITLE,
   description: SITE_DESCRIPTION,
-  icons: {
-    icon: "/favicon.ico",
-  },
+  applicationName: SITE_NAME,
+  // Local hosts must never be indexed
+  robots: IS_PRODUCTION
+    ? { index: true, follow: true }
+    : { index: false, follow: false },
   openGraph: {
     type: "website",
     siteName: SITE_NAME,
-    title: "Lokesha",
+    locale: "en_IN",
+    title: HOME_TITLE,
     description: SITE_DESCRIPTION,
     images: [{ url: DEFAULT_OG_IMAGE_PATH, alt: SITE_NAME }],
   },
   twitter: {
     card: "summary_large_image",
-    title: "Lokesha",
+    title: HOME_TITLE,
     description: SITE_DESCRIPTION,
     images: [DEFAULT_OG_IMAGE_PATH],
   },

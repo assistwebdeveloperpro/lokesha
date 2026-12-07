@@ -29,6 +29,7 @@ import {
   LANDING_URL_CHANGE_EVENT,
 } from "@/lib/property-search-url/landingUrl.config";
 import { SEARCH_ERROR_MESSAGE } from "@/lib/property-search-url/searchUrl.config";
+import { applyLandingDocumentMetadata } from "@/lib/seo/applyLandingDocumentMetadata";
 import {
   AREA_RANGE,
   CATEGORIES,
@@ -218,12 +219,17 @@ export function useHeroBannerFilters({
 
   useEffect(() => {
     if (activeCategory === "new-projects" || !hasUserSelection.current) return;
-    const url = buildLandingUrl({
+    const selection = {
       category: activeCategory,
       cityName: headerCity === ALL_INDIA_LABEL ? null : headerCity,
       transaction,
-    });
-    window.history.replaceState(window.history.state, "", url);
+    };
+    window.history.replaceState(
+      window.history.state,
+      "",
+      buildLandingUrl(selection),
+    );
+    applyLandingDocumentMetadata(selection);
     window.dispatchEvent(new Event(LANDING_URL_CHANGE_EVENT));
   }, [activeCategory, headerCity, transaction]);
 

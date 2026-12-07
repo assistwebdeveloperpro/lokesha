@@ -57,8 +57,18 @@ export function readStoredLocation(): SavedLocation | null {
   }
 }
 
+// Mirrors the city for the server, which cannot read localStorage
+export const CITY_COOKIE_KEY = "lokesha_city";
+
+const CITY_COOKIE_MAX_AGE = 60 * 60 * 24 * 365;
+
+function writeCityCookie(city: string): void {
+  document.cookie = `${CITY_COOKIE_KEY}=${encodeURIComponent(city)}; path=/; max-age=${CITY_COOKIE_MAX_AGE}; samesite=lax`;
+}
+
 export function storeLocation(location: SavedLocation): void {
   window.localStorage.setItem(CITY_STORAGE_KEY, JSON.stringify(location));
+  writeCityCookie(location.city);
   window.dispatchEvent(new Event(CITY_CHANGE_EVENT));
 }
 

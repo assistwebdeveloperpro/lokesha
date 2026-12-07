@@ -5,7 +5,7 @@ import { buildLandingUrl } from "@/lib/property-search-url/buildLandingUrl";
 import { LANDING_KNOWN_CITIES } from "@/lib/property-search-url/landingKnownCities";
 import type { LandingGroup } from "@/lib/property-search-url/landingUrl.config";
 import { parseLandingUrl } from "@/lib/property-search-url/parseLandingUrl";
-import { buildPageMetadata } from "@/lib/seo/pageMetadata";
+import { buildLandingSeoMetadata } from "@/lib/seo/landingMetadata";
 import { HomePageContent } from "./HomePageContent";
 
 export type LandingRouteProps = {
@@ -27,13 +27,7 @@ export async function generateLandingMetadata(
   const { selection } = await readSelection(group, props);
   if (!selection) return {};
 
-  const place = selection.cityName ?? ALL_INDIA_LABEL;
-  return buildPageMetadata({
-    title: `Properties in ${place} | Lokesha`,
-    ogTitle: `Properties in ${place}`,
-    description: `Buy, sell and rent residential and commercial properties in ${place} on Lokesha.`,
-    path: buildLandingUrl(selection),
-  });
+  return buildLandingSeoMetadata(selection);
 }
 
 export async function LandingRoutePage({

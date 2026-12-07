@@ -5,6 +5,7 @@ import {
   buildPageMetadata,
   truncateText,
 } from "./pageMetadata";
+import { SITE_NAME } from "@/lib/siteUrl";
 
 describe("buildPageMetadata", () => {
   const base = { title: "3 BHK | Lokesha", description: "Bopal", path: "/p_detail/Al65" };
@@ -14,7 +15,7 @@ describe("buildPageMetadata", () => {
 
     expect(metadata.openGraph).toMatchObject({
       type: "website",
-      siteName: "Lokesha",
+      siteName: SITE_NAME,
       title: "3 BHK",
       description: "Bopal",
       url: expect.stringMatching(/\/p_detail\/Al65$/),
