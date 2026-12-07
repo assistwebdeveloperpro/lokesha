@@ -50,18 +50,18 @@ export default function SavedDraftsBanner({ drafts, deletingId, onDelete }: Save
           return (
             <li
               key={draft.id}
-              className={`flex items-center gap-3 rounded-xl border border-slate-200 bg-white p-3 ${isDeleting ? "opacity-60" : ""}`}
+              className={`flex min-w-0 flex-wrap items-center gap-3 rounded-xl border border-slate-200 bg-white p-3 ${isDeleting ? "opacity-60" : ""}`}
             >
-              <div className="min-w-0 flex-1">
+              <div className="min-w-0 basis-full sm:basis-0 sm:flex-1">
                 <p className="truncate text-sm font-bold text-slate-900">{getDraftTitle(draft)}</p>
-                <p className="truncate text-xs text-slate-500">
+                <p className="text-xs text-slate-500 sm:truncate">
                   {subtitle ? `${subtitle} · ` : ""}Step {draft.currentStep} of {FORM_STEPS.length} · Saved{" "}
                   {dateFormatter.format(new Date(draft.updatedAt))}
                 </p>
               </div>
               <Link
                 href={getResumeHref(draft, basePath)}
-                className="bg-linear-to-r-navy-blue inline-flex min-h-9 items-center rounded-lg px-4 text-sm font-semibold text-white shadow"
+                className="bg-linear-to-r-navy-blue inline-flex min-h-9 shrink-0 flex-1 items-center justify-center rounded-lg px-4 text-sm font-semibold text-white shadow sm:flex-none"
               >
                 Continue
               </Link>

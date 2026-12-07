@@ -53,7 +53,7 @@ export default function PostPropertyContent() {
         ) : null}
 
         <header>
-          <div className="flex flex-col gap-6 sm:flex-row sm:items-center sm:gap-30">
+          <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:gap-8 lg:gap-30">
             <div className="shrink-0">
               <h1 className="font-display text-2xl font-bold text-navy-blue sm:text-2xl">
                 {isViewMode ? "Review Property" : isEditMode ? "Edit Property Details" : "Add Property Details"}
@@ -79,7 +79,7 @@ export default function PostPropertyContent() {
           />
         ) : null}
 
-        <section className="mt-8 sm:mt-10">
+        <section className="mt-6 sm:mt-10">
           <FormStepper currentStep={currentStep} />
         </section>
 

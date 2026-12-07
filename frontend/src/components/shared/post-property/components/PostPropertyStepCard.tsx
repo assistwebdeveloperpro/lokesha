@@ -5,6 +5,7 @@ import {
   POST_PROPERTY_PRIMARY_BTN,
   POST_PROPERTY_SECONDARY_BTN,
   POST_PROPERTY_STEP_ACCENT,
+  POST_PROPERTY_STEP_ACTIONS,
   POST_PROPERTY_STEP_DESC,
   POST_PROPERTY_STEP_HEADER,
   POST_PROPERTY_STEP_TITLE,
@@ -39,8 +40,8 @@ export default function PostPropertyStepCard({
 }: PostPropertyStepCardProps) {
   return (
     <section
-      className={`post-property-form-card mt-8 py-5 px-2 md:p-5 sm:mt-10 ${
-        onBack ? "sm:p-6" : "sm:p-8"
+      className={`post-property-form-card mt-6 px-1.5 py-4 sm:mt-10 sm:p-6 ${
+        onBack ? "" : "lg:p-8"
       }`}
     >
       {onBack ? (
@@ -57,7 +58,7 @@ export default function PostPropertyStepCard({
 
       <div className={POST_PROPERTY_STEP_HEADER}>
         <span className={POST_PROPERTY_STEP_ACCENT} aria-hidden />
-        <div>
+        <div className="min-w-0">
           <h2 className={POST_PROPERTY_STEP_TITLE}>{title}</h2>
           <p className={POST_PROPERTY_STEP_DESC}>{description}</p>
         </div>
@@ -66,7 +67,7 @@ export default function PostPropertyStepCard({
       <div className="space-y-6">
         {children}
 
-        <div className="flex flex-col items-center justify-center gap-3 border-t border-slate-100/90 bg-linear-to-t from-slate-50/50 to-transparent pt-7 sm:flex-row sm:gap-4">
+        <div className={POST_PROPERTY_STEP_ACTIONS}>
           {secondaryActionLabel && onSecondaryAction ? (
             <button
               type="button"

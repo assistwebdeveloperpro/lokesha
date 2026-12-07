@@ -10,7 +10,7 @@ export default function FormStepper({ currentStep }: { currentStep: number }) {
 
   return (
     <nav aria-label="Property listing steps" className="w-full overflow-visible">
-      <div className="post-property-stepper rounded-2xl border border-slate-200/70 bg-gradient-to-br from-white via-white to-sky-50/25 px-4 py-5 ring-1 ring-slate-100/60 sm:px-6 sm:py-6">
+      <div className="post-property-stepper rounded-2xl border border-slate-200/70 bg-gradient-to-br from-white via-white to-sky-50/25 px-3 py-4 ring-1 ring-slate-100/60 sm:px-6 sm:py-6">
         <div className="relative w-full overflow-visible">
           <div
             className={`absolute ${LINE_TOP_CLASS} ${LINE_HEIGHT_CLASS} bg-slate-300`}
@@ -29,7 +29,7 @@ export default function FormStepper({ currentStep }: { currentStep: number }) {
             aria-hidden
           />
 
-          <ol className="relative w-full overflow-visible pb-14 sm:pb-16">
+          <ol className="relative w-full overflow-visible pb-10 sm:pb-16">
             {FORM_STEPS.map((step, index) => {
               const isActive = step.id === currentStep;
               const isCompleted = step.id < currentStep;

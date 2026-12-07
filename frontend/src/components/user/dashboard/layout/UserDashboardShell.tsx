@@ -412,9 +412,15 @@ function UserDashboardShellInner({
                   <Menu className="h-4 w-4" />
                 )}
               </SidebarTrigger>
-              {/* <div>
-                <p className="font-display text-md sm:text-xl font-bold ps-3 text-slate-900">{currentSection}</p>
-              </div> */}
+              <Link
+                href="/"
+                aria-label="Lokesha home"
+                className="flex items-center rounded-md px-1.5 py-1 transition hover:bg-slate-50 lg:hidden"
+              >
+                <span className="inline-flex h-8 w-8 items-center justify-center rounded-lg bg-linear-to-r-navy-blue">
+                  <Home className="h-4 w-4 text-sky-300" aria-hidden />
+                </span>
+              </Link>
             </div>
 
             <div className="flex items-center gap-3">

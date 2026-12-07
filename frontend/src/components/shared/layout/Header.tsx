@@ -44,7 +44,7 @@ function PostPropertyButton({ compact = false }: { compact?: boolean }) {
     ? "pl-2.5 pr-2 sm:pl-3 sm:pr-2.5"
     : "pl-3 pr-2.5 sm:pl-3.5 sm:pr-3";
   const textPadding = compact
-    ? "pl-2 pr-3 sm:pl-2.5 sm:pr-4"
+    ? "pl-1.5 pr-2.5 sm:pl-2.5 sm:pr-4"
     : "pl-2.5 pr-4 sm:pl-3 sm:pr-5";
 
   return (
@@ -60,7 +60,7 @@ function PostPropertyButton({ compact = false }: { compact?: boolean }) {
         <HousePlus className={iconSize} strokeWidth={2} aria-hidden />
       </span>
       <span className="h-4 w-px shrink-0 bg-slate-300" aria-hidden />
-      <span className={`inline-flex items-center ${textPadding}`}>
+      <span className={`inline-flex items-center whitespace-nowrap ${textPadding}`}>
         Post Property
       </span>
       <FreeBadge className="absolute -right-1 -top-2 sm:-right-1.5 sm:-top-2.5" />
@@ -425,9 +425,11 @@ export default function Header({
 
         {/* Primary bar */}
         <div className="bg-linear-to-b-navy-blue shadow-md shadow-slate-950/10 py-1">
-          <div className="mx-auto flex h-12 max-w-360 items-center justify-between gap-2 px-2 sm:gap-3 lg:px-4 sm:h-14 lg:h-13">
+          <div
+            className="mx-auto flex h-12 max-w-360 items-center justify-between gap-2 px-2 sm:h-14 sm:gap-3 lg:h-13 lg:px-4"
+          >
             {/* Mobile / tablet: hamburger + Home logo */}
-            <div className="flex min-w-0 items-center gap-2 sm:gap-4 lg:hidden">
+            <div className="flex min-w-0 items-center gap-1 sm:gap-4 lg:hidden">
               <button
                 type="button"
                 onClick={() => setSidebarOpen(true)}
@@ -439,14 +441,21 @@ export default function Header({
                 <Menu className="h-5 w-5" />
               </button>
 
-              <Link href="/" className="flex shrink-0 items-center" aria-label="Lokesha home">
+              <Link href="/" className="flex shrink-0 items-center gap-1.5" aria-label="Lokesha home">
                 <span className="flex h-8 w-8 items-center justify-center rounded-lg bg-white/15 ring-1 ring-white/25">
                   <Home className="h-4 w-4 text-sky-300" aria-hidden />
                 </span>
+                <span className="hidden font-display text-lg font-bold tracking-tight text-white sm:inline">
+                  Lokesha
+                </span>
               </Link>
-              {showCitySelector && <HeaderCitySelector variant="mobile" />}
-            </div>
 
+              {showCitySelector && (
+                <div className="min-w-0 max-w-28 sm:max-w-none">
+                  <HeaderCitySelector variant="mobile" />
+                </div>
+              )}
+            </div>
             {/* Desktop: logo + city */}
             <div className="hidden items-center gap-8 lg:flex">
               <Link
@@ -470,7 +479,7 @@ export default function Header({
             )}
 
             {/* Right actions */}
-            <div className="flex shrink-0 items-center gap-3 sm:gap-4">
+            <div className="flex shrink-0 items-center justify-end gap-2 sm:gap-4">
               {isLoggedIn && <SavedPropertiesLink />}
 
               <div className="hidden lg:block">
