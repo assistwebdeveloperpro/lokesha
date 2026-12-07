@@ -1,20 +1,13 @@
 "use client";
 
-import { Building2, Info } from "lucide-react";
-import { useRouter } from "next/navigation";
-import { useState, type MouseEvent } from "react";
+import { Building2 } from "lucide-react";
 import { useHeaderCity } from "@/components/shared/layout/city-selector/useHeaderCity";
 import { buildSearchUrl } from "@/lib/property-search-url/buildSearchUrl";
-import { toSearchApiQuery } from "@/lib/property-search-url/toSearchApiQuery";
-import { searchProperties } from "@/services/landing/propertySearch.service";
 import { ProjectSlider } from "@/components/shared/ui/ProjectSlider";
 import { useLandingUrlCriteria } from "../limelight-projects/useLandingUrlCriteria";
 import { ResidentialCategoryCard } from "../residential-properties/ResidentialCategoryCard";
-import {
-  COMMERCIAL_CATEGORIES,
-  buildCommercialCategoryCriteria,
-  type CommercialCategory,
-} from "./commercialCategories";
+import { useCategoryPropertyCounts } from "../residential-properties/useCategoryPropertyCounts";
+import { COMMERCIAL_CATEGORIES, buildCommercialCategoryCriteria } from "./commercialCategories";
 
 const SECTION_TITLE = "Commercial Properties";
 const COMMERCIAL_URL_CATEGORY = "commercial-real-estate";
@@ -24,44 +17,21 @@ const SLIDE_CLASS_NAME =
   "w-[72%] sm:w-[calc((100%-1rem)/2.2)] md:w-[calc((100%-2rem)/3.2)] lg:w-[calc((100%-3rem)/4)]";
 
 export function CommercialPropertiesSection() {
-  const router = useRouter();
   const city = useHeaderCity();
   const criteria = useLandingUrlCriteria();
-  const [checkingId, setCheckingId] = useState<string | null>(null);
-  const [unavailableMessage, setUnavailableMessage] = useState<string | null>(null);
+  const isVisible =
+    criteria?.category === COMMERCIAL_URL_CATEGORY && criteria.transaction === SALE_TRANSACTION;
+  const counts = useCategoryPropertyCounts(
+    COMMERCIAL_CATEGORIES,
+    buildCommercialCategoryCriteria,
+    city,
+    isVisible,
+  );
 
-  const handleSelect =
-    (category: CommercialCategory) => async (event: MouseEvent<HTMLAnchorElement>) => {
-      // Let modified clicks open the link in a new tab as usual
-      if (event.metaKey || event.ctrlKey || event.shiftKey || event.button !== 0) return;
-      event.preventDefault();
-      if (checkingId) return;
+  if (!isVisible || !counts) return null;
 
-      const categoryCriteria = buildCommercialCategoryCriteria(category, city);
-      const href = buildSearchUrl(categoryCriteria);
-      setUnavailableMessage(null);
-      setCheckingId(category.id);
-
-      try {
-        const { total } = await searchProperties(toSearchApiQuery(categoryCriteria));
-        if (total === 0) {
-          setUnavailableMessage(
-            `${category.title} are not available in ${city} right now. Please try another category or city.`,
-          );
-          return;
-        }
-      } catch {
-        // The results page reports its own errors, so let the user continue
-      } finally {
-        setCheckingId(null);
-      }
-
-      router.push(href);
-    };
-
-  if (criteria?.category !== COMMERCIAL_URL_CATEGORY || criteria.transaction !== SALE_TRANSACTION) {
-    return null;
-  }
+  const availableCategories = COMMERCIAL_CATEGORIES.filter((category) => counts[category.id] > 0);
+  if (availableCategories.length === 0) return null;
 
   return (
     <section aria-label={SECTION_TITLE} className="w-full">
@@ -80,27 +50,15 @@ export function CommercialPropertiesSection() {
 
         <div className="mt-3">
           <ProjectSlider label={SECTION_TITLE} slideClassName={SLIDE_CLASS_NAME}>
-            {COMMERCIAL_CATEGORIES.map((category) => (
+            {availableCategories.map((category) => (
               <ResidentialCategoryCard
                 key={category.id}
                 category={category}
                 href={buildSearchUrl(buildCommercialCategoryCriteria(category, city))}
-                isChecking={checkingId === category.id}
-                onSelect={handleSelect(category)}
               />
             ))}
           </ProjectSlider>
         </div>
-
-        {unavailableMessage && (
-          <p
-            role="status"
-            className="mx-2 mt-1 flex items-start gap-2 rounded-xl bg-amber-50 px-4 py-3 text-sm font-medium text-amber-800 ring-1 ring-amber-200"
-          >
-            <Info className="mt-0.5 h-4 w-4 shrink-0" aria-hidden />
-            {unavailableMessage}
-          </p>
-        )}
       </div>
     </section>
   );

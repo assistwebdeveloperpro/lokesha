@@ -1,15 +1,11 @@
 "use client";
 
-import { BedDouble, Info } from "lucide-react";
-import { useRouter } from "next/navigation";
-import { useState, type MouseEvent } from "react";
+import { BedDouble } from "lucide-react";
 import { ProjectSlider } from "@/components/shared/ui/ProjectSlider";
 import { buildSearchUrl } from "@/lib/property-search-url/buildSearchUrl";
-import { toSearchApiQuery } from "@/lib/property-search-url/toSearchApiQuery";
-import { searchProperties } from "@/services/landing/propertySearch.service";
 import { useLandingUrlCriteria } from "../../limelight-projects/useLandingUrlCriteria";
 import { ResidentialCategoryCard } from "../../residential-properties/ResidentialCategoryCard";
-import { buildPgCategoryCriteria, PG_TYPE_CATEGORIES, type PgTypeCategory } from "./pgTypeCategories";
+import { buildPgCategoryCriteria, PG_TYPE_CATEGORIES } from "./pgTypeCategories";
 import { usePgPropertyCounts } from "./usePgPropertyCounts";
 
 const SECTION_TITLE = "PG/Hostel";
@@ -20,42 +16,14 @@ const SLIDE_CLASS_NAME =
   "w-[72%] sm:w-[calc((100%-1rem)/2.2)] md:w-[calc((100%-2rem)/3.2)] lg:w-[calc((100%-3rem)/4)]";
 
 export function PgTypeCardsSection() {
-  const router = useRouter();
   const criteria = useLandingUrlCriteria();
-  const [checkingId, setCheckingId] = useState<string | null>(null);
-  const [unavailableMessage, setUnavailableMessage] = useState<string | null>(null);
   const cityName = criteria?.cityName;
   const counts = usePgPropertyCounts(cityName, criteria?.category === PG_URL_CATEGORY);
 
-  const handleSelect = (category: PgTypeCategory) => async (event: MouseEvent<HTMLAnchorElement>) => {
-    // Let modified clicks open the link in a new tab as usual
-    if (event.metaKey || event.ctrlKey || event.shiftKey || event.button !== 0) return;
-    event.preventDefault();
-    if (checkingId) return;
+  if (criteria?.category !== PG_URL_CATEGORY || !counts) return null;
 
-    const categoryCriteria = buildPgCategoryCriteria(category, cityName);
-    const href = buildSearchUrl(categoryCriteria);
-    setUnavailableMessage(null);
-    setCheckingId(category.id);
-
-    try {
-      const { total } = await searchProperties(toSearchApiQuery(categoryCriteria));
-      if (total === 0) {
-        setUnavailableMessage(
-          `PG ${category.title.toLowerCase()} is not available in ${cityName ?? "this city"} right now. Please try another category or city.`,
-        );
-        return;
-      }
-    } catch {
-      // The results page reports its own errors, so let the user continue
-    } finally {
-      setCheckingId(null);
-    }
-
-    router.push(href);
-  };
-
-  if (criteria?.category !== PG_URL_CATEGORY) return null;
+  const availableCategories = PG_TYPE_CATEGORIES.filter((category) => counts[category.id] > 0);
+  if (availableCategories.length === 0) return null;
 
   return (
     <section aria-label={SECTION_TITLE} className="w-full">
@@ -74,28 +42,16 @@ export function PgTypeCardsSection() {
 
         <div className="mt-3">
           <ProjectSlider label={SECTION_TITLE} slideClassName={SLIDE_CLASS_NAME}>
-            {PG_TYPE_CATEGORIES.map((category) => (
+            {availableCategories.map((category) => (
               <ResidentialCategoryCard
                 key={category.id}
                 category={category}
                 href={buildSearchUrl(buildPgCategoryCriteria(category, cityName))}
                 propertyCount={counts[category.id]}
-                isChecking={checkingId === category.id}
-                onSelect={handleSelect(category)}
               />
             ))}
           </ProjectSlider>
         </div>
-
-        {unavailableMessage && (
-          <p
-            role="status"
-            className="mx-2 mt-1 flex items-start gap-2 rounded-xl bg-amber-50 px-4 py-3 text-sm font-medium text-amber-800 ring-1 ring-amber-200"
-          >
-            <Info className="mt-0.5 h-4 w-4 shrink-0" aria-hidden />
-            {unavailableMessage}
-          </p>
-        )}
       </div>
     </section>
   );
