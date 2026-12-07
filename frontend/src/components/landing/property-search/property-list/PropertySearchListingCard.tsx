@@ -3,6 +3,7 @@
 import { BadgeCheck, Building2 } from "lucide-react";
 import Link from "next/link";
 import { createElement, useState } from "react";
+import { PropertyBrochureButton } from "@/components/landing/property-brochure/PropertyBrochureButton";
 import { PropertyContactButton } from "@/components/landing/property-contact/PropertyContactButton";
 import { SharePropertyButton } from "@/components/landing/property-share/SharePropertyButton";
 import { SavePropertyButton } from "@/components/landing/saved-properties/SavePropertyButton";
@@ -167,12 +168,12 @@ export function PropertySearchListingCard({
                 className="inline-flex h-10 w-10 shrink-0 items-center justify-center rounded-xl border border-slate-200 text-slate-500 transition hover:cursor-pointer hover:border-sky-300 hover:bg-sky-50 hover:text-sky-700"
               />
               {listing.hasBrochure ? (
-                <button
-                  type="button"
-                  className="inline-flex min-h-10 shrink-0 items-center hover:cursor-pointer rounded-xl border border-slate-300 bg-white px-3 text-xs font-semibold text-slate-700 transition hover:bg-slate-50"
+                <PropertyBrochureButton
+                  propertyId={listing.id}
+                  className="inline-flex min-h-10 shrink-0 items-center justify-center gap-1.5 hover:cursor-pointer rounded-xl border border-slate-300 bg-white px-3 text-xs font-semibold text-slate-700 transition hover:border-sky-300 hover:bg-sky-50 hover:text-sky-700"
                 >
                   Brochure
-                </button>
+                </PropertyBrochureButton>
               ) : null}
               <PropertyContactButton
                 propertyId={listing.id}

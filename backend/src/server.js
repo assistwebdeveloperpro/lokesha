@@ -27,8 +27,10 @@ const adminNotificationsRoutes = require("./modules/master/dashboard/admin-notif
 const propertySearchRoutes = require("./modules/landing/property-search/property-search.routes");
 const propertyRequirementRoutes = require("./modules/landing/property-requirement/property-requirement.routes");
 const leadsRoutes = require("./modules/master/dashboard/leads/leads.routes");
-const subscriptionPackagesRoutes = require("./modules/master/dashboard/subscription-packages/subscription-packages.routes");
+const brochureDownloadsRoutes = require("./modules/master/dashboard/brochure-downloads/brochure-downloads.routes");
+const subscriptionPackagesRoutes =require("./modules/master/dashboard/subscription-packages/subscription-packages.routes");
 const propertyContactRoutes =require("./modules/landing/property-contact/property-contact.routes");
+const propertyBrochureRoutes = require("./modules/landing/property-brochure/property-brochure.routes");
 const userSubscriptionRoutes = require("./modules/user/dashboard/user-subscription/user-subscription.routes");
 const subscriptionUsersRoutes = require("./modules/master/dashboard/subscription-users/subscription-users.routes");
 const subscriptionTransactionsRoutes = require("./modules/master/dashboard/subscription-transactions/subscription-transactions.routes");
@@ -74,6 +76,7 @@ const app = express();
 app.use(
   cors({
     origin: process.env.FRONTEND_URL,
+    exposedHeaders: ["Content-Disposition"],
   })
 );
 // Raw body for the signature check, so this must stay before every express.json()
@@ -108,6 +111,7 @@ app.use("/api/property-search", seenPropertyViewRoutes);
 app.use("/api/property-search", propertySearchRoutes);
 app.use("/api/property-requirements", propertyRequirementRoutes);
 app.use("/api/property-contact", propertyContactRoutes);
+app.use("/api/property-brochure", propertyBrochureRoutes);
 app.use("/api/limelight-projects", limelightProjectsRoutes);
 app.use("/api/featured-projects", featuredProjectsRoutes);
 app.use("/api/iconic-projects", iconicProjectsRoutes);
@@ -128,6 +132,7 @@ app.use("/api/master/manage-properties", managePropertiesRoutes);
 app.use("/api/master/property-review", propertyReviewRoutes);
 app.use("/api/master/notifications", adminNotificationsRoutes);
 app.use("/api/master/leads", leadsRoutes);
+app.use("/api/master/brochure-downloads", brochureDownloadsRoutes);
 app.use("/api/master/limelight-projects", adminLimelightProjectsRoutes);
 app.use("/api/master/featured-projects", adminFeaturedProjectsRoutes);
 app.use("/api/master/iconic-projects", adminIconicProjectsRoutes);

@@ -17,7 +17,13 @@ import {
 } from "@/components/user/dashboard/shared/propertyActivityShared";
 import type { ContactedProperty } from "@/services/user/userContactedProperties.service";
 import {
-  CONTACTED_GRID_CLASS,
+  CONTACTED_CELL_CLASS,
+  CONTACTED_CELL_LABEL_CLASS,
+  CONTACTED_FULL_CELL_CLASS,
+  CONTACTED_LIST_CLASS,
+  CONTACTED_ROW_CARD_CLASS,
+  CONTACTED_HEADER_LAYOUT_CLASS,
+  CONTACTED_ROW_LAYOUT_CLASS,
   CONTACTED_TABLE_COLUMNS,
   CONTACTED_TABLE_MIN_WIDTH_CLASS,
 } from "./contactedPropertiesShared";
@@ -31,7 +37,7 @@ const iconBubbleClassName = (tone: string) =>
 const SUBSCRIPTION_HREF = "/user/subscription/subscribed-services";
 
 const ACTION_BASE_CLASS =
-  "inline-flex min-h-9 items-center justify-center rounded-xl px-3 md:px-4 text-xs md:text-xs font-semibold transition";
+  "inline-flex min-h-10 xl:min-h-9 items-center justify-center rounded-xl px-3 md:px-4 text-xs md:text-xs font-semibold transition";
 
 function ContactedPropertyRow({ item }: { item: ContactedProperty }) {
   const { property, lister } = item;
@@ -41,12 +47,14 @@ function ContactedPropertyRow({ item }: { item: ContactedProperty }) {
 
   return (
     <li
-      className={`grid gap-4 border-b border-slate-100 px-5 py-4 transition last:border-b-0 hover:bg-slate-50 ${CONTACTED_GRID_CLASS}`}
+      className={`transition xl:py-4 xl:hover:bg-slate-50 ${CONTACTED_ROW_CARD_CLASS} ${CONTACTED_ROW_LAYOUT_CLASS}`}
     >
-      <div className="flex min-w-0 items-start gap-3">
+      <div
+        className={`flex min-w-0 items-start gap-3 border-b border-slate-100 pb-3 xl:border-0 xl:pb-0 ${CONTACTED_FULL_CELL_CLASS}`}
+      >
         <PropertyThumbnail imageUrl={listing?.imageUrl ?? null} />
         <div className="min-w-0 space-y-1.5">
-          <p className="truncate text-sm font-bold text-slate-900" title={property.title}>
+          <p className="wrap-break-word text-sm font-bold text-slate-900 xl:truncate" title={property.title}>
             {property.title}
           </p>
           <div className="flex flex-wrap items-center gap-1.5">
@@ -63,12 +71,13 @@ function ContactedPropertyRow({ item }: { item: ContactedProperty }) {
             <span className={iconBubbleClassName("bg-rose-50 text-rose-500")}>
               <MapPin className="h-3 w-3" aria-hidden />
             </span>
-            <span className="truncate">{getPropertyLocation(property)}</span>
+            <span className="wrap-break-word xl:truncate">{getPropertyLocation(property)}</span>
           </p>
         </div>
       </div>
 
-      <div className="min-w-0">
+      <div className={CONTACTED_CELL_CLASS}>
+        <span className={CONTACTED_CELL_LABEL_CLASS}>{CONTACTED_TABLE_COLUMNS[1]}</span>
         {listing ? (
           <>
             <PropertyListPrice item={listing} className="mt-0! text-sm!" />
@@ -81,8 +90,9 @@ function ContactedPropertyRow({ item }: { item: ContactedProperty }) {
         )}
       </div>
 
-      <div className="flex min-w-0 flex-col items-start">
-        <p className="w-full truncate text-sm font-semibold text-slate-900">{lister.name ?? "—"}</p>
+      <div className={`flex flex-col items-start ${CONTACTED_CELL_CLASS}`}>
+        <span className={CONTACTED_CELL_LABEL_CLASS}>{CONTACTED_TABLE_COLUMNS[2]}</span>
+        <p className="w-full wrap-break-word text-sm font-semibold text-slate-900 xl:truncate">{lister.name ?? "—"}</p>
         <span className="mt-1.5 inline-flex w-fit rounded-full bg-sky-50 px-2.5 py-0.5 text-xs font-semibold text-sky-700 ring-1 ring-sky-200">
           {CONTACT_ROLE_LABEL[item.contactRole]}
         </span>
@@ -100,12 +110,14 @@ function ContactedPropertyRow({ item }: { item: ContactedProperty }) {
             className="mt-1.5 inline-flex cursor-pointer items-center gap-1 rounded-full bg-amber-500 px-2.5 py-1 text-[11px] font-bold uppercase tracking-wide text-white shadow-sm transition hover:bg-amber-600"
           >
             <Lock className="h-3.5 w-3.5" aria-hidden />
-            Subscribe Package
+            <span className="xl:hidden">Subscribe</span>
+            <span className="hidden xl:inline">Subscribe Package</span>
           </Link>
         )}
       </div>
 
-      <div className="min-w-0">
+      <div className={CONTACTED_CELL_CLASS}>
+        <span className={CONTACTED_CELL_LABEL_CLASS}>{CONTACTED_TABLE_COLUMNS[3]}</span>
         <div className="flex flex-wrap items-center gap-1.5">
           <p className="text-sm font-semibold text-slate-800">{formatTimeAgo(item.contactedAt)}</p>
           {item.isNew ? (
@@ -117,7 +129,8 @@ function ContactedPropertyRow({ item }: { item: ContactedProperty }) {
         <p className="mt-0.5 text-xs text-slate-500">{formatActivityDateTime(item.contactedAt)}</p>
       </div>
 
-      <div className="min-w-0">
+      <div className={CONTACTED_CELL_CLASS}>
+        <span className={CONTACTED_CELL_LABEL_CLASS}>{CONTACTED_TABLE_COLUMNS[4]}</span>
         <span
           className={`inline-flex w-fit rounded-full px-2.5 py-0.5 text-xs font-semibold ring-1 ${
             item.isAvailable
@@ -129,11 +142,11 @@ function ContactedPropertyRow({ item }: { item: ContactedProperty }) {
         </span>
       </div>
 
-      <div className="min-w-0">
+      <div className={`min-w-0 ${CONTACTED_FULL_CELL_CLASS}`}>
         {listing && item.isAvailable ? (
           <Link
             href={getViewPropertyHref(listing)}
-            className={`${ACTION_BASE_CLASS} bg-linear-to-r-navy-blue text-white shadow-md hover:shadow-lg`}
+            className={`${ACTION_BASE_CLASS} w-full xl:w-auto bg-linear-to-r-navy-blue text-white shadow-md hover:shadow-lg`}
           >
             View Property
           </Link>
@@ -142,7 +155,7 @@ function ContactedPropertyRow({ item }: { item: ContactedProperty }) {
             type="button"
             disabled
             title="This property is no longer available"
-            className={`${ACTION_BASE_CLASS} cursor-not-allowed bg-slate-100 text-slate-400`}
+            className={`${ACTION_BASE_CLASS} w-full xl:w-auto cursor-not-allowed bg-slate-100 text-slate-400`}
           >
             View Property
           </button>
@@ -154,17 +167,17 @@ function ContactedPropertyRow({ item }: { item: ContactedProperty }) {
 
 export default function ContactedPropertiesTable({ items }: { items: ContactedProperty[] }) {
   return (
-    <div className="overflow-x-auto rounded-2xl border border-slate-200/90 scrollbar-hidden bg-white shadow-sm">
+    <div className="scrollbar-hidden xl:overflow-x-auto xl:rounded-2xl xl:border xl:border-slate-200/90 xl:bg-white xl:shadow-sm">
       <div className={CONTACTED_TABLE_MIN_WIDTH_CLASS}>
         <div
-          className={`border-b border-slate-200 bg-slate-50 px-5 py-3.5 text-[12px] scrollbar-hidden font-bold uppercase text-slate-500 ${CONTACTED_GRID_CLASS}`}
+          className={`border-b border-slate-200 bg-slate-50 px-5 py-3.5 text-[12px] font-bold uppercase text-slate-500 ${CONTACTED_HEADER_LAYOUT_CLASS}`}
           aria-hidden
         >
           {CONTACTED_TABLE_COLUMNS.map((column) => (
             <span key={column}>{column}</span>
           ))}
         </div>
-        <ul>
+        <ul className={CONTACTED_LIST_CLASS}>
           {items.map((item) => (
             <ContactedPropertyRow key={item.id} item={item} />
           ))}

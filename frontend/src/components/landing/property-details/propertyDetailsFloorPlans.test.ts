@@ -85,7 +85,6 @@ describe("buildPropertyDetailsView floor plans", () => {
       floorPlans: [
         { id: "fp1", path: "/a.png", label: "4 BHK Bungalow/Villa (265 sq ft)", planType: "3d" },
       ],
-      brochure: null,
       poster: { name: "Builder", postedBy: "builder" },
       project: {
         projectName: "Shyam Kutir 86",

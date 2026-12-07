@@ -277,7 +277,6 @@ function toPropertyDetails(data) {
     pricing: toCamelRow(data.pricingRow),
     selections: groupSelections(data.selections),
     floorPlans: data.floorPlans.map(toFloorPlanDto),
-    brochure: media.find(({ category }) => category === BROCHURE_CATEGORY)?.file_path ?? null,
     poster: {
       name: toPosterName(property, listing.postedBy, project?.developer_name),
       postedBy: listing.postedBy,

@@ -65,7 +65,7 @@ function createPropertyUpload(kind, resolveDestination) {
   return multer({
     storage: multer.diskStorage({
       destination: (req, file, cb) => {
-        const destination = resolveDestination(req);
+        const destination = resolveDestination(req, kind);
         fs.mkdirSync(destination, { recursive: true });
         cb(null, destination);
       },
@@ -116,16 +116,13 @@ const handleDraftFileUpload = createPropertyUploadHandler(
   queryKind
 );
 
-// Posted listings keep their files in the public property folder
-const handlePropertyFileUpload = createPropertyUploadHandler(
-  (req) => path.join(PROPERTY_STORAGE.propertiesDir, req.params.id),
-  queryKind
-);
+// Posted listings keep their files in the public property folder, brochures in the private one
+const resolvePropertyDir = (req, kind) =>
+  path.join(kind === "brochure" ? PROPERTY_STORAGE.brochuresDir : PROPERTY_STORAGE.propertiesDir, req.params.id);
 
-const handleFloorPlanUpload = createPropertyUploadHandler(
-  (req) => path.join(PROPERTY_STORAGE.propertiesDir, req.params.id),
-  () => "floor-plan"
-);
+const handlePropertyFileUpload = createPropertyUploadHandler(resolvePropertyDir, queryKind);
+
+const handleFloorPlanUpload = createPropertyUploadHandler(resolvePropertyDir, () => "floor-plan");
 
 module.exports = {
   handleDraftFileUpload,

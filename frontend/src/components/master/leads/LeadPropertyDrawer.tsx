@@ -2,8 +2,10 @@
 
 import {
   Building2,
+  CheckCheck,
   ChevronLeft,
   ChevronRight,
+  Copy,
   ExternalLink,
   FileText,
   Hash,
@@ -19,13 +21,13 @@ import {
 } from "lucide-react";
 import Link from "next/link";
 import { useEffect, useRef, useState, type ReactNode } from "react";
+import { copyToClipboard } from "@/components/landing/property-share/copyToClipboard";
 import {
   STATUS_BADGE_CLASSES,
   STATUS_LABELS,
   formatPostedDate,
 } from "@/components/user/dashboard/manage-properties/managePropertiesShared";
 import { getAssetUrl } from "@/services/apiClient";
-import type { AdminLead } from "@/services/master/adminLeads.service";
 import type { ReviewDetailResponse } from "@/services/master/propertyReview.service";
 import LeadPropertyDrawerSkeleton from "./LeadPropertyDrawerSkeleton";
 import {
@@ -81,6 +83,51 @@ function StatTile({ label, value }: { label: string; value: string }) {
   );
 }
 
+function CopyValueButton({ value, label }: { value: string; label: string }) {
+  const [copied, setCopied] = useState(false);
+  const resetTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
+
+  useEffect(
+    () => () => {
+      if (resetTimerRef.current) clearTimeout(resetTimerRef.current);
+    },
+    [],
+  );
+
+  async function handleCopy() {
+    if (!(await copyToClipboard(value))) return;
+    setCopied(true);
+    if (resetTimerRef.current) clearTimeout(resetTimerRef.current);
+    resetTimerRef.current = setTimeout(() => setCopied(false), 2000);
+  }
+
+  return (
+    <span className="relative flex shrink-0 items-center">
+      {copied ? (
+        <span
+          role="status"
+          className="absolute bottom-full right-0 z-10 mb-1 inline-flex items-center gap-1 whitespace-nowrap rounded-full bg-emerald-50 px-2 py-0.5 text-[11px] font-bold text-emerald-700 ring-1 ring-emerald-200"
+        >
+          Copied
+        </span>
+      ) : null}
+      <button
+        type="button"
+        onClick={handleCopy}
+        aria-label={copied ? `${label} copied` : `Copy ${label}`}
+        title="Copy"
+        className={`inline-flex h-6 w-6 cursor-pointer items-center justify-center rounded-md border shadow-sm transition ${
+          copied
+            ? "border-emerald-200 bg-emerald-50 text-emerald-700"
+            : "border-slate-200 bg-white text-slate-600 hover:border-sky-200 hover:bg-sky-50/80 hover:text-sky-700"
+        }`}
+      >
+        {copied ? <CheckCheck className="h-3.5 w-3.5" aria-hidden /> : <Copy className="h-3 w-3" aria-hidden />}
+      </button>
+    </span>
+  );
+}
+
 const CONTACT_ICONS = {
   mobile: { Icon: Phone, className: "bg-emerald-100 text-emerald-600" },
   email: { Icon: Mail, className: "bg-sky-100 text-sky-600" },
@@ -108,7 +155,7 @@ function ImageSlider({ media, title }: Pick<ReviewDetailResponse, "media"> & { t
 
   return (
     <div className="space-y-2.5">
-      <div className="relative aspect-16/9 overflow-hidden rounded-2xl bg-slate-100 ring-1 ring-slate-200/90">
+      <div className="relative aspect-video overflow-hidden rounded-2xl bg-slate-100 ring-1 ring-slate-200/90">
         {active && !failed.has(active.id) ? (
           // eslint-disable-next-line @next/next/no-img-element
           <img
@@ -199,7 +246,10 @@ function ListingCard({ listing, fallbackPrice, index, total }: ListingCardProps)
             {facts.map((fact) => (
               <div key={fact.label} className="border-b border-slate-100 py-3">
                 <dt className="text-xs font-medium text-slate-500">{fact.label}</dt>
-                <dd className="mt-0.5 text-sm font-semibold text-slate-900">{fact.value}</dd>
+                <dd className="mt-0.5 flex min-w-0 items-center gap-1.5 text-sm font-semibold text-slate-900">
+                  <span className={`min-w-0 flex-1 break-all ${fact.copyable ? "text-xs" : ""}`}>{fact.value}</span>
+                  {fact.copyable ? <CopyValueButton value={fact.value} label={fact.label} /> : null}
+                </dd>
               </div>
             ))}
           </dl>
@@ -234,10 +284,10 @@ function ListingCard({ listing, fallbackPrice, index, total }: ListingCardProps)
   );
 }
 
-function PropertyBody({ detail, lead }: { detail: ReviewDetailResponse; lead: AdminLead }) {
+function PropertyBody({ detail, listedBy }: { detail: ReviewDetailResponse; listedBy: string | null }) {
   const { property, payload, owner, media } = detail;
   const { street, region } = getAddressLines(payload.address);
-  const contacts = getListerContacts(lead.lister.listedBy, owner, payload.ownerContact);
+  const contacts = getListerContacts(listedBy, owner, payload.ownerContact);
   const isRent = payload.listingType === "rent-lease";
   const startingPrice = payload.listings.map((listing) => getListingPrice(listing, property.price)).find(Boolean);
   const descriptions = payload.listings.flatMap((listing, index) =>
@@ -303,9 +353,9 @@ function PropertyBody({ detail, lead }: { detail: ReviewDetailResponse; lead: Ad
           </span>
           <div className="min-w-0">
             <p className="truncate text-base font-bold text-slate-900">{owner.name}</p>
-            {lead.lister.listedBy ? (
+            {listedBy ? (
               <span className="mt-1.5 inline-flex rounded-md bg-indigo-50 px-2.5 py-0.5 text-[11px] font-bold text-indigo-700 ring-1 ring-indigo-100">
-                {LISTED_BY_LABEL[lead.lister.listedBy] ?? lead.lister.listedBy}
+                {LISTED_BY_LABEL[listedBy] ?? listedBy}
               </span>
             ) : null}
           </div>
@@ -334,13 +384,15 @@ function PropertyBody({ detail, lead }: { detail: ReviewDetailResponse; lead: Ad
   );
 }
 
+export type DrawerProperty = { id: string; title: string; listingNumber: number };
+
 type LeadPropertyDrawerProps = {
-  lead: AdminLead;
+  property: DrawerProperty;
+  listedBy: string | null;
   onClose: () => void;
 };
 
-export default function LeadPropertyDrawer({ lead, onClose }: LeadPropertyDrawerProps) {
-  const { property } = lead;
+export default function LeadPropertyDrawer({ property, listedBy, onClose }: LeadPropertyDrawerProps) {
   const { detail, isLoading, error, reload } = useLeadProperty(property.id);
   const status = detail?.property.status;
 
@@ -422,7 +474,7 @@ export default function LeadPropertyDrawer({ lead, onClose }: LeadPropertyDrawer
               </button>
             </div>
           ) : (
-            <PropertyBody detail={detail} lead={lead} />
+            <PropertyBody detail={detail} listedBy={listedBy} />
           )}
         </div>
 

@@ -1,6 +1,7 @@
 "use client";
 
 import { FileDown } from "lucide-react";
+import { PropertyBrochureButton } from "@/components/landing/property-brochure/PropertyBrochureButton";
 import { PropertyContactButton } from "@/components/landing/property-contact/PropertyContactButton";
 import { SharePropertyButton } from "@/components/landing/property-share/SharePropertyButton";
 import { SavePropertyButton } from "@/components/landing/saved-properties/SavePropertyButton";
@@ -30,13 +31,13 @@ export function PropertyDetailsHeaderActions({
         className="shrink-0 cursor-pointer rounded-xl bg-navy-blue px-5 py-2.5 text-sm font-semibold text-white shadow-md shadow-slate-900/15 transition hover:opacity-95"
       />
       {showBrochure ? (
-        <button
-          type="button"
-          className="inline-flex shrink-0 cursor-pointer items-center gap-1.5 rounded-xl border border-slate-200 bg-white px-4 py-2.5 text-sm font-semibold text-navy-blue shadow-sm transition hover:border-sky-200 hover:bg-sky-50/50"
+        <PropertyBrochureButton
+          propertyId={propertyId}
+          className="inline-flex shrink-0 cursor-pointer items-center gap-1.5 rounded-xl border border-slate-200 bg-white px-4 py-2.5 text-sm font-semibold text-navy-blue shadow-sm transition hover:border-sky-300 hover:bg-sky-50 hover:text-sky-700"
         >
           <FileDown className="h-4 w-4" aria-hidden />
           Brochure
-        </button>
+        </PropertyBrochureButton>
       ) : null}
     </div>
   );

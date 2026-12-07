@@ -54,6 +54,41 @@ export async function apiFetchBlob(path: string, token: string): Promise<Blob> {
   return response.blob();
 }
 
+export type DownloadedFile = { blob: Blob; fileName: string | null };
+
+function readFileName(contentDisposition: string | null): string | null {
+  if (!contentDisposition) return null;
+
+  const encoded = /filename\*=UTF-8''([^;]+)/i.exec(contentDisposition)?.[1];
+  if (encoded) {
+    try {
+      return decodeURIComponent(encoded);
+    } catch {
+      return null;
+    }
+  }
+  return /filename="?([^";]+)"?/i.exec(contentDisposition)?.[1] ?? null;
+}
+
+// For authenticated downloads, keeps the server's message when the request fails
+export async function apiFetchFile(path: string, token: string): Promise<DownloadedFile> {
+  let response: Response;
+  try {
+    response = await fetch(`${API_BASE_URL}${path}`, {
+      headers: { Authorization: `Bearer ${token}` },
+    });
+  } catch {
+    throw new ApiError("Unable to reach the server. Please try again.", 0);
+  }
+
+  if (!response.ok) {
+    const data = (await response.json().catch(() => null)) as { message?: string } | null;
+    throw new ApiError(data?.message ?? "Unable to download the file.", response.status);
+  }
+
+  return { blob: await response.blob(), fileName: readFileName(response.headers.get("Content-Disposition")) };
+}
+
 type ApiFetchOptions = Omit<RequestInit, "body"> & { body?: unknown };
 
 type ErrorPayload = {

@@ -151,6 +151,9 @@ const STORAGE = {
   tempDraftsDir: path.join(BACKEND_ROOT, "storage", "temp", "drafts"),
   propertiesDir: path.join(BACKEND_ROOT, "uploads", "properties"),
   publicPrefix: "/uploads/properties",
+  // Brochures live outside the static uploads folder and are only served through the download endpoint
+  brochuresDir: path.join(BACKEND_ROOT, "storage", "property-brochures"),
+  brochurePrefix: "/storage/property-brochures",
 };
 
 // from -> allowed targets; the actor rules live in the service

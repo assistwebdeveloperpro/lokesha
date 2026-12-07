@@ -80,6 +80,21 @@ export const LEAD_LISTING_TYPE_OPTIONS: DropdownOption[] = [
   { value: "rent-lease", label: "Rent / Lease" },
 ];
 
+export const LISTING_TYPE_LABEL: Record<string, string> = { sale: "Sale", "rent-lease": "Rent / Lease" };
+
+export const LISTING_TYPE_STYLE: Record<string, string> = {
+  sale: "bg-amber-50 text-amber-700 ring-amber-200",
+  "rent-lease": "bg-violet-50 text-violet-700 ring-violet-200",
+};
+
+export const DEFAULT_LISTING_TYPE_STYLE = "bg-slate-100 text-slate-600 ring-slate-200/70";
+
+export const chipClassName =
+  "inline-flex w-fit items-center rounded-md bg-slate-100 px-2 py-0.5 text-[11px] font-semibold capitalize text-slate-600 ring-1 ring-slate-200/70";
+
+export const iconBubbleClassName = (tone: string) =>
+  `flex h-5 w-5 shrink-0 items-center justify-center rounded-full ${tone}`;
+
 export const LISTED_BY_LABEL: Record<string, string> = {
   buyer_owner_tenant: "Owner",
   agent: "Agent",

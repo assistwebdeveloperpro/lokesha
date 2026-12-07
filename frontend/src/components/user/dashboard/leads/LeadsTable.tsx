@@ -19,7 +19,14 @@ import type { UserLead } from "@/services/user/userLeads.service";
 import {
   getPhoneStatusLabel,
   HIGHLIGHT_ROW_CLASS,
-  LEADS_GRID_CLASS,
+  LEADS_CELL_CLASS,
+  LEADS_CELL_LABEL_CLASS,
+  LEADS_FULL_CELL_CLASS,
+  LEADS_HEADER_LAYOUT_CLASS,
+  LEADS_LIST_CLASS,
+  LEADS_ROW_CARD_CLASS,
+  LEADS_ROW_DEFAULT_CLASS,
+  LEADS_ROW_LAYOUT_CLASS,
   LEADS_TABLE_COLUMNS,
   LEADS_TABLE_MIN_WIDTH_CLASS,
 } from "./leadsShared";
@@ -48,14 +55,16 @@ function LeadRow({ item, isHighlighted }: { item: UserLead; isHighlighted: boole
   return (
     <li
       ref={rowRef}
-      className={`grid gap-4 border-b border-slate-100 px-5 py-4 transition last:border-b-0 ${
-        isHighlighted ? HIGHLIGHT_ROW_CLASS : "hover:bg-slate-50"
-      } ${LEADS_GRID_CLASS}`}
+      className={`transition ${LEADS_ROW_CARD_CLASS} ${LEADS_ROW_LAYOUT_CLASS} ${
+        isHighlighted ? HIGHLIGHT_ROW_CLASS : LEADS_ROW_DEFAULT_CLASS
+      }`}
     >
-      <div className="flex min-w-0 items-start gap-3">
+      <div
+        className={`flex min-w-0 items-start gap-3 border-b border-slate-100 pb-3 xl:border-0 xl:pb-0 ${LEADS_FULL_CELL_CLASS}`}
+      >
         <PropertyThumbnail imageUrl={listing?.imageUrl ?? null} />
         <div className="min-w-0 space-y-1.5">
-          <p className="truncate text-sm font-bold text-slate-900" title={property.title}>
+          <p className="wrap-break-word text-sm font-bold text-slate-900 xl:truncate" title={property.title}>
             {property.title}
           </p>
           <div className="flex flex-wrap items-center gap-1.5">
@@ -72,12 +81,13 @@ function LeadRow({ item, isHighlighted }: { item: UserLead; isHighlighted: boole
             <span className={iconBubbleClassName("bg-rose-50 text-rose-500")}>
               <MapPin className="h-3 w-3" aria-hidden />
             </span>
-            <span className="truncate">{getPropertyLocation(property)}</span>
+            <span className="wrap-break-word xl:truncate">{getPropertyLocation(property)}</span>
           </p>
         </div>
       </div>
 
-      <div className="min-w-0">
+      <div className={LEADS_CELL_CLASS}>
+        <span className={LEADS_CELL_LABEL_CLASS}>{LEADS_TABLE_COLUMNS[1]}</span>
         {listing ? (
           <>
             <PropertyListPrice item={listing} className="mt-0! text-sm!" />
@@ -90,9 +100,10 @@ function LeadRow({ item, isHighlighted }: { item: UserLead; isHighlighted: boole
         )}
       </div>
 
-      <div className="min-w-0 space-y-1.5">
+      <div className={`space-y-1.5 ${LEADS_CELL_CLASS}`}>
+        <span className={LEADS_CELL_LABEL_CLASS}>{LEADS_TABLE_COLUMNS[2]}</span>
         <div className="flex min-w-0 items-center gap-1.5">
-          <p className="truncate text-sm font-semibold text-slate-900">{enquirer.name}</p>
+          <p className="wrap-break-word text-sm font-semibold text-slate-900 xl:truncate">{enquirer.name}</p>
           {item.isNew ? (
             <span className="shrink-0 rounded-full bg-amber-100 px-2 py-0.5 text-[10px] font-bold uppercase tracking-wide text-amber-700 ring-1 ring-amber-200">
               New
@@ -112,29 +123,31 @@ function LeadRow({ item, isHighlighted }: { item: UserLead; isHighlighted: boole
             <span className={iconBubbleClassName("bg-sky-50 text-sky-600")}>
               <Mail className="h-3 w-3" aria-hidden />
             </span>
-            <span className="truncate" title={enquirer.email}>
+            <span className="min-w-0 break-all xl:truncate" title={enquirer.email}>
               {enquirer.email}
             </span>
           </p>
         ) : null}
       </div>
 
-      <div className="min-w-0">
+      <div className={LEADS_CELL_CLASS}>
+        <span className={LEADS_CELL_LABEL_CLASS}>{LEADS_TABLE_COLUMNS[3]}</span>
         <p className="text-sm font-semibold text-slate-800">{formatTimeAgo(item.enquiryDate)}</p>
         <p className="mt-0.5 text-xs text-slate-500">{formatActivityDateTime(item.enquiryDate)}</p>
       </div>
 
-      <div className="min-w-0">
+      <div className={LEADS_CELL_CLASS}>
+        <span className={LEADS_CELL_LABEL_CLASS}>{LEADS_TABLE_COLUMNS[4]}</span>
         <p className={`text-xs font-medium ${item.phoneRevealed ? "text-emerald-600" : "text-slate-500"}`}>
           {getPhoneStatusLabel(item.phoneRevealed)}
         </p>
       </div>
 
-      <div className="min-w-0">
+      <div className={`min-w-0 ${LEADS_FULL_CELL_CLASS}`}>
         {listing && item.isAvailable ? (
           <Link
             href={getViewPropertyHref(listing)}
-            className={`${ACTION_BASE_CLASS} bg-linear-to-r-navy-blue text-white shadow-md hover:shadow-lg`}
+            className={`${ACTION_BASE_CLASS} w-full xl:w-auto bg-linear-to-r-navy-blue text-white shadow-md hover:shadow-lg`}
           >
             View Property
           </Link>
@@ -143,7 +156,7 @@ function LeadRow({ item, isHighlighted }: { item: UserLead; isHighlighted: boole
             type="button"
             disabled
             title="This property is no longer available"
-            className={`${ACTION_BASE_CLASS} cursor-not-allowed bg-slate-100 text-slate-400`}
+            className={`${ACTION_BASE_CLASS} w-full xl:w-auto cursor-not-allowed bg-slate-100 text-slate-400`}
           >
             Unavailable
           </button>
@@ -160,17 +173,17 @@ type LeadsTableProps = {
 
 export default function LeadsTable({ items, highlightLeadId }: LeadsTableProps) {
   return (
-    <div className="overflow-x-auto rounded-2xl border border-slate-200/90 scrollbar-hidden bg-white shadow-sm">
+    <div className="scrollbar-hidden xl:overflow-x-auto xl:rounded-2xl xl:border xl:border-slate-200/90 xl:bg-white xl:shadow-sm">
       <div className={LEADS_TABLE_MIN_WIDTH_CLASS}>
         <div
-          className={`border-b border-slate-200 bg-slate-50 px-5 py-3.5 text-[12px] scrollbar-hidden font-bold uppercase text-slate-500 ${LEADS_GRID_CLASS}`}
+          className={`border-b border-slate-200 bg-slate-50 px-5 py-3.5 text-[12px] font-bold uppercase text-slate-500 ${LEADS_HEADER_LAYOUT_CLASS}`}
           aria-hidden
         >
           {LEADS_TABLE_COLUMNS.map((column) => (
             <span key={column}>{column}</span>
           ))}
         </div>
-        <ul>
+        <ul className={LEADS_LIST_CLASS}>
           {items.map((item) => (
             <LeadRow key={item.id} item={item} isHighlighted={item.id === highlightLeadId} />
           ))}

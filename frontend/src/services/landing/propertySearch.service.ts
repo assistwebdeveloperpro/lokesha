@@ -89,7 +89,6 @@ export type PublicPropertyDetails = {
   pricing: PublicPropertyAttributes;
   selections: Record<string, string[]>;
   floorPlans: PublicPropertyFloorPlan[];
-  brochure: string | null;
   poster: { name: string; postedBy: PublicSearchListing["postedBy"] };
   project?: PublicPropertyProject;
   builderListing?: PublicBuilderListing | null;
@@ -163,7 +162,6 @@ function toPublicPropertyDetails(property: PublicPropertyDetails): PublicPropert
       category,
       images: images.map(getAssetUrl),
     })),
-    brochure: property.brochure ? getAssetUrl(property.brochure) : null,
     floorPlans: property.floorPlans.map((plan) => ({ ...plan, path: getAssetUrl(plan.path) })),
   };
 }

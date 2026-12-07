@@ -1,7 +1,9 @@
 import { formatPriceAmount } from "@/components/user/dashboard/manage-properties/managePropertiesShared";
 import type { PayloadFields, PropertyListingPayload, PropertyMediaFileDto } from "@/services/shared/property.service";
 
-export type FactRow = { label: string; value: string };
+export type FactRow = { label: string; value: string; copyable?: boolean };
+
+const COPYABLE_FACT_LABELS = new Set(["Rera Id"]);
 
 const MAIN_PHOTO_CATEGORY = "main-photo";
 
@@ -170,7 +172,7 @@ export function getListingFacts(listing: PropertyListingPayload): FactRow[] {
     ["Price Negotiable", toYesNo(pricing.priceNegotiable)],
   ];
 
-  return rows.flatMap(([label, value]) => (value ? [{ label, value }] : []));
+  return rows.flatMap(([label, value]) => (value ? [{ label, value, copyable: COPYABLE_FACT_LABELS.has(label) }] : []));
 }
 
 export type VariantRow = { id: string; name: string; area: string | null; price: string | null };

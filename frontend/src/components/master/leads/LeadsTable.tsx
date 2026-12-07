@@ -6,31 +6,21 @@ import LeadPropertyDrawer from "./LeadPropertyDrawer";
 import LeadSendAction from "./LeadSendAction";
 import LeadStatusBadge from "./LeadStatusBadge";
 import {
+  chipClassName,
+  DEFAULT_LISTING_TYPE_STYLE,
   formatAbsoluteTime,
   formatRelativeTime,
   getInitials,
   getPropertyDetailsHref,
   HIGHLIGHT_ROW_CLASS,
+  iconBubbleClassName,
   LEAD_GRID_CLASS,
   LEAD_TABLE_COLUMNS,
   LEAD_TABLE_MIN_WIDTH_CLASS,
   LISTED_BY_LABEL,
+  LISTING_TYPE_LABEL,
+  LISTING_TYPE_STYLE,
 } from "./leadsShared";
-
-const LISTING_TYPE_LABEL: Record<string, string> = { sale: "Sale", "rent-lease": "Rent / Lease" };
-
-const LISTING_TYPE_STYLE: Record<string, string> = {
-  sale: "bg-amber-50 text-amber-700 ring-amber-200",
-  "rent-lease": "bg-violet-50 text-violet-700 ring-violet-200",
-};
-
-const DEFAULT_LISTING_TYPE_STYLE = "bg-slate-100 text-slate-600 ring-slate-200/70";
-
-const chipClassName =
-  "inline-flex w-fit items-center rounded-md bg-slate-100 px-2 py-0.5 text-[11px] font-semibold capitalize text-slate-600 ring-1 ring-slate-200/70";
-
-const iconBubbleClassName = (tone: string) =>
-  `flex h-5 w-5 shrink-0 items-center justify-center rounded-full ${tone}`;
 
 type LeadSendProps = {
   sendingId: string | null;
@@ -210,7 +200,9 @@ export default function LeadsTable({ leads, highlightLeadId, sendingId, sendErro
         </ul>
       </div>
     </div>
-    {viewingLead ? <LeadPropertyDrawer lead={viewingLead} onClose={closeDrawer} /> : null}
+    {viewingLead ? (
+      <LeadPropertyDrawer property={viewingLead.property} listedBy={viewingLead.lister.listedBy} onClose={closeDrawer} />
+    ) : null}
     </>
   );
 }

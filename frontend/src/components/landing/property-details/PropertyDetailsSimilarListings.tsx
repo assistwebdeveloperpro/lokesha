@@ -5,6 +5,7 @@ import { buildPropertyDetailsUrl } from "@/lib/property-search-url/propertyDetai
 import type { PublicSearchListing } from "@/components/landing/property-search/property-list/publicSearchListing.types";
 import { PropertyContactButton } from "@/components/landing/property-contact/PropertyContactButton";
 import { PropertyDetailsSection } from "./PropertyDetailsSection";
+import { PropertyDetailsSimilarListingsScroller } from "./PropertyDetailsSimilarListingsScroller";
 
 type PropertyDetailsSimilarListingsProps = {
   title: string;
@@ -19,7 +20,7 @@ export function PropertyDetailsSimilarListings({
 
   return (
     <PropertyDetailsSection title={title} icon={Home} className="mt-6">
-      <div className="-mx-1 flex snap-x snap-mandatory gap-3 overflow-x-auto px-1 pb-1 [-ms-overflow-style:none] scrollbar-none [&::-webkit-scrollbar]:hidden">
+      <PropertyDetailsSimilarListingsScroller>
         {listings.map((listing) => {
           const href = buildPropertyDetailsUrl({
             id: listing.id,
@@ -66,7 +67,7 @@ export function PropertyDetailsSimilarListings({
             </article>
           );
         })}
-      </div>
+      </PropertyDetailsSimilarListingsScroller>
     </PropertyDetailsSection>
   );
 }

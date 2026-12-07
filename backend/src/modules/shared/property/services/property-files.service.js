@@ -35,10 +35,17 @@ async function inspectDraftFile(draftId, filePath, kind) {
   }
 }
 
+const isBrochureName = (name) => name.startsWith("brochure-");
+
+// Brochures are stored apart from the public property files
 function getPropertyFilePaths(propertyId, name) {
+  const [dir, prefix] = isBrochureName(name)
+    ? [STORAGE.brochuresDir, STORAGE.brochurePrefix]
+    : [STORAGE.propertiesDir, STORAGE.publicPrefix];
+
   return {
-    absolutePath: path.join(STORAGE.propertiesDir, propertyId, name),
-    publicPath: `${STORAGE.publicPrefix}/${propertyId}/${name}`,
+    absolutePath: path.join(dir, propertyId, name),
+    publicPath: `${prefix}/${propertyId}/${name}`,
   };
 }
 
@@ -71,11 +78,7 @@ async function restoreMoved(moved) {
   }
 
   const propertyIds = new Set(moved.map(({ propertyId }) => propertyId));
-  await Promise.all(
-    [...propertyIds].map((propertyId) =>
-      fs.rm(path.join(STORAGE.propertiesDir, propertyId), { recursive: true, force: true })
-    )
-  );
+  await Promise.all([...propertyIds].map(removePropertyFolder));
 }
 
 async function removeDraftFolder(draftId) {
@@ -84,11 +87,16 @@ async function removeDraftFolder(draftId) {
 
 // Only the base name of the stored path is used, so a stored value can never point elsewhere
 async function removePropertyFile(propertyId, storedPath) {
-  await fs.rm(path.join(STORAGE.propertiesDir, propertyId, path.basename(storedPath)), { force: true });
+  const { absolutePath } = getPropertyFilePaths(propertyId, path.basename(storedPath));
+  await fs.rm(absolutePath, { force: true });
 }
 
 async function removePropertyFolder(propertyId) {
-  await fs.rm(path.join(STORAGE.propertiesDir, propertyId), { recursive: true, force: true });
+  await Promise.all(
+    [STORAGE.propertiesDir, STORAGE.brochuresDir].map((dir) =>
+      fs.rm(path.join(dir, propertyId), { recursive: true, force: true })
+    )
+  );
 }
 
 module.exports = {

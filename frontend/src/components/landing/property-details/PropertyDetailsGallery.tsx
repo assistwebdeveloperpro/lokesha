@@ -2,6 +2,7 @@
 
 import { ChevronLeft, ChevronRight, Expand, FileDown, ImageIcon } from "lucide-react";
 import { useCallback, useState } from "react";
+import { PropertyBrochureButton } from "@/components/landing/property-brochure/PropertyBrochureButton";
 import { PropertyDetailsGalleryFullscreen } from "./PropertyDetailsGalleryFullscreen";
 import type { PropertyDetailsImageCategory } from "./propertyDetails.types";
 
@@ -13,6 +14,7 @@ type PropertyDetailsGalleryProps = {
   title: string;
   subtitle: string;
   showBrochure?: boolean;
+  propertyId?: string;
   layout?: "hero" | "full";
 };
 
@@ -22,6 +24,7 @@ export function PropertyDetailsGallery({
   title,
   subtitle,
   showBrochure = false,
+  propertyId,
   layout = "full",
 }: PropertyDetailsGalleryProps) {
   const [activeIndex, setActiveIndex] = useState(0);
@@ -97,14 +100,14 @@ export function PropertyDetailsGallery({
         ) : null}
 
         <div className="absolute right-2 top-2 flex gap-2 sm:right-3 sm:top-3">
-          {showBrochure && !isHero ? (
-            <button
-              type="button"
-              className="inline-flex cursor-pointer items-center gap-1.5 rounded-full border border-white/70 bg-white/95 px-3 py-1.5 text-xs font-semibold text-navy-blue shadow-sm transition hover:bg-white"
+          {showBrochure && propertyId && !isHero ? (
+            <PropertyBrochureButton
+              propertyId={propertyId}
+              className="inline-flex cursor-pointer items-center gap-1.5 rounded-full border border-white/70 bg-white/95 px-3 py-1.5 text-xs font-semibold text-navy-blue shadow-sm transition hover:border-sky-300 hover:bg-sky-50 hover:text-sky-700"
             >
               <FileDown className="h-3.5 w-3.5" aria-hidden />
               Brochure
-            </button>
+            </PropertyBrochureButton>
           ) : null}
           <button
             type="button"
