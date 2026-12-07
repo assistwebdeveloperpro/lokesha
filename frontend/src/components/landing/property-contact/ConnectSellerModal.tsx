@@ -1,10 +1,12 @@
 "use client";
 
 import { Loader2, X } from "lucide-react";
+import Image from "next/image";
 import { useEffect, useId, useRef, useState, type ClipboardEvent, type FormEvent, type KeyboardEvent } from "react";
 import { createPortal } from "react-dom";
 import { authOtpDigitClassName } from "@/components/shared/auth/authForm.styles";
 import { useToast } from "@/components/shared/ui/ToastProvider";
+import { WhatsAppIcon } from "@/components/shared/ui/WhatsAppIcon";
 import { ApiError } from "@/services/apiClient";
 import { connectSeller, verifyOtp } from "@/services/shared/auth.service";
 import { setSession } from "@/services/session";
@@ -12,6 +14,8 @@ import { setSession } from "@/services/session";
 const OTP_LENGTH = 4;
 const MOBILE_PATTERN = /^[0-9]{10}$/;
 const EMAIL_PATTERN = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+
+const BANNER_SRC = "/assets/images/banner-images/modern-banner-for-contact-owner-and-share-requirement-modal.png";
 
 const inputClassName =
   "h-11 w-full rounded-xl border border-slate-200 bg-white px-3.5 text-sm text-slate-900 outline-none transition focus:border-navy-blue focus:ring-2 focus:ring-navy-blue/15";
@@ -166,17 +170,29 @@ export function ConnectSellerModal({ onClose, onVerified, copy = DEFAULT_COPY }:
         role="dialog"
         aria-modal="true"
         aria-labelledby={headingId}
-        className="relative w-full max-w-md overflow-hidden rounded-2xl border border-slate-200/80 bg-white p-5 shadow-2xl shadow-slate-900/15 sm:p-7"
+        className="relative w-full max-w-md overflow-hidden rounded-2xl border border-slate-200/80 bg-white shadow-2xl shadow-slate-900/15"
       >
         <button
           type="button"
           aria-label="Close"
           onClick={onClose}
-          className="absolute right-3 top-3 inline-flex h-9 w-9 cursor-pointer items-center justify-center rounded-full border border-slate-200/80 bg-white text-slate-500 transition hover:text-slate-700"
+          className="absolute right-3 top-3 z-10 inline-flex h-9 w-9 cursor-pointer items-center justify-center rounded-full border border-slate-200/80 bg-white text-slate-500 transition hover:text-slate-700"
         >
           <X className="h-4 w-4" aria-hidden />
         </button>
 
+        <div className="relative aspect-video w-full bg-slate-100">
+          <Image
+            src={BANNER_SRC}
+            alt=""
+            fill
+            priority
+            sizes="(max-width: 448px) 100vw, 448px"
+            className="object-cover"
+          />
+        </div>
+
+        <div className="p-5 sm:p-7">
         <h2 id={headingId} className="font-display text-xl font-bold tracking-tight text-slate-900">
           {copy.title}
         </h2>
@@ -227,7 +243,10 @@ export function ConnectSellerModal({ onClose, onVerified, copy = DEFAULT_COPY }:
               />
               <span>
                 I Agree to <span className="font-semibold text-navy-blue">Lokesha&apos;s Terms of use</span> and{" "}
-                <span className="font-semibold text-slate-900">Allow Whatsapp</span>
+                <span className="inline-flex items-center gap-1 font-semibold text-slate-900">
+                  <WhatsAppIcon className="h-4 w-4 fill-[#25D366]" />
+                  Allow Whatsapp
+                </span>
               </span>
             </label>
             <button
@@ -278,6 +297,7 @@ export function ConnectSellerModal({ onClose, onVerified, copy = DEFAULT_COPY }:
             </button>
           </form>
         )}
+        </div>
       </div>
     </div>,
     document.body,

@@ -2,6 +2,7 @@
 
 import { X } from "lucide-react";
 import { useEffect, useId, useRef } from "react";
+import { WhatsAppIcon } from "@/components/shared/ui/WhatsAppIcon";
 
 const inputClassName =
   "w-full max-w-xs rounded-xl border border-slate-200 bg-white px-4 py-2.5 text-sm font-medium text-slate-900 shadow-sm outline-none transition-all placeholder:text-slate-400 placeholder:font-normal focus:border-sky-500 focus:ring-2 focus:ring-sky-500/20";
@@ -79,8 +80,9 @@ export default function AddWhatsappModal({
         <div className="pr-8">
           <h2
             id="add-whatsapp-heading"
-            className="font-display text-lg font-bold text-slate-900 sm:text-xl"
+            className="flex items-center gap-2 font-display text-lg font-bold text-slate-900 sm:text-xl"
           >
+            <WhatsAppIcon className="h-6 w-6 shrink-0 fill-[#25D366]" />
             {title}
           </h2>
           <p className="profile-description mt-1.5">

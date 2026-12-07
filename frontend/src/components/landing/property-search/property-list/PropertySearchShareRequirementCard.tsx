@@ -192,7 +192,7 @@ function RequirementLocalityField({
         className={`relative flex min-h-11 w-full flex-wrap items-center gap-1 rounded-xl border bg-white py-1.5 pl-2.5 pr-9 shadow-sm transition focus-within:ring-2 ${
           hasError
             ? "border-red-500 focus-within:border-red-500 focus-within:ring-red-500/20"
-            : "border-slate-200/90 focus-within:border-sky-500 focus-within:ring-sky-500/20"
+            : "border-slate-200/90 focus-within:border-transparent focus-within:ring-sky-300"
         }`}
       >
         {localities.map((name) => (
@@ -234,7 +234,7 @@ function RequirementLocalityField({
             );
             addLocality(exact ?? prefix ?? query);
           }}
-          className="min-w-16 flex-1 bg-transparent py-1 text-sm font-medium text-slate-900 outline-none placeholder:font-normal placeholder:text-slate-400"
+          className="min-w-16 flex-1 border-0 bg-transparent py-1 text-sm font-medium text-slate-900 outline-none placeholder:font-normal placeholder:text-slate-400"
         />
         <Search
           className="pointer-events-none absolute right-3 top-1/2 h-4 w-4 -translate-y-1/2 text-slate-400"
