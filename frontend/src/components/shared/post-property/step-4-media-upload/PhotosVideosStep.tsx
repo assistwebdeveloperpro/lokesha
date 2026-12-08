@@ -27,7 +27,7 @@ export default function PhotosVideosStep({ form }: { form: PostPropertyForm }) {
   const builderExtraCategoryIds: PhotoCategoryId[] | undefined =
     showBuilderFields &&
     builderConfig.showConstructionProgress &&
-    showsConstructionProgress(draft.projectDetails.projectType)
+    showsConstructionProgress(derived.projectType)
       ? ["construction-progress"]
       : undefined;
 

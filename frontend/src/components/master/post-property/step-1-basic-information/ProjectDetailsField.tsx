@@ -1,12 +1,10 @@
 import { usePostPropertyReadOnly } from "@/components/shared/post-property/config/postPropertyReadOnly";
 import { Plus, X } from "lucide-react";
-import ChipSelectField from "../ChipSelectField";
 import PostPropertyFieldSection from "../PostPropertyFieldSection";
 import PostPropertyInput from "../PostPropertyInput";
 import type { PropertyTypeId } from "../postPropertyForm.shared";
 import {
   BHK_OPTIONS,
-  PROJECT_TYPE_OPTIONS,
   createRowId,
   getUnitTypeConfig,
   type ConfigurationRow,
@@ -81,14 +79,10 @@ export function ProjectOverviewField({
   propertyType,
   subType,
   hideConfiguration = false,
-  showProjectType = false,
-  projectTypeError,
   totalUnitsLabel = "Total Units",
   hideTotalBlocks = false,
 }: {
   hideConfiguration?: boolean;
-  showProjectType?: boolean;
-  projectTypeError?: string;
   totalUnitsLabel?: string;
   hideTotalBlocks?: boolean;
   values: ProjectDetailsValues;
@@ -186,18 +180,6 @@ export function ProjectOverviewField({
               onChange={(value) => onChange("openSpacePercent", value)}
             />
           </div>
-
-          {showProjectType ? (
-            <ChipSelectField
-              legend="Project Type"
-              required
-              bare
-              options={PROJECT_TYPE_OPTIONS}
-              value={values.projectType}
-              error={projectTypeError}
-              onChange={(value) => onChange("projectType", value)}
-            />
-          ) : null}
         </div>
       </PostPropertyFieldSection>
 

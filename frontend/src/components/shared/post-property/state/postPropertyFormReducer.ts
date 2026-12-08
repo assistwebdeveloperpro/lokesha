@@ -402,7 +402,7 @@ export function postPropertyReducer(
           action.value,
         ),
         builderErrors:
-          action.field === "projectType" || action.field === "availableSizes"
+          action.field === "availableSizes"
             ? { ...state.builderErrors, [action.field]: undefined }
             : state.builderErrors,
       };

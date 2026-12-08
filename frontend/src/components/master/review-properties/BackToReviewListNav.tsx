@@ -7,17 +7,12 @@ import { cn } from "@/lib/utils";
 export const REVIEW_PROPERTIES_LIST_PATH = "/backend/properties/review-properties";
 
 export const backToReviewListNavClassName =
-  "group inline-flex min-h-11 cursor-pointer items-center justify-center gap-2.5 rounded-xl border border-slate-200 bg-white px-4 text-sm font-semibold text-slate-800 shadow-sm transition hover:border-sky-200 hover:bg-sky-50/80 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-navy-blue sm:px-5";
+  "group inline-flex min-h-11 cursor-pointer items-center justify-center gap-2 rounded-xl border border-transparent bg-linear-to-r-navy-blue px-5 text-sm font-semibold text-white shadow-md shadow-slate-900/15 transition-all duration-300 hover:-translate-y-0.5 hover:shadow-lg hover:shadow-slate-900/30 active:translate-y-0 active:scale-[0.98] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-navy-blue";
 
 function BackToReviewListNavContent() {
   return (
     <>
-      <span
-        className="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg border border-slate-200 bg-slate-50 text-navy-blue transition group-hover:border-sky-200 group-hover:bg-white"
-        aria-hidden
-      >
-        <ArrowLeft className="h-4 w-4" />
-      </span>
+      <ArrowLeft className="h-4 w-4 shrink-0 transition-transform group-hover:-translate-x-0.5" aria-hidden />
       Back to review list
     </>
   );

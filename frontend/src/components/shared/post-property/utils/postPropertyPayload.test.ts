@@ -414,7 +414,6 @@ describe("buildPropertyPayload builder posts", () => {
     const project = createInitialProjectDetails();
     return {
       ...project,
-      projectType: "Ready to Move",
       developerName: "Acme",
       totalUnits: "120",
       projectArea: "5",
@@ -475,7 +474,15 @@ describe("buildPropertyPayload builder posts", () => {
       address,
       builderProject: project,
       listings: [
-        listing({ subType: "flat-apartment", project: { ...project, carpetAreaMax: "900" } }),
+        listing({
+          subType: "flat-apartment",
+          details: {
+            ...INITIAL_PROPERTY_DETAILS,
+            propertyTransaction: "new",
+            constructionStatus: "ready-to-move",
+          },
+          project: { ...project, carpetAreaMax: "900" },
+        }),
         listing({ subType: "duplex", project: { ...project, carpetAreaMax: "2500" } }),
       ],
     });

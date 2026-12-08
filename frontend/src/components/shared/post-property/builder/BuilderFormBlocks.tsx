@@ -8,8 +8,7 @@ import {
   VirtualTourField,
 } from "@/components/master/post-property/step-5-pricing-and-additional-details/ProjectPricingFaqField";
 import { getFloorPlanTitles } from "@/components/master/post-property/postPropertyProjectDetails";
-import PostPropertyInput from "../components/PostPropertyInput";
-import type { PostPropertyForm } from "../hooks/usePostPropertyForm";
+import PostPropertyInput from "../components/PostPropertyInput";import type { PostPropertyForm } from "../hooks/usePostPropertyForm";
 import BrochureImagesField from "./BrochureImagesField";
 import BuilderExtraDetailsField from "./BuilderExtraDetailsField";
 import FloorPlansField from "./FloorPlansField";
@@ -37,8 +36,6 @@ export function BuilderProjectBlocks({ form }: BuilderFormBlocksProps) {
         propertyType={draft.propertyType}
         subType={draft.propertySubTypes}
         hideConfiguration
-        showProjectType={builderConfig.showProjectType}
-        projectTypeError={draft.builderErrors.projectType}
         totalUnitsLabel={builderConfig.totalUnitsLabel}
         hideTotalBlocks={builderConfig.hideTotalBlocks}
       />

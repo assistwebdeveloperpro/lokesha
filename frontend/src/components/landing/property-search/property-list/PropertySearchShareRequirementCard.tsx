@@ -301,6 +301,9 @@ function RequirementSubtypeField({
     );
   };
 
+  const firstLabel =
+    options.find((option) => option.value === selected[0])?.label ?? selected[0];
+
   return (
     <div ref={rootRef} className="relative min-w-0">
       <div
@@ -318,33 +321,34 @@ function RequirementSubtypeField({
         }}
         className="flex min-h-11 w-full cursor-pointer items-center rounded-xl border border-slate-200/90 bg-white py-1 pl-1.5 pr-1 shadow-sm outline-none focus-visible:border-sky-500 focus-visible:ring-2 focus-visible:ring-sky-500/20"
       >
-        <div className="flex min-w-0 flex-1 flex-wrap items-center gap-1">
+        <div className="flex min-w-0 flex-1 flex-nowrap items-center gap-1 overflow-hidden">
           {selected.length === 0 ? (
             <span className="px-1.5 text-sm text-slate-400">Select</span>
           ) : (
-            selected.map((value) => {
-              const label =
-                options.find((option) => option.value === value)?.label ?? value;
-              return (
-                <span
-                  key={value}
-                  className="inline-flex max-w-full items-center gap-1 rounded-full bg-slate-100 px-2 py-0.5 text-xs font-medium text-slate-700"
+            <>
+              <span className="inline-flex min-w-0 max-w-full items-center gap-1 rounded-full bg-slate-100 px-2 py-0.5 text-xs font-medium text-slate-700">
+                <span className="truncate">{firstLabel}</span>
+                <button
+                  type="button"
+                  aria-label={`Remove ${firstLabel}`}
+                  onClick={(event) => {
+                    event.stopPropagation();
+                    toggle(selected[0]);
+                  }}
+                  className="cursor-pointer text-slate-500 hover:text-slate-800"
                 >
-                  <span className="truncate">{label}</span>
-                  <button
-                    type="button"
-                    aria-label={`Remove ${label}`}
-                    onClick={(event) => {
-                      event.stopPropagation();
-                      toggle(value);
-                    }}
-                    className="cursor-pointer text-slate-500 hover:text-slate-800"
-                  >
-                    <X className="h-3 w-3" aria-hidden />
-                  </button>
+                  <X className="h-3 w-3" aria-hidden />
+                </button>
+              </span>
+              {selected.length > 1 ? (
+                <span
+                  aria-label={`${selected.length - 1} more selected`}
+                  className="inline-flex shrink-0 items-center rounded-full bg-sky-100 px-2 py-0.5 text-xs font-semibold text-sky-700"
+                >
+                  +{selected.length - 1}
                 </span>
-              );
-            })
+              ) : null}
+            </>
           )}
         </div>
         <span className="inline-flex h-8 w-8 shrink-0 items-center justify-center text-slate-400">

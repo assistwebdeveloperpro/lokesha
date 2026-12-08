@@ -14,6 +14,7 @@ import {
 } from "@/components/shared/post-property/step-2-property-details/PropertyDetailsVariants";
 import {
   AreaExtraFields,
+  SampleHouseCheckbox,
   TotalFloorsFields,
   type AreaMaxFields,
 } from "@/components/shared/post-property/step-2-property-details/PropertyDetailsParts";
@@ -100,7 +101,14 @@ export default function PropertyDetailsField({
   ) => void;
 }) {
   const isRent = isRentListing(listingType);
-  const part = { values, onChange, errors };
+  const sampleHouse =
+    builderLayout && propertyType === "residential"
+      ? {
+          checked: projectDetails.sampleHouseReady,
+          onChange: (checked: boolean) => onProjectDetailsChange("sampleHouseReady", checked),
+        }
+      : undefined;
+  const part = { values, onChange, errors, sampleHouse };
   const resolvedSubType = resolveSubType(subType);
   const saleConfig = builderLayout
     ? getBuilderSaleFormConfig(propertyType, resolvedSubType)
@@ -405,6 +413,10 @@ export default function PropertyDetailsField({
               }}
             />
           </div>
+        ) : null}
+
+        {values.propertyTransaction === "new" ? (
+          <SampleHouseCheckbox sampleHouse={sampleHouse} />
         ) : null}
       </PostPropertyFieldSection>
       )}

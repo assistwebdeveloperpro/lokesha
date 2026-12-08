@@ -35,7 +35,30 @@ export type PropertyDetailsPartProps = {
     value: PropertyDetailsValues[K],
   ) => void;
   errors: PropertyDetailsFieldErrors;
+  sampleHouse?: SampleHouseField;
 };
+
+// Builder only checkbox shown inside the transaction and construction section
+export type SampleHouseField = {
+  checked: boolean;
+  onChange: (checked: boolean) => void;
+};
+
+export function SampleHouseCheckbox({ sampleHouse }: { sampleHouse?: SampleHouseField }) {
+  if (!sampleHouse) {
+    return null;
+  }
+
+  return (
+    <div className="mt-5">
+      <CheckboxRow
+        label="Sample House Ready"
+        checked={sampleHouse.checked}
+        onChange={sampleHouse.onChange}
+      />
+    </div>
+  );
+}
 
 export const areaTypeDropdownOptions = [
   { value: "", label: "Select unit" },
@@ -434,6 +457,7 @@ export function TransactionConstructionSections({
   values,
   onChange,
   errors,
+  sampleHouse,
 }: PropertyDetailsPartProps) {
   return (
     <>
@@ -513,6 +537,10 @@ export function TransactionConstructionSections({
               bare
             />
           </div>
+        ) : null}
+
+        {values.propertyTransaction === "new" ? (
+          <SampleHouseCheckbox sampleHouse={sampleHouse} />
         ) : null}
       </PostPropertyFieldSection>
     </>

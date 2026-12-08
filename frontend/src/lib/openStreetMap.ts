@@ -6,7 +6,7 @@ const SEARCH_URL = "https://nominatim.openstreetmap.org/search";
 const REVERSE_URL = "https://nominatim.openstreetmap.org/reverse";
 const CITY_ZOOM_LEVEL = "10";
 const COUNTRY_CODE = "in";
-const RESULT_LIMIT = "6";
+const RESULT_LIMIT = "15";
 
 export const MAP_MARKER_SIZE = 34;
 export const MAP_MARKER_HTML = `<svg xmlns="http://www.w3.org/2000/svg" width="${MAP_MARKER_SIZE}" height="${MAP_MARKER_SIZE}" viewBox="0 0 24 24" fill="#0284c7" stroke="#fff" stroke-width="1.5"><path d="M12 22s8-6.5 8-12a8 8 0 1 0-16 0c0 5.5 8 12 8 12Z"/><circle cx="12" cy="10" r="3" fill="#fff" stroke="none"/></svg>`;

@@ -42,6 +42,15 @@ export default function PropertyDetailsStep({ form }: { form: PostPropertyForm }
               values={subForms.getDetails(subForms.firstTabId)}
               onChange={subForms.changeDetailsAll}
               errors={subForms.getCommonDetailsErrors()}
+              sampleHouse={
+                draft.propertyType === "residential"
+                  ? {
+                      checked: draft.projectDetails.sampleHouseReady,
+                      onChange: (checked) =>
+                        handlers.changeProjectDetails("sampleHouseReady", checked),
+                    }
+                  : undefined
+              }
             />
           ) : null}
           <SubTypeDetailsTabs

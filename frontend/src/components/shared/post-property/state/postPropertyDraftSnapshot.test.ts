@@ -218,7 +218,7 @@ describe("hydrateFormState", () => {
     const initial = createInitialProjectDetails("");
     const project = hydrateFormState(saved)?.form.projectDetails;
 
-    expect(project?.projectType).toBe(initial.projectType);
+    expect(project?.developerName).toBe(initial.developerName);
     expect(project?.specifications.length).toBe(initial.specifications.length);
     expect(project?.brochureImages).toEqual([]);
   });

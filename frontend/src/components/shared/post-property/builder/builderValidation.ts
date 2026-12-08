@@ -10,18 +10,8 @@ import type {
 import type { BuilderConfig } from "./builderConfig";
 
 export type BuilderFieldErrors = Partial<
-  Record<"projectType" | "assuredReturn" | "bhkAreas" | "availableSizes", string>
+  Record<"assuredReturn" | "bhkAreas" | "availableSizes", string>
 >;
-
-export function validateBuilderProjectType(
-  project: ProjectDetailsValues,
-  config: BuilderConfig,
-): BuilderFieldErrors {
-  if (config.showProjectType && !project.projectType) {
-    return { projectType: "Please select project type" };
-  }
-  return {};
-}
 
 export function validateBuilderPricing(
   pricing: PricingOthersValues,

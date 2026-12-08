@@ -197,15 +197,14 @@ describe("field changes", () => {
     expect(draft.builderErrors.assuredReturn).toBeUndefined();
   });
 
-  it("clears the project type error when the project type changes", () => {
+  it("clears the available sizes error when the sizes change", () => {
     const draft = reduce(
       createInitialDraft(),
-      { type: "builderErrorsMerged", errors: { projectType: "Please select project type" } },
-      { type: "projectDetailsChanged", field: "projectType", value: "Apartment" },
+      { type: "builderErrorsMerged", errors: { availableSizes: "Please add sizes" } },
+      { type: "projectDetailsChanged", field: "availableSizes", value: [] },
     );
 
-    expect(draft.projectDetails.projectType).toBe("Apartment");
-    expect(draft.builderErrors.projectType).toBeUndefined();
+    expect(draft.builderErrors.availableSizes).toBeUndefined();
   });
 
   it("clears the photos error when photos change", () => {
@@ -288,11 +287,11 @@ describe("errors and submit state", () => {
   it("merges builder errors without dropping existing ones", () => {
     const draft = reduce(
       createInitialDraft(),
-      { type: "builderErrorsMerged", errors: { projectType: "x" } },
+      { type: "builderErrorsMerged", errors: { bhkAreas: "x" } },
       { type: "builderErrorsMerged", errors: { assuredReturn: "y" } },
     );
 
-    expect(draft.builderErrors).toEqual({ projectType: "x", assuredReturn: "y" });
+    expect(draft.builderErrors).toEqual({ bhkAreas: "x", assuredReturn: "y" });
   });
 
   it("tracks whether a submit is in flight", () => {

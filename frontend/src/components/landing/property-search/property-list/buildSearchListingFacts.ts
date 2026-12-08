@@ -94,6 +94,10 @@ function buildBuilderFacts(listing: PublicSearchListing): SearchListingFact[] {
     { label: "Launch Date", value: listing.launchDate },
     { label: "Total Units", value: toText(listing.totalUnits) },
     { label: "Total Floor", value: toText(listing.totalFloors) },
+    {
+      label: "Sample House",
+      value: listing.propertyType === "residential" && listing.sampleHouseReady ? "Available" : null,
+    },
   ];
 }
 

@@ -67,7 +67,6 @@ import {
   BROCHURE_IMAGE_CATEGORY,
   OCCUPANCY_KEYS,
   PRICE_INCLUSION_KEYS,
-  PROJECT_TYPE_KEYS,
   toSlug,
 } from "./postPropertyPayload";
 
@@ -467,11 +466,9 @@ function mapProject(
   });
 
   const initial = createInitialProjectDetails(subTypeLabel);
-  const projectTypeLabel = Object.keys(PROJECT_TYPE_KEYS).find((label) => PROJECT_TYPE_KEYS[label] === project?.projectType);
 
   return {
     ...initial,
-    projectType: projectTypeLabel ?? "",
     developerName: text(project?.developerName),
     launchDate: text(project?.launchDate),
     totalUnits: text(project?.totalUnits),
@@ -500,6 +497,7 @@ function mapProject(
     clearHeight: text(builder.clearHeightFt),
     conversionStatus: labelOf(CONVERSION_STATUS_OPTIONS, builder.conversionStatus),
     naConversionDone: flag(builder.naConversionDone),
+    sampleHouseReady: flag(builder.sampleHouseReady),
     starCategory: details.starCategory ? `${text(details.starCategory)} ${STAR_LABEL_SUFFIX}` : "",
     infrastructure: labelsOf(INFRASTRUCTURE_OPTIONS, listing.selections?.infrastructure),
     irrigationSources: labelsOf(IRRIGATION_OPTIONS, listing.selections?.irrigationSource),

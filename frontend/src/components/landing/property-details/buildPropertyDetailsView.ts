@@ -462,6 +462,7 @@ function buildProjectView(dto: PublicPropertyDetails): PropertyDetailsProjectVie
     : listing.bedrooms.map((bhk) => `${bhk} BHK ${subType}`);
   const isReady = dto.constructionStatus === "ready-to-move";
   const possessionLabel = isReady ? "Immediate" : (formatDate(dto.possessionDate) ?? EMPTY_VALUE);
+  const projectStatus = formatProjectType(project?.projectType);
   const launchDate = formatDate(project?.launchDate) ?? EMPTY_VALUE;
   const reraNumber = typeof dto.pricing.reraNumber === "string" ? dto.pricing.reraNumber : null;
   const avgPrice = formatProjectAvgPrice(dto.builderListing?.avgPrice, dto.builderListing?.areaUnit);
@@ -478,11 +479,14 @@ function buildProjectView(dto: PublicPropertyDetails): PropertyDetailsProjectVie
       label: "Configuration",
       value: formatPropertyConfigurationLabel(bhkConfigurations) || EMPTY_VALUE,
     },
-    ...(showsProjectStatus(listing)
-      ? [{ label: "Project Status", value: formatProjectType(project?.projectType) ?? EMPTY_VALUE }]
+    ...(showsProjectStatus(listing) && projectStatus
+      ? [{ label: "Project Status", value: projectStatus }]
       : []),
     { label: "Date of Launch", value: launchDate },
     { label: "Date of Possession", value: possessionLabel },
+    ...(listing.propertyType === "residential" && dto.builderListing?.sampleHouseReady
+      ? [{ label: "Sample House", value: "Available" }]
+      : []),
     { label: "Total Units", value: project?.totalUnits ? String(project.totalUnits) : EMPTY_VALUE },
     ...(showsTotalTower(listing)
       ? [

@@ -3,6 +3,7 @@
 import { useRouter, useSearchParams } from "next/navigation";
 import { useEffect, useMemo, useReducer, useRef, useState } from "react";
 import {
+  getProjectTypeFromDetails,
   showsConstructionProgress,
   type ProjectDetailsValues,
 } from "@/components/master/post-property/postPropertyProjectDetails";
@@ -24,7 +25,6 @@ import { getBuilderConfig, getMergedBuilderConfig } from "../builder/builderConf
 import {
   validateAvailableSizes,
   validateBuilderPricing,
-  validateBuilderProjectType,
   type BuilderFieldErrors,
 } from "../builder/builderValidation";
 import { mapDetailToForm, resolvePostingAsFromPayload } from "../utils/postPropertyEdit";
@@ -466,16 +466,28 @@ export function usePostPropertyForm() {
     });
   };
 
+  const projectType = getProjectTypeFromDetails(
+    isMultiSubType
+      ? subForms.tabs.map((tab) => subForms.getDetails(tab.id))
+      : [propertyDetails],
+  );
+  const hadConstructionProgress = useRef(showsConstructionProgress(projectType));
+
+  // Construction Progress photos only exist for some project types
+  useEffect(() => {
+    const showsProgress = showsConstructionProgress(projectType);
+    if (hadConstructionProgress.current && !showsProgress) {
+      clearConstructionProgressPhotos();
+    }
+    hadConstructionProgress.current = showsProgress;
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [projectType]);
+
   const handleProjectDetailsChange = <K extends keyof ProjectDetailsValues>(
     field: K,
     value: ProjectDetailsValues[K],
   ) => {
     dispatch({ type: "projectDetailsChanged", field, value });
-
-    // Construction Progress photos only exist for these project types
-    if (field === "projectType" && !showsConstructionProgress(String(value))) {
-      clearConstructionProgressPhotos();
-    }
   };
 
   // Only the builder form differs, so the other two keep what was already filled
@@ -584,14 +596,10 @@ export function usePostPropertyForm() {
 
     if (isMultiSubType) {
       const hasTabErrors = subForms.validateStep("details");
-      const projectErrors = {
-        ...validateBuilderProjectType(projectDetails, builderConfig),
-        ...validateBhkAreas(),
-      };
+      const projectErrors = validateBhkAreas();
 
       if (
         hasTabErrors ||
-        projectErrors.projectType ||
         projectErrors.bhkAreas ||
         projectErrors.availableSizes
       ) {
@@ -606,13 +614,10 @@ export function usePostPropertyForm() {
     }
 
     const errors = validateSingleDetails();
-    const projectErrors: BuilderFieldErrors = showBuilderFields
-      ? { ...validateBuilderProjectType(projectDetails, builderConfig), ...validateBhkAreas() }
-      : {};
+    const projectErrors: BuilderFieldErrors = showBuilderFields ? validateBhkAreas() : {};
 
     if (
       hasPropertyDetailsErrors(errors) ||
-      projectErrors.projectType ||
       projectErrors.bhkAreas ||
       projectErrors.availableSizes
     ) {
@@ -707,7 +712,6 @@ export function usePostPropertyForm() {
     const details = isMultiSubType ? {} : validateSingleDetails();
     const builder: BuilderFieldErrors = showBuilderFields
       ? {
-          ...validateBuilderProjectType(projectDetails, builderConfig),
           ...validateBhkAreas(),
           ...(isMultiSubType
             ? validateTabsBuilderPricing()
@@ -934,6 +938,7 @@ export function usePostPropertyForm() {
       showOwnerContact,
       optionalAmenities,
       builderConfig,
+      projectType,
       addressValidationOptions,
       isMultiSubType,
       activeTabId: subForms.activeTabId,

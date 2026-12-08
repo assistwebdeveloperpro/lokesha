@@ -33,13 +33,6 @@ export const LAND_SIZE_UNIT_OPTIONS = [...SIZE_UNIT_OPTIONS, "Acres", "Guntha", 
 
 export const PROJECT_AREA_UNIT_OPTIONS = ["sq yd", "sq ft"];
 
-export const PROJECT_TYPE_OPTIONS = [
-  "New Launch",
-  "Under Construction",
-  "Ready to Move",
-  "Completed",
-];
-
 export const STAR_CATEGORY_OPTIONS = [
   "1 Star",
   "2 Star",
@@ -62,6 +55,25 @@ export const INFRASTRUCTURE_OPTIONS = [
 ];
 
 export const IRRIGATION_OPTIONS = ["Borewell", "Canal", "Well", "River", "None"];
+
+const PROJECT_TYPE_BY_CONSTRUCTION_STATUS: Record<string, string> = {
+  "pre-launch": "New Launch",
+  "under-construction": "Under Construction",
+  "ready-to-move": "Ready to Move",
+};
+
+// Project type follows the construction status of new properties
+export function getProjectTypeFromDetails(
+  details: { propertyTransaction: string; constructionStatus: string }[],
+): string {
+  for (const { propertyTransaction, constructionStatus } of details) {
+    const projectType = PROJECT_TYPE_BY_CONSTRUCTION_STATUS[constructionStatus];
+    if (propertyTransaction === "new" && projectType) {
+      return projectType;
+    }
+  }
+  return "";
+}
 
 // Construction Progress photos apply only to these project types
 export function showsConstructionProgress(projectType: string): boolean {
@@ -215,7 +227,6 @@ export type ProjectDetailsValues = {
   superBuildUpMax: string;
   plotAreaMax: string;
   terraceAreaMax: string;
-  projectType: string;
   approvedBy: string;
   reraLink: string;
   virtualTourLink: string;
@@ -227,6 +238,7 @@ export type ProjectDetailsValues = {
   starCategory: string;
   infrastructure: string[];
   naConversionDone: boolean;
+  sampleHouseReady: boolean;
   conversionStatus: string;
   irrigationSources: string[];
   developerName: string;
@@ -356,7 +368,6 @@ export function createInitialProjectDetails(
     superBuildUpMax: "",
     plotAreaMax: "",
     terraceAreaMax: "",
-    projectType: "",
     approvedBy: "",
     reraLink: "",
     virtualTourLink: "",
@@ -368,6 +379,7 @@ export function createInitialProjectDetails(
     starCategory: "",
     infrastructure: [],
     naConversionDone: false,
+    sampleHouseReady: false,
     conversionStatus: "",
     irrigationSources: [],
     developerName: "",

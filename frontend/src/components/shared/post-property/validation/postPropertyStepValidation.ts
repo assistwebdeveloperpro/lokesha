@@ -45,7 +45,7 @@ export function resolveFirstInvalidStep({
   if (hasOwnerContactErrors(ownerContact) || hasAddressLocationErrors(address)) {
     return 1;
   }
-  if (hasPropertyDetailsErrors(details) || tabs?.details || builder.projectType || builder.bhkAreas || builder.availableSizes) {
+  if (hasPropertyDetailsErrors(details) || tabs?.details || builder.bhkAreas || builder.availableSizes) {
     return 2;
   }
   if (hasAmenitiesErrors(amenities) || tabs?.amenities) {

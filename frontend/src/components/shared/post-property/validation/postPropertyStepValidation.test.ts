@@ -20,7 +20,7 @@ describe("resolveFirstInvalidStep", () => {
     ["address", { address: { locality: "Required" } }, 1],
     ["owner contact", { ownerContact: { mobileNumber: "Required" } }, 1],
     ["details", { details: { bedrooms: "Required" } }, 2],
-    ["project type", { builder: { projectType: "Required" } }, 2],
+    ["bhk areas", { builder: { bhkAreas: "Required" } }, 2],
     ["amenities", { amenities: { facing: "Required" } }, 3],
     ["photos", { photos: "Please add at least one photo" }, 4],
     ["pricing", { pricing: { expectedPrice: "Required" } }, 5],

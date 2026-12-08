@@ -27,6 +27,7 @@ import {
   lookupBhkCarParking,
   lookupBhkCharges,
 } from "../builder/bhkAreaDetails";
+import { getProjectTypeFromDetails } from "@/components/master/post-property/postPropertyProjectDetails";
 import { sanitizeAmountRaw } from "./postPropertyAmount";
 
 // Everything one listing (the single form, or one sub type tab) is built from
@@ -318,7 +319,13 @@ function buildVariants(
     });
 }
 
-function buildBuilderBlock(project: ProjectDetailsValues): NonNullable<PropertyListingPayload["builder"]> {
+function buildBuilderBlock(
+  project: ProjectDetailsValues,
+  propertyType: PropertyTypeId,
+  propertyTransaction: string,
+): NonNullable<PropertyListingPayload["builder"]> {
+  const showsSampleHouse = propertyType === "residential" && propertyTransaction === "new";
+
   return {
     listing: compact({
       areaUnit: toSlug(project.areaUnit),
@@ -334,6 +341,7 @@ function buildBuilderBlock(project: ProjectDetailsValues): NonNullable<PropertyL
       distanceFromCityKm: toNumber(project.distanceFromCity),
       conversionStatus: toSlug(project.conversionStatus),
       naConversionDone: project.naConversionDone,
+      sampleHouseReady: showsSampleHouse ? project.sampleHouseReady : undefined,
       storageCapacityTons: toNumber(project.storageCapacity),
       powerLoadKva: toNumber(project.powerLoad),
       loadingBays: toNumber(project.loadingBays),
@@ -379,10 +387,14 @@ function buildSharedProjectHighlightsProject(
   };
 }
 
-function buildProject(project: ProjectDetailsValues, address: AddressLocationValues): PropertyProjectPayload {
+function buildProject(
+  project: ProjectDetailsValues,
+  address: AddressLocationValues,
+  projectType: string,
+): PropertyProjectPayload {
   return {
     ...compact({
-      projectType: PROJECT_TYPE_KEYS[project.projectType],
+      projectType: PROJECT_TYPE_KEYS[projectType],
       developerName: toText(project.developerName),
       launchDate: toText(project.launchDate),
       totalUnits: toNumber(project.totalUnits),
@@ -445,7 +457,7 @@ function buildListing(
     files: buildFiles(listing.photos, index === 0 ? builderProject : undefined),
     ...(builderProject && {
       variants: buildVariants(builderProject, unitTypeLabel, propertyType, index === 0),
-      builder: buildBuilderBlock(listing.project ?? builderProject),
+      builder: buildBuilderBlock(listing.project ?? builderProject, propertyType, details.propertyTransaction),
     }),
   };
 }
@@ -486,7 +498,13 @@ export function buildPropertyPayload(input: PropertyPayloadInput): PropertyPaylo
       state: address.state,
     }),
     ...(builderProject
-      ? { project: buildProject(builderProject, address) }
+      ? {
+          project: buildProject(
+            builderProject,
+            address,
+            getProjectTypeFromDetails(input.listings.map(({ details }) => details)),
+          ),
+        }
       : locationProject && { project: locationProject }),
     listings: input.listings.map((listing, index) => buildListing(input, listing, index)),
   };

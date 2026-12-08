@@ -359,7 +359,6 @@ describe("mapDetailToForm round trip", () => {
 describe("mapDetailToForm builder", () => {
   const project: ProjectDetailsValues = {
     ...createInitialProjectDetails("Flat/Apartment"),
-    projectType: "Ready to Move",
     developerName: "Acme",
     launchDate: "2026-01-01",
     totalUnits: "120",
@@ -461,7 +460,6 @@ describe("mapDetailToForm builder", () => {
     const restored = form.projectDetails;
 
     expect(postingAs).toBe("builder");
-    expect(restored.projectType).toBe("Ready to Move");
     expect(restored.paymentPlan).toBe("Flexi Payment");
     expect(restored.areaUnit).toBe("sq yd");
     expect(restored.starCategory).toBe("3 Star");

@@ -159,6 +159,7 @@ function toListing(row, extras) {
     listerName: toListerName(row),
     reraRegistered: Boolean(row.rera_link) || extras.reraRows.some(inGroup),
     builderName: isBuilder ? row.developer_name ?? row.project_name : null,
+    sampleHouseReady: Boolean(row.sample_house_ready),
     hasBrochure: media.some(({ category }) => category === BROCHURE_CATEGORY),
   };
 }
