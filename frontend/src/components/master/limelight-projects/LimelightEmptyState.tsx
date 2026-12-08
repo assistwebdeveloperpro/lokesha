@@ -15,7 +15,7 @@ export default function LimelightEmptyState({ icon: Icon, title, description, da
       }`}
     >
       <span className="flex h-10 w-10 items-center justify-center rounded-2xl bg-sky-50 text-sky-600 ring-8 ring-sky-50/60">
-        <Icon className="h-7 w-7" strokeWidth={1.75} aria-hidden />
+        <Icon className="h-6 w-6" strokeWidth={1.75} aria-hidden />
       </span>
       <h3 className="font-display mt-5 text-lg font-bold text-slate-800">{title}</h3>
       <p className="mt-1.5 max-w-md text-sm leading-relaxed text-slate-500">{description}</p>

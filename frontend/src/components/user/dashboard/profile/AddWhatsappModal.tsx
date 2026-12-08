@@ -1,6 +1,7 @@
 "use client";
 
 import { X } from "lucide-react";
+import LoadingLabel from "@/components/shared/ui/LoadingLabel";
 import { useEffect, useId, useRef } from "react";
 import { WhatsAppIcon } from "@/components/shared/ui/WhatsAppIcon";
 
@@ -137,7 +138,9 @@ export default function AddWhatsappModal({
               disabled={isSaving}
               className="inline-flex cursor-pointer items-center justify-center rounded-xl bg-linear-to-r-navy-blue px-5 py-2.5 text-sm font-semibold text-white transition active:scale-[0.99] disabled:cursor-not-allowed disabled:opacity-60 sm:min-w-30"
             >
-              {isSaving ? "Updating…" : "Update"}
+              <LoadingLabel isLoading={isSaving} loadingText="Updating...">
+                Update
+              </LoadingLabel>
             </button>
           </div>
         </form>

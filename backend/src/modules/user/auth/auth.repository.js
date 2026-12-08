@@ -1,6 +1,7 @@
 const { db } = require("../../../config/db");
 
 const TABLE = "users";
+const ADMIN_TABLE = "admins";
 const PENDING_TABLE = "pending_user_registrations";
 const OTP_TABLE = "otp_verifications";
 
@@ -12,6 +13,13 @@ async function findUserByEmail(email) {
   return db(TABLE).where({ email }).first();
 }
 
+async function findAdminByMobile(mobile_number) {
+  return db(ADMIN_TABLE).where({ mobile_number }).select("id").first();
+}
+
+async function findAdminByEmail(email) {
+  return db(ADMIN_TABLE).where({ email }).select("id").first();
+}
 
 async function createUser(
   { role, name, agency_name, company_name, email, mobile_number, agreed_to_terms },
@@ -63,7 +71,7 @@ async function clearOtp(userId) {
 async function getUserRoleAndOtp(mobile_number) {
   return db(TABLE)
     .where({ mobile_number })
-    .select("id", "role", "name", "otp_code", "otp_expires_at")
+    .select("id", "role", "name", "email", "otp_code", "otp_expires_at")
     .first();
 }
 
@@ -133,6 +141,8 @@ async function findUserById(id) {
 module.exports = {
   findUserByMobile,
   findUserByEmail,
+  findAdminByMobile,
+  findAdminByEmail,
   createUser,
   runInTransaction,
   setOtp,

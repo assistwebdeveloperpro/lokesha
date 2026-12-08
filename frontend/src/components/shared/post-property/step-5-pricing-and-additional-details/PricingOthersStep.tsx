@@ -158,6 +158,7 @@ export default function PricingOthersStep({ form }: { form: PostPropertyForm }) 
       onSecondaryAction={secondaryAction?.onClick}
       onBack={handlers.goBack}
       isActionDisabled={draft.isSubmitting}
+      isActionLoading={draft.isSubmitting}
       actionSlot={
         isViewMode ? (
           <BackToReviewListButton

@@ -1,6 +1,6 @@
 "use client";
 
-import { Loader2, Pencil } from "lucide-react";
+import { Loader2 } from "lucide-react";
 import { useRef, useState, type ClipboardEvent, type FormEvent, type KeyboardEvent } from "react";
 import { authOtpDigitClassName } from "@/components/shared/auth/authForm.styles";
 import { savePropertySubmitClassName } from "./savePropertyModal.styles";
@@ -9,7 +9,6 @@ import { useOtpCountdown } from "./useOtpCountdown";
 const OTP_LENGTH = 4;
 
 type SavePropertyOtpStepProps = {
-  mobile: string;
   isSubmitting: boolean;
   onSubmit: (otp: string) => Promise<boolean>;
   onResend: () => Promise<boolean>;
@@ -19,7 +18,6 @@ type SavePropertyOtpStepProps = {
 const emptyOtp = () => Array<string>(OTP_LENGTH).fill("");
 
 export function SavePropertyOtpStep({
-  mobile,
   isSubmitting,
   onSubmit,
   onResend,
@@ -74,18 +72,6 @@ export function SavePropertyOtpStep({
 
   return (
     <form className="space-y-4" onSubmit={handleSubmit}>
-      <div className="flex items-center justify-between gap-3 rounded-xl border border-slate-200 bg-slate-50 px-3.5 py-2.5">
-        <span className="text-sm font-semibold text-slate-800">+91 {mobile}</span>
-        <button
-          type="button"
-          onClick={onBack}
-          aria-label="Change phone number"
-          className="inline-flex cursor-pointer items-center text-slate-500 transition hover:text-navy-blue"
-        >
-          <Pencil className="h-4 w-4" aria-hidden />
-        </button>
-      </div>
-
       <div className="flex justify-center gap-2.5 sm:gap-3" onPaste={handlePaste}>
         {otp.map((digit, index) => (
           <input

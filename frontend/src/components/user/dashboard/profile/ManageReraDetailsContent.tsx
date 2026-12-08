@@ -1,6 +1,7 @@
 "use client";
 
 import { Pencil, Plus, Trash2, X } from "lucide-react";
+import LoadingLabel from "@/components/shared/ui/LoadingLabel";
 import { useEffect, useMemo, useRef, useState } from "react";
 import FloatingInput from "@/components/shared/FloatingInput";
 import {
@@ -114,7 +115,9 @@ function DeleteConfirmModal({
             disabled={isDeleting}
             className="inline-flex cursor-pointer items-center justify-center rounded-xl bg-linear-to-r-navy-blue px-4 py-2.5 text-sm font-semibold text-white transition active:scale-[0.99] disabled:cursor-not-allowed disabled:opacity-60"
           >
-            {isDeleting ? "Deleting..." : "OK"}
+            <LoadingLabel isLoading={isDeleting} loadingText="Deleting...">
+              OK
+            </LoadingLabel>
           </button>
         </div>
       </div>
@@ -558,7 +561,9 @@ export default function ManageReraDetailsContent() {
                 disabled={isSubmitting}
                 className="inline-flex cursor-pointer items-center justify-center rounded-xl bg-linear-to-r-navy-blue px-5 py-2.5 text-sm font-semibold text-white shadow-md shadow-slate-900/15 transition hover:shadow-slate-900/25 active:scale-[0.99] disabled:cursor-not-allowed disabled:opacity-60"
               >
-                {isSubmitting ? "Saving..." : "Save"}
+                <LoadingLabel isLoading={isSubmitting} loadingText="Saving...">
+                  Save
+                </LoadingLabel>
               </button>
             </div>
           </form>

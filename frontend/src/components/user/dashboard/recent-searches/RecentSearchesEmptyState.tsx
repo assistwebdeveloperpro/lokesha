@@ -5,8 +5,8 @@ import { RECENT_SEARCHES_EMPTY_STATE } from "./recentSearchesShared";
 export default function RecentSearchesEmptyState() {
   return (
     <div className="flex flex-col items-center rounded-2xl border border-slate-200/90 bg-white px-6 py-16 text-center sm:py-20">
-      <span className="flex h-185rem] items-center justify-center rounded-2xl bg-sky-50 shadow-sm">
-        <Search className="h-9 w-9 text-sky-600" strokeWidth={1.75} aria-hidden />
+      <span className="flex h-10 w-10 items-center justify-center rounded-2xl bg-sky-50 text-sky-600 ring-8 ring-sky-50/60">
+        <Search className="h-6 w-6 text-sky-600" strokeWidth={1.75} aria-hidden />
       </span>
       <h2 className="font-display mt-6 text-lg font-bold tracking-tight text-slate-800 sm:text-xl">
         {RECENT_SEARCHES_EMPTY_STATE.title}

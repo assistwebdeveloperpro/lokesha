@@ -1,6 +1,7 @@
 "use client";
 
 import { X } from "lucide-react";
+import LoadingLabel from "@/components/shared/ui/LoadingLabel";
 import { useEffect, useId, useRef } from "react";
 
 type SubmitPropertyModalProps = {
@@ -85,7 +86,9 @@ export default function SubmitPropertyModal({
             onClick={onConfirm}
             className="min-h-10 cursor-pointer rounded-xl bg-emerald-600 px-5 text-sm font-semibold text-white transition hover:bg-emerald-700 disabled:cursor-not-allowed disabled:opacity-60"
           >
-            {isSubmitting ? "Submitting..." : "Submit"}
+            <LoadingLabel isLoading={isSubmitting} loadingText="Submitting...">
+              Submit
+            </LoadingLabel>
           </button>
         </div>
       </div>

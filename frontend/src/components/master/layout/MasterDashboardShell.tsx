@@ -195,26 +195,20 @@ function MasterDashboardShellInner({
           <div
             className={cn(
               "flex h-full items-center",
-              open ? "pr-14 lg:pr-4" : "justify-center px-3",
+              open ? "pl-3 pr-14 lg:pr-3" : "justify-center px-3",
             )}
           >
             <Link
               href="/"
               aria-label="Lokesha home"
               className={cn(
-                "flex items-center",
+                "flex items-center transition hover:bg-white/10",
                 open
-                  ? "min-w-0 flex-1 gap-2 rounded-md px-2 py-1.5"
-                  : "mx-auto h-10 w-10 justify-center",
+                  ? "min-w-0 flex-1 gap-3 rounded-xl px-2 py-2.5"
+                  : "mx-auto size-10 justify-center rounded-xl",
               )}
             >
-              {open ? (
-                <span className="inline-flex h-8 w-8 items-center justify-center rounded-lg bg-white/15 ring-1 ring-white/20">
-                  <Home className="h-4 w-4 text-sky-300" />
-                </span>
-              ) : (
-                <Home className="h-5 w-5 shrink-0 text-sky-300" />
-              )}
+              <Home className="h-5 w-5 shrink-0 text-sky-300" />
               {open && (
                 <span className="font-display truncate text-lg font-semibold text-white">
                   Lokesha

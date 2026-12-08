@@ -2,6 +2,7 @@
 
 import { usePathname, useRouter, useSearchParams } from "next/navigation";
 import { useCallback } from "react";
+import LoadingLabel from "@/components/shared/ui/LoadingLabel";
 import PropertyFilterGrid, { PropertyFilterEmpty } from "@/components/shared/ui/PropertyFilterGrid";
 import PropertyCardSkeleton from "@/components/user/dashboard/manage-properties/PropertyCardSkeleton";
 import { useHighlightProperty } from "@/components/master/manage-properties/useHighlightProperty";
@@ -112,7 +113,9 @@ export default function ReviewPropertiesContent() {
                   onClick={review.loadMore}
                   className="min-h-10 cursor-pointer rounded-xl border border-navy-blue px-6 text-sm font-semibold text-navy-blue transition hover:bg-sky-50 disabled:cursor-not-allowed disabled:opacity-60"
                 >
-                  {review.isLoadingMore ? "Loading..." : "Load more"}
+                  <LoadingLabel isLoading={review.isLoadingMore} loadingText="Loading...">
+                    Load more
+                  </LoadingLabel>
                 </button>
               </div>
             ) : null}

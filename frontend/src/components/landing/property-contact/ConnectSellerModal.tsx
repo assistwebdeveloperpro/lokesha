@@ -62,9 +62,10 @@ function validate({ name, email, mobile, agreed }: FormValues) {
 
 export function ConnectSellerModal({ onClose, onVerified, copy = DEFAULT_COPY }: ConnectSellerModalProps) {
   const headingId = useId();
-  const { showToast, showOtpToast } = useToast();
+  const { showToast } = useToast();
   const firstFieldRef = useRef<HTMLInputElement>(null);
   const [values, setValues] = useState<FormValues>({ name: "", email: "", mobile: "", agreed: false });
+  const [maskedEmail, setMaskedEmail] = useState("");
   const [otp, setOtp] = useState<string[]>(Array(OTP_LENGTH).fill(""));
   const otpRefs = useRef<(HTMLInputElement | null)[]>([]);
   const [step, setStep] = useState<"details" | "otp">("details");
@@ -75,17 +76,10 @@ export function ConnectSellerModal({ onClose, onVerified, copy = DEFAULT_COPY }:
     document.body.style.overflow = "hidden";
     firstFieldRef.current?.focus();
 
-    function handleKeyDown(event: globalThis.KeyboardEvent) {
-      if (event.key === "Escape") onClose();
-    }
-
-    document.addEventListener("keydown", handleKeyDown);
-
     return () => {
       document.body.style.overflow = previousOverflow;
-      document.removeEventListener("keydown", handleKeyDown);
     };
-  }, [onClose]);
+  }, []);
 
   const sendOtp = async () => {
     const response = await connectSeller({
@@ -94,8 +88,9 @@ export function ConnectSellerModal({ onClose, onVerified, copy = DEFAULT_COPY }:
       mobile_number: values.mobile,
       agreed_to_terms: values.agreed,
     });
+    setMaskedEmail(response.email ?? values.email.trim());
     setStep("otp");
-    return response.otp;
+    return response.message;
   };
 
   const handleDetailsSubmit = async (event: FormEvent) => {
@@ -108,9 +103,7 @@ export function ConnectSellerModal({ onClose, onVerified, copy = DEFAULT_COPY }:
 
     setIsSubmitting(true);
     try {
-      const otp = await sendOtp();
-      showToast("OTP sent successfully.");
-      if (otp) showOtpToast(otp);
+      showToast(await sendOtp());
     } catch (error) {
       showToast(getErrorMessage(error, "Unable to send OTP. Please try again."), "error");
     } finally {
@@ -160,12 +153,7 @@ export function ConnectSellerModal({ onClose, onVerified, copy = DEFAULT_COPY }:
 
   return createPortal(
     <div className="fixed inset-0 z-50 flex items-center justify-center p-4 sm:p-6">
-      <button
-        type="button"
-        aria-label="Close connect to seller dialog backdrop"
-        className="absolute inset-0 cursor-pointer bg-slate-900/55 backdrop-blur-[2px]"
-        onClick={onClose}
-      />
+      <div aria-hidden className="absolute inset-0 bg-slate-900/55 backdrop-blur-[2px]" />
       <div
         role="dialog"
         aria-modal="true"
@@ -199,7 +187,7 @@ export function ConnectSellerModal({ onClose, onVerified, copy = DEFAULT_COPY }:
         <p className="mt-1.5 text-sm text-slate-600">
           {step === "details"
             ? copy.description
-            : `Enter the 4-digit code sent to ${values.mobile}.`}
+            : `Enter the 4-digit code sent to ${maskedEmail}.`}
         </p>
 
         {step === "details" ? (

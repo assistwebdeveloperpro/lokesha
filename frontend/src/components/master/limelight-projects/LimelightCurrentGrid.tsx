@@ -1,6 +1,7 @@
 "use client";
 
 import { Save } from "lucide-react";
+import LoadingLabel from "@/components/shared/ui/LoadingLabel";
 import type { LimelightEntry } from "@/services/master/adminLimelightProjects.service";
 import LimelightCurrentCard from "./LimelightCurrentCard";
 import LimelightEmptyState from "./LimelightEmptyState";
@@ -55,8 +56,10 @@ export default function LimelightCurrentGrid({ config, entriesState, onRequestRe
             disabled={!isOrderChanged || isSaving}
             className="bg-linear-to-r-navy-blue ml-auto inline-flex min-h-11 shrink-0 cursor-pointer items-center gap-1.5 rounded-xl px-5 text-sm font-semibold text-white shadow-md transition hover:opacity-90 disabled:cursor-not-allowed disabled:opacity-50 sm:ml-0 sm:min-h-10"
           >
-            <Save className="h-4 w-4" aria-hidden />
-            {isSaving ? "Saving..." : "Save Order"}
+            {isSaving ? null : <Save className="h-4 w-4" aria-hidden />}
+            <LoadingLabel isLoading={isSaving} loadingText="Saving...">
+              Save Order
+            </LoadingLabel>
           </button>
         </div>
       </header>

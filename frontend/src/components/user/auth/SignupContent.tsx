@@ -1,6 +1,7 @@
 "use client";
 
 import Link from "next/link";
+import { Loader2 } from "lucide-react";
 import { useRouter } from "next/navigation";
 import { useRef, useState } from "react";
 import FloatingInput from "@/components/shared/FloatingInput";
@@ -326,9 +327,16 @@ export default function SignupContent() {
               <button
                 type="submit"
                 disabled={isSubmitting}
-                className={authFormSubmitClassName}
+                className={`${authFormSubmitClassName} inline-flex items-center justify-center gap-2`}
               >
-                {isSubmitting ? "Signing Up..." : "Sign Up"}
+                {isSubmitting ? (
+                  <>
+                    <Loader2 className="h-4 w-4 animate-spin" aria-hidden />
+                    Signing up...
+                  </>
+                ) : (
+                  "Sign Up"
+                )}
               </button>
             </form>
 

@@ -7,7 +7,7 @@ import { createPortal } from "react-dom";
 import { useToast } from "@/components/shared/ui/ToastProvider";
 import { loadFreeListingsWelcome } from "@/lib/freeListingsWelcome";
 import { ApiError } from "@/services/apiClient";
-import { registerWithOtp, sendMobileOtp, verifyMobileOtp } from "@/services/shared/auth.service";
+import { connectSeller, login, verifyOtp } from "@/services/shared/auth.service";
 import { setSession } from "@/services/session";
 import { SAVE_PROPERTY_MESSAGES, SAVE_PROPERTY_MODAL_COPY } from "./savePropertyModal.copy";
 import { SavePropertyMobileStep } from "./SavePropertyMobileStep";
@@ -16,7 +16,9 @@ import { SavePropertyRegisterStep, type SavePropertyRegisterValues } from "./Sav
 
 const MOBILE_PATTERN = /^[0-9]{10}$/;
 
-type Step = "mobile" | "otp" | "register";
+type Step = "mobile" | "register" | "otp";
+
+const NOT_REGISTERED_STATUS = 404;
 
 type SavePropertyLoginModalProps = {
   onClose: () => void;
@@ -30,39 +32,39 @@ function getErrorMessage(error: unknown, fallback: string) {
 
 export function SavePropertyLoginModal({ onClose, onAuthenticated }: SavePropertyLoginModalProps) {
   const headingId = useId();
-  const { showToast, showOtpToast } = useToast();
+  const { showToast } = useToast();
   const [step, setStep] = useState<Step>("mobile");
   const [mobile, setMobile] = useState("");
-  const [registrationToken, setRegistrationToken] = useState<string | null>(null);
+  const [registerValues, setRegisterValues] = useState<SavePropertyRegisterValues | null>(null);
   const [isSubmitting, setIsSubmitting] = useState(false);
+  const isOtpStep = step === "otp";
 
   useEffect(() => {
     const previousOverflow = document.body.style.overflow;
     document.body.style.overflow = "hidden";
 
-    function handleKeyDown(event: KeyboardEvent) {
-      if (event.key === "Escape") onClose();
-    }
-
-    document.addEventListener("keydown", handleKeyDown);
-
     return () => {
       document.body.style.overflow = previousOverflow;
-      document.removeEventListener("keydown", handleKeyDown);
     };
-  }, [onClose]);
+  }, []);
+
+  // Emails the OTP; new users go through connectSeller with their details
+  const sendOtpToEmail = async (details: SavePropertyRegisterValues | null) => {
+    const response = details
+      ? await connectSeller({
+          name: details.name,
+          email: details.email,
+          mobile_number: mobile,
+          agreed_to_terms: details.agreed,
+        })
+      : await login({ mobile_number: mobile });
+    showToast(response.message);
+  };
 
   // Resolves true when the OTP was sent
   const requestOtp = async () => {
-    if (!MOBILE_PATTERN.test(mobile)) {
-      showToast("Mobile number must be exactly 10 digits.", "error");
-      return false;
-    }
-
     try {
-      const response = await sendMobileOtp({ mobile_number: mobile });
-      showToast(SAVE_PROPERTY_MESSAGES.otpSent);
-      if (response.otp) showOtpToast(response.otp);
+      await sendOtpToEmail(registerValues);
       return true;
     } catch (error) {
       showToast(getErrorMessage(error, SAVE_PROPERTY_MESSAGES.otpSendFailed), "error");
@@ -71,26 +73,39 @@ export function SavePropertyLoginModal({ onClose, onAuthenticated }: SavePropert
   };
 
   const handleMobileSubmit = async () => {
+    if (!MOBILE_PATTERN.test(mobile)) {
+      showToast("Mobile number must be exactly 10 digits.", "error");
+      return;
+    }
+
     setIsSubmitting(true);
-    const isSent = await requestOtp();
-    setIsSubmitting(false);
-    if (isSent) setStep("otp");
+    try {
+      await sendOtpToEmail(null);
+      setRegisterValues(null);
+      setStep("otp");
+    } catch (error) {
+      if (error instanceof ApiError && error.status === NOT_REGISTERED_STATUS) {
+        setStep("register");
+      } else {
+        showToast(getErrorMessage(error, SAVE_PROPERTY_MESSAGES.otpSendFailed), "error");
+      }
+    } finally {
+      setIsSubmitting(false);
+    }
   };
 
   // Resolves true when the code was accepted
   const handleOtpSubmit = async (otp: string) => {
     setIsSubmitting(true);
     try {
-      const response = await verifyMobileOtp({ mobile_number: mobile, otp });
-
-      if (response.is_new_user) {
-        setRegistrationToken(response.registration_token);
-        setStep("register");
-        return true;
+      const { token, role } = await verifyOtp({ mobile_number: mobile, otp });
+      setSession(token, role);
+      onAuthenticated(token);
+      if (registerValues) {
+        void loadFreeListingsWelcome(token).then((message) => {
+          if (message) showToast(message);
+        });
       }
-
-      setSession(response.token, response.role);
-      onAuthenticated(response.token);
       return true;
     } catch (error) {
       showToast(getErrorMessage(error, SAVE_PROPERTY_MESSAGES.otpVerifyFailed), "error");
@@ -100,29 +115,14 @@ export function SavePropertyLoginModal({ onClose, onAuthenticated }: SavePropert
     }
   };
 
-  const handleRegisterSubmit = async ({ name, email, agreed }: SavePropertyRegisterValues) => {
-    if (!registrationToken) return;
-
+  const handleRegisterSubmit = async (values: SavePropertyRegisterValues) => {
     setIsSubmitting(true);
     try {
-      const { token, role } = await registerWithOtp({
-        registration_token: registrationToken,
-        name,
-        email,
-        agreed_to_terms: agreed,
-      });
-      setSession(token, role);
-      onAuthenticated(token);
-      void loadFreeListingsWelcome(token).then((message) => {
-        if (message) showToast(message);
-      });
+      await sendOtpToEmail(values);
+      setRegisterValues(values);
+      setStep("otp");
     } catch (error) {
-      showToast(getErrorMessage(error, SAVE_PROPERTY_MESSAGES.registerFailed), "error");
-      // An expired registration session needs a fresh OTP
-      if (error instanceof ApiError && error.status === 401) {
-        setRegistrationToken(null);
-        setStep("mobile");
-      }
+      showToast(getErrorMessage(error, SAVE_PROPERTY_MESSAGES.otpSendFailed), "error");
     } finally {
       setIsSubmitting(false);
     }
@@ -130,12 +130,7 @@ export function SavePropertyLoginModal({ onClose, onAuthenticated }: SavePropert
 
   return createPortal(
     <div className="fixed inset-0 z-50 flex items-center justify-center p-4 sm:p-6">
-      <button
-        type="button"
-        aria-label="Close login dialog backdrop"
-        className="absolute inset-0 cursor-pointer bg-slate-900/55 backdrop-blur-[2px]"
-        onClick={onClose}
-      />
+      <div aria-hidden className="absolute inset-0 bg-slate-900/55 backdrop-blur-[2px]" />
       <div
         role="dialog"
         aria-modal="true"
@@ -164,9 +159,11 @@ export function SavePropertyLoginModal({ onClose, onAuthenticated }: SavePropert
 
         <div className="p-5 sm:p-7">
           <h2 id={headingId} className="font-display text-xl text-center font-bold tracking-tight text-slate-900">
-            {SAVE_PROPERTY_MODAL_COPY.heading}
+            {isOtpStep ? SAVE_PROPERTY_MODAL_COPY.otpHeading : SAVE_PROPERTY_MODAL_COPY.heading}
           </h2>
-          <p className="mb-5 mt-3.5 text-sm text-gray-500 text-center">{SAVE_PROPERTY_MODAL_COPY.subText}</p>
+          <p className="mb-5 mt-3.5 text-sm text-gray-500 text-center">
+            {isOtpStep ? SAVE_PROPERTY_MODAL_COPY.otpSubText : SAVE_PROPERTY_MODAL_COPY.subText}
+          </p>
 
           {step === "mobile" ? (
             <SavePropertyMobileStep
@@ -176,9 +173,8 @@ export function SavePropertyLoginModal({ onClose, onAuthenticated }: SavePropert
               onSubmit={handleMobileSubmit}
             />
           ) : null}
-          {step === "otp" ? (
+          {isOtpStep ? (
             <SavePropertyOtpStep
-              mobile={mobile}
               isSubmitting={isSubmitting}
               onSubmit={handleOtpSubmit}
               onResend={requestOtp}
@@ -186,7 +182,11 @@ export function SavePropertyLoginModal({ onClose, onAuthenticated }: SavePropert
             />
           ) : null}
           {step === "register" ? (
-            <SavePropertyRegisterStep isSubmitting={isSubmitting} onSubmit={handleRegisterSubmit} />
+            <SavePropertyRegisterStep
+              isSubmitting={isSubmitting}
+              onSubmit={handleRegisterSubmit}
+              onBack={() => setStep("mobile")}
+            />
           ) : null}
         </div>
       </div>

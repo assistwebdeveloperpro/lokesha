@@ -1,6 +1,7 @@
 "use client";
 
 import { X } from "lucide-react";
+import LoadingLabel from "@/components/shared/ui/LoadingLabel";
 import { useEffect, useRef, useState } from "react";
 
 const MIN_REASON_LENGTH = 5;
@@ -115,7 +116,9 @@ export default function RejectPropertyModal({ propertyTitle, isSaving, onCancel,
             onClick={handleSubmit}
             className="min-h-10 cursor-pointer rounded-xl bg-red-600 px-5 text-sm font-semibold text-white transition hover:bg-red-700 disabled:cursor-not-allowed disabled:opacity-60"
           >
-            {isSaving ? "Rejecting..." : "Reject"}
+            <LoadingLabel isLoading={isSaving} loadingText="Rejecting...">
+              Reject
+            </LoadingLabel>
           </button>
         </div>
       </div>

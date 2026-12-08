@@ -1,7 +1,11 @@
 /** @param {import('knex').Knex} knex */
 exports.seed = async function seed(knex) {
   await knex("admins")
-    .insert({ name: "Lokesha Realty", mobile_number: "9876543210" })
+    .insert({
+      name: "Admin",
+      mobile_number: "9876543210",
+      email: "lokesharealty8@gmail.com",
+    })
     .onConflict("mobile_number")
-    .ignore();
+    .merge(["email"]);
 };

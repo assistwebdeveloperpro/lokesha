@@ -1,6 +1,7 @@
 "use client";
 
 import Link from "next/link";
+import LoadingLabel from "@/components/shared/ui/LoadingLabel";
 import { useRouter } from "next/navigation";
 import { useEffect, useRef, useState } from "react";
 import FloatingInput from "@/components/shared/FloatingInput";
@@ -8,19 +9,21 @@ import AuthFormHeading from "@/components/shared/auth/AuthFormHeading";
 import MathCaptcha, { type MathCaptchaHandle } from "@/components/shared/auth/MathCaptcha";
 import AdminVerifyForm from "./AdminVerifyForm";
 import { adminLogin } from "@/services/master/adminAuth.service";
+import { ApiError } from "@/services/apiClient";
 import { getAdminToken } from "@/services/adminSession";
 import { MASTER_DEFAULT_ROUTE } from "@/components/master/layout/master-dashboard-nav";
 import { useToast } from "@/components/shared/ui/ToastProvider";
 
 export default function AdminLoginContent() {
   const router = useRouter();
-  const { showToast, showOtpToast } = useToast();
+  const { showToast } = useToast();
   const mathCaptchaRef = useRef<MathCaptchaHandle>(null);
   const [step, setStep] = useState<"login" | "verify">("login");
   const [mobile, setMobile] = useState("");
   const [mathAnswer, setMathAnswer] = useState("");
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [otpExpiresIn, setOtpExpiresIn] = useState(300);
+  const [maskedEmail, setMaskedEmail] = useState("");
   const [errors, setErrors] = useState<{
     mobile?: string;
     mathAnswer?: string;
@@ -35,8 +38,8 @@ export default function AdminLoginContent() {
   const requestOtp = async (mobileDigits: string) => {
     const response = await adminLogin({ mobile_number: mobileDigits });
     setOtpExpiresIn(response.otp_expires_in);
-    showToast("OTP sent successfully.");
-    if (response.otp) showOtpToast(response.otp);
+    setMaskedEmail(response.email ?? "");
+    showToast(response.message);
     return response.otp_expires_in;
   };
 
@@ -68,8 +71,11 @@ export default function AdminLoginContent() {
     try {
       await requestOtp(mobileDigits);
       setStep("verify");
-    } catch {
-      showToast("This mobile number is not registered with an admin account. Please check your number and try again.", "error");
+    } catch (error) {
+      showToast(
+        error instanceof ApiError ? error.message : "Unable to send the verification code. Please try again.",
+        "error",
+      );
     } finally {
       setIsSubmitting(false);
     }
@@ -120,7 +126,13 @@ export default function AdminLoginContent() {
                   disabled={isSubmitting}
                   className="bg-navy-blue w-full cursor-pointer rounded-xl py-3.5 text-sm font-bold uppercase tracking-wide text-white shadow-lg shadow-slate-900/25 transition hover:opacity-95 active:scale-[0.99] disabled:cursor-not-allowed disabled:opacity-60"
                 >
-                  {isSubmitting ? "Please wait..." : "Next"}
+                  <LoadingLabel
+                    isLoading={isSubmitting}
+                    loadingText="Logging in..."
+                    loadingClassName="normal-case"
+                  >
+                    Next
+                  </LoadingLabel>
                 </button>
 
                 <div className="text-right">
@@ -136,6 +148,7 @@ export default function AdminLoginContent() {
           ) : (
             <AdminVerifyForm
               mobile={mobile}
+              email={maskedEmail}
               resendSeconds={otpExpiresIn}
               onBack={() => setStep("login")}
               onResend={() => requestOtp(mobile.replace(/\D/g, ""))}

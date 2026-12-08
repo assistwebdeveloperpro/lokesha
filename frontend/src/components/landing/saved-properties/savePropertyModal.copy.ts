@@ -1,6 +1,8 @@
 export const SAVE_PROPERTY_MODAL_COPY = {
-  heading: "Browse Unlimited Properties without paying any charges",
-  subText: "Just one login away from full access.",
+  heading: "Login to Add Your favourite Property",
+  subText: "Log in to save properties to your favourites and easily access them anytime.",
+  otpHeading: "OTP Verification",
+  otpSubText: "Enter the 4-digit verification code we sent to your email address to continue.",
   bannerAlt: "Browse unlimited properties",
   bannerSrc: "/assets/images/banner-images/saved-property-modal-banner-image.png",
 } as const;

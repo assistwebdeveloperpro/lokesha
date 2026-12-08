@@ -2,6 +2,7 @@
 
 import { BellOff, X } from "lucide-react";
 import { useEffect } from "react";
+import LoadingLabel from "@/components/shared/ui/LoadingLabel";
 import { useIsClient } from "@/hooks/useIsClient";
 import { createPortal } from "react-dom";
 import type { NotificationStatus, UserNotification } from "@/services/shared/userNotifications.service";
@@ -168,7 +169,9 @@ export default function NotificationSidebar({
                     onClick={notifications.loadMore}
                     className="min-h-10 cursor-pointer rounded-xl border border-navy-blue px-6 text-sm font-semibold text-navy-blue transition hover:bg-sky-50 disabled:cursor-not-allowed disabled:opacity-60"
                   >
-                    {isLoadingMore ? "Loading..." : "Load more"}
+                    <LoadingLabel isLoading={isLoadingMore} loadingText="Loading...">
+                      Load more
+                    </LoadingLabel>
                   </button>
                 </div>
               ) : null}

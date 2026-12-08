@@ -1,6 +1,7 @@
 "use client";
 
 import { Check, ChevronDown, ClipboardList, Search, X } from "lucide-react";
+import LoadingLabel from "@/components/shared/ui/LoadingLabel";
 import {
   useEffect,
   useId,
@@ -710,7 +711,9 @@ function RequirementForm({
           disabled={isSubmitting}
           className="inline-flex min-h-10 w-full cursor-pointer items-center justify-center rounded-lg bg-linear-to-r-navy-blue text-sm font-semibold text-white transition hover:cursor-pointer disabled:cursor-not-allowed disabled:opacity-60"
         >
-          {isSubmitting ? "Submitting..." : "Submit requirements"}
+          <LoadingLabel isLoading={isSubmitting} loadingText="Submitting...">
+            Submit requirements
+          </LoadingLabel>
         </button>
       </form>
       {pendingDraft ? (

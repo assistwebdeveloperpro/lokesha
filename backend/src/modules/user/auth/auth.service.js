@@ -1,6 +1,11 @@
 const repository = require("./auth.repository");
 const { generateOtp, getOtpExpiry, buildOtpDelivery, OTP_EXPIRY_SECONDS } = require("../../../utils/otp");
 const {
+  sendOtpEmail,
+  OTP_SENT_MESSAGE,
+  OTP_SEND_FAILED_MESSAGE,
+} = require("../../../utils/otp-email");
+const {
   signToken,
   signRegistrationToken,
   verifyRegistrationToken,
@@ -20,6 +25,14 @@ const UNIQUE_VIOLATION_CODE = "23505";
 const NOT_REGISTERED_MESSAGE =
   "This mobile number isn't registered with us yet. Please sign up first.";
 
+const EMAIL_MISMATCH_MESSAGE =
+  "The email doesn't match this registered mobile number. Please check and try again.";
+
+const RESERVED_CONTACT_MESSAGE = {
+  email: "This email is already registered with another account.",
+  mobile: "This mobile number is already registered with another account.",
+};
+
 const CONNECT_SELLER_ROLE = "buyer_owner_tenant";
 
 function isOtpValid(record, otp) {
@@ -33,6 +46,24 @@ async function assertEmailAvailable(email) {
   if (existingEmail) {
     throw new AppError("Email is already registered with another mobile number", 409);
   }
+
+  const adminEmail = await repository.findAdminByEmail(email);
+  if (adminEmail) {
+    throw new AppError(RESERVED_CONTACT_MESSAGE.email, 409);
+  }
+}
+
+function assertEmailMatchesUser(user, email) {
+  if (user.email?.trim().toLowerCase() !== email.trim().toLowerCase()) {
+    throw new AppError(EMAIL_MISMATCH_MESSAGE, 400);
+  }
+}
+
+async function assertNotAdminMobile(mobile_number) {
+  const adminMobile = await repository.findAdminByMobile(mobile_number);
+  if (adminMobile) {
+    throw new AppError(RESERVED_CONTACT_MESSAGE.mobile, 409);
+  }
 }
 
 async function assertMobileAvailable(mobile_number) {
@@ -40,6 +71,8 @@ async function assertMobileAvailable(mobile_number) {
   if (existingMobile) {
     throw new AppError("Mobile number is already registered", 409);
   }
+
+  await assertNotAdminMobile(mobile_number);
 }
 
 async function signup({
@@ -70,31 +103,49 @@ async function signup({
   });
 }
 
-async function issueOtp(mobile_number) {
+async function deliverOtpByEmail({ email, name, otpCode }) {
+  try {
+    await sendOtpEmail({ to: email, name, otpCode });
+  } catch (error) {
+    console.error("User OTP email failed:", error);
+    throw new AppError(OTP_SEND_FAILED_MESSAGE, 502);
+  }
+
+  return {
+    message: OTP_SENT_MESSAGE,
+    otp_expires_in: OTP_EXPIRY_SECONDS,
+    email,
+  };
+}
+
+async function issueOtp(user) {
   const otpCode = generateOtp();
   const otpExpiresAt = getOtpExpiry();
-  await repository.setOtp(mobile_number, otpCode, otpExpiresAt);
+  await repository.setOtp(user.mobile_number, otpCode, otpExpiresAt);
 
-  return { message: "OTP sent successfully.", ...buildOtpDelivery(otpCode) };
+  return deliverOtpByEmail({ email: user.email, name: user.name, otpCode });
 }
 
 async function login({ mobile_number }) {
   const user = await repository.findUserByMobile(mobile_number);
 
   if (!user) {
+    await assertNotAdminMobile(mobile_number);
     throw new AppError(NOT_REGISTERED_MESSAGE, 404);
   }
 
-  return issueOtp(mobile_number);
+  return issueOtp(user);
 }
 
 async function connectSeller({ name, email, mobile_number, agreed_to_terms }) {
-  const existingMobile = await repository.findUserByMobile(mobile_number);
+  const existingUser = await repository.findUserByMobile(mobile_number);
 
-  if (existingMobile) {
-    return issueOtp(mobile_number);
+  if (existingUser) {
+    assertEmailMatchesUser(existingUser, email);
+    return issueOtp(existingUser);
   }
 
+  await assertNotAdminMobile(mobile_number);
   await assertEmailAvailable(email);
 
   const otpCode = generateOtp();
@@ -109,7 +160,7 @@ async function connectSeller({ name, email, mobile_number, agreed_to_terms }) {
     otpExpiresAt,
   });
 
-  return { message: "OTP sent successfully.", ...buildOtpDelivery(otpCode) };
+  return deliverOtpByEmail({ email, name, otpCode });
 }
 
 async function verifyPendingRegistration({ mobile_number, otp }) {
@@ -193,7 +244,7 @@ async function sendOtp({ mobile_number }) {
 
   if (existingUser) {
     assertResendAllowed(getUserOtpSentAt(existingUser));
-    const result = await issueOtp(mobile_number);
+    const result = await issueOtp({ ...existingUser, mobile_number });
 
     return { ...result, is_registered: true };
   }

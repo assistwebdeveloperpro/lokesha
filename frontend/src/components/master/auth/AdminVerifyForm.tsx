@@ -1,6 +1,7 @@
 "use client";
 
-import { RefreshCw } from "lucide-react";
+import { Loader2, RefreshCw } from "lucide-react";
+import LoadingLabel from "@/components/shared/ui/LoadingLabel";
 import { useRouter } from "next/navigation";
 import { useCallback, useEffect, useRef, useState } from "react";
 import AuthFormBackLink from "@/components/shared/auth/AuthFormBackLink";
@@ -19,6 +20,7 @@ const OTP_LENGTH = 4;
 
 type AdminVerifyFormProps = {
   mobile: string;
+  email: string;
   resendSeconds: number;
   onBack: () => void;
   onResend: () => Promise<number>;
@@ -32,6 +34,7 @@ function formatTimer(seconds: number) {
 
 export default function AdminVerifyForm({
   mobile,
+  email,
   resendSeconds,
   onBack,
   onResend,
@@ -142,7 +145,7 @@ export default function AdminVerifyForm({
         description={
           <>
             Enter the 4-digit code sent to{" "}
-            <span className="font-semibold text-slate-800">{mobile}</span>.
+            <span className="font-semibold text-slate-800">{email || "your registered email"}</span>.
           </>
         }
       />
@@ -176,7 +179,9 @@ export default function AdminVerifyForm({
         </div>
 
         <button type="submit" disabled={isSubmitting} className={authFormSubmitClassName}>
-          {isSubmitting ? "Verifying..." : "Continue"}
+          <LoadingLabel isLoading={isSubmitting} loadingText="Verifying...">
+            Continue
+          </LoadingLabel>
         </button>
 
         <p className="rounded-lg bg-slate-50 px-3 py-2.5 text-center text-sm leading-relaxed text-slate-600">
@@ -203,7 +208,11 @@ export default function AdminVerifyForm({
                   : "cursor-not-allowed text-slate-300"
               }`}
             >
-              <RefreshCw className="h-4 w-4" aria-hidden />
+              {isResending ? (
+                <Loader2 className="h-4 w-4 animate-spin" aria-hidden />
+              ) : (
+                <RefreshCw className="h-4 w-4" aria-hidden />
+              )}
               {isResending ? "Resending..." : "Resend Code"}
             </button>
           </div>

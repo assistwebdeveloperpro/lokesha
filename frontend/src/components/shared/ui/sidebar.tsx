@@ -345,11 +345,11 @@ export function SidebarMenuButton({
 }) {
   const { open } = useSidebar();
   const classes = cn(
-    "group flex w-full items-center gap-3 rounded-xl px-2 py-2.5 text-left text-sm font-medium transition hover:cursor-pointer",
+    "group flex items-center rounded-xl text-left text-sm font-medium transition hover:cursor-pointer",
+    open ? "w-full gap-3 px-2 py-2.5" : "mx-auto size-10 justify-center",
     isActive
       ? "bg-navy-sidebar-active text-white"
       : "text-slate-200 hover:bg-white/10 hover:text-white",
-    !open && "mx-auto h-10 w-10 justify-center gap-0 px-0 py-0",
     className
   );
 

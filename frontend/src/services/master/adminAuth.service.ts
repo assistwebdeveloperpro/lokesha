@@ -7,7 +7,7 @@ export type AdminLoginPayload = {
 export type AdminLoginResponse = {
   message: string;
   otp_expires_in: number;
-  otp?: string;
+  email?: string;
 };
 
 export type AdminVerifyOtpPayload = {

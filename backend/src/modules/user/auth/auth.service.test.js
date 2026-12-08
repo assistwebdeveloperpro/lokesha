@@ -1,10 +1,15 @@
 process.env.JWT_SECRET = "test-secret";
 
 jest.mock("./auth.repository");
+jest.mock("../../../utils/otp-email", () => ({
+  ...jest.requireActual("../../../utils/otp-email"),
+  sendOtpEmail: jest.fn().mockResolvedValue(undefined),
+}));
 
 const jwt = require("jsonwebtoken");
 const repository = require("./auth.repository");
 const service = require("./auth.service");
+const { OTP_SENT_MESSAGE } = require("../../../utils/otp-email");
 
 const TRX = Symbol("trx");
 
@@ -62,7 +67,12 @@ describe("login", () => {
   });
 
   it("stores a 4 digit otp with an expiry for a known user", async () => {
-    repository.findUserByMobile.mockResolvedValue({ id: 1 });
+    repository.findUserByMobile.mockResolvedValue({
+      id: 1,
+      name: "Asha Rao",
+      email: "asha@example.com",
+      mobile_number: "9876543210",
+    });
 
     const result = await service.login({ mobile_number: "9876543210" });
 
@@ -71,9 +81,9 @@ describe("login", () => {
     expect(otp).toMatch(/^\d{4}$/);
     expect(expiresAt.getTime()).toBeGreaterThan(Date.now());
     expect(result).toEqual({
-      message: "OTP sent successfully.",
+      message: OTP_SENT_MESSAGE,
       otp_expires_in: expect.any(Number),
-      otp,
+      email: "asha@example.com",
     });
   });
 });
@@ -146,12 +156,19 @@ describe("connectSeller", () => {
   });
 
   it("sends an otp to an existing user without a pending registration", async () => {
-    repository.findUserByMobile.mockResolvedValue({ id: 1 });
+    repository.findUserByMobile.mockResolvedValue({ id: 1, email: "ASHA@example.com" });
 
     await service.connectSeller(input);
 
     expect(repository.setOtp).toHaveBeenCalled();
     expect(repository.upsertPendingRegistration).not.toHaveBeenCalled();
+  });
+
+  it("rejects an existing mobile with a different email and sends no otp", async () => {
+    repository.findUserByMobile.mockResolvedValue({ id: 1, email: "other@example.com" });
+
+    await expect(service.connectSeller(input)).rejects.toMatchObject({ statusCode: 400 });
+    expect(repository.setOtp).not.toHaveBeenCalled();
   });
 });
 

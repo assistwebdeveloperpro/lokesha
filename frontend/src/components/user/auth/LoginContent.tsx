@@ -1,6 +1,7 @@
 "use client";
 
 import Link from "next/link";
+import { Loader2 } from "lucide-react";
 import { useRef, useState } from "react";
 import FloatingInput from "@/components/shared/FloatingInput";
 import {
@@ -17,16 +18,18 @@ import VerifyForm from "./VerifyForm";
 import { validateWithSchema } from "@/lib/validation/joi";
 import { loginSchema } from "@/lib/validation/schemas/auth.schema";
 import { login } from "@/services/shared/auth.service";
+import { ApiError } from "@/services/apiClient";
 import { useToast } from "@/components/shared/ui/ToastProvider";
 
 export default function LoginContent() {
-  const { showToast, showOtpToast } = useToast();
+  const { showToast } = useToast();
   const mathCaptchaRef = useRef<MathCaptchaHandle>(null);
   const [step, setStep] = useState<"login" | "verify">("login");
   const [mobile, setMobile] = useState("");
   const [mathAnswer, setMathAnswer] = useState("");
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [otpExpiresIn, setOtpExpiresIn] = useState(300);
+  const [maskedEmail, setMaskedEmail] = useState("");
   const [errors, setErrors] = useState<{
     mobile?: string;
     mathAnswer?: string;
@@ -35,8 +38,8 @@ export default function LoginContent() {
   const requestOtp = async (mobileDigits: string) => {
     const response = await login({ mobile_number: mobileDigits });
     setOtpExpiresIn(response.otp_expires_in);
-    showToast("OTP sent successfully.");
-    if (response.otp) showOtpToast(response.otp);
+    setMaskedEmail(response.email ?? "");
+    showToast(response.message);
     return response.otp_expires_in;
   };
 
@@ -68,9 +71,9 @@ export default function LoginContent() {
     try {
       await requestOtp(mobileDigits);
       setStep("verify");
-    } catch {
+    } catch (error) {
       showToast(
-        "This mobile number isn't registered with us yet. Please sign up first.",
+        error instanceof ApiError ? error.message : "Unable to send the verification code. Please try again.",
         "error",
       );
     } finally {
@@ -124,9 +127,16 @@ export default function LoginContent() {
                     <button
                       type="submit"
                       disabled={isSubmitting}
-                      className={authFormSubmitClassName}
+                      className={`${authFormSubmitClassName} inline-flex items-center justify-center gap-2`}
                     >
-                      {isSubmitting ? "Please wait..." : "Next"}
+                      {isSubmitting ? (
+                        <>
+                          <Loader2 className="h-4 w-4 animate-spin" aria-hidden />
+                          Logging in...
+                        </>
+                      ) : (
+                        "Next"
+                      )}
                     </button>
 
                     <div className="text-right">
@@ -142,6 +152,7 @@ export default function LoginContent() {
               ) : (
                 <VerifyForm
                   mobile={mobile}
+                  email={maskedEmail}
                   resendSeconds={otpExpiresIn}
                   onBack={() => setStep("login")}
                   onResend={() => requestOtp(mobile.replace(/\D/g, ""))}

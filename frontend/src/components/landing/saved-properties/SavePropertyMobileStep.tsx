@@ -48,7 +48,7 @@ export function SavePropertyMobileStep({
       </div>
       <button type="submit" disabled={isSubmitting} className={savePropertySubmitClassName}>
         {isSubmitting ? <Loader2 className="h-4 w-4 animate-spin" aria-hidden /> : null}
-        {isSubmitting ? "Sending OTP..." : "Send OTP"}
+        {isSubmitting ? "Please wait..." : "Continue"}
       </button>
     </form>
   );

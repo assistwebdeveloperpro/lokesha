@@ -1,4 +1,4 @@
-import { ArrowLeft } from "lucide-react";
+import { ArrowLeft, Loader2 } from "lucide-react";
 import type { ReactNode } from "react";
 import {
   POST_PROPERTY_BACK_BTN,
@@ -20,6 +20,7 @@ type PostPropertyStepCardProps = {
   secondaryActionLabel?: string;
   onSecondaryAction?: () => void;
   isActionDisabled?: boolean;
+  isActionLoading?: boolean;
   actionClassName?: string;
   actionSlot?: ReactNode;
   children: ReactNode;
@@ -34,6 +35,7 @@ export default function PostPropertyStepCard({
   secondaryActionLabel,
   onSecondaryAction,
   isActionDisabled = false,
+  isActionLoading = false,
   actionClassName,
   actionSlot,
   children,
@@ -88,6 +90,9 @@ export default function PostPropertyStepCard({
                 `post-property-review-nav ${POST_PROPERTY_PRIMARY_BTN} disabled:cursor-not-allowed disabled:opacity-60`
               }
             >
+              {isActionLoading ? (
+                <Loader2 className="mr-2 h-4 w-4 animate-spin" aria-hidden />
+              ) : null}
               {actionLabel}
             </button>
           )}

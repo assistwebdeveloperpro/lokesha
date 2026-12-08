@@ -18,6 +18,7 @@ export type SavePropertyRegisterValues = {
 type SavePropertyRegisterStepProps = {
   isSubmitting: boolean;
   onSubmit: (values: SavePropertyRegisterValues) => void;
+  onBack: () => void;
 };
 
 function validate({ name, email, agreed }: SavePropertyRegisterValues) {
@@ -27,7 +28,7 @@ function validate({ name, email, agreed }: SavePropertyRegisterValues) {
   return null;
 }
 
-export function SavePropertyRegisterStep({ isSubmitting, onSubmit }: SavePropertyRegisterStepProps) {
+export function SavePropertyRegisterStep({ isSubmitting, onSubmit, onBack }: SavePropertyRegisterStepProps) {
   const { showToast } = useToast();
   const [values, setValues] = useState<SavePropertyRegisterValues>({ name: "", email: "", agreed: false });
 
@@ -89,7 +90,14 @@ export function SavePropertyRegisterStep({ isSubmitting, onSubmit }: SavePropert
       </label>
       <button type="submit" disabled={isSubmitting} className={savePropertySubmitClassName}>
         {isSubmitting ? <Loader2 className="h-4 w-4 animate-spin" aria-hidden /> : null}
-        {isSubmitting ? "Submitting..." : "Submit"}
+        {isSubmitting ? "Sending OTP..." : "Send OTP"}
+      </button>
+      <button
+        type="button"
+        onClick={onBack}
+        className="w-full cursor-pointer text-center text-sm font-medium text-slate-600 underline decoration-slate-400 underline-offset-4 transition hover:text-navy-blue hover:decoration-navy-blue"
+      >
+        Change phone number
       </button>
     </form>
   );
