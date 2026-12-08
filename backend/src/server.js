@@ -28,6 +28,7 @@ const propertySearchRoutes = require("./modules/landing/property-search/property
 const propertyRequirementRoutes = require("./modules/landing/property-requirement/property-requirement.routes");
 const leadsRoutes = require("./modules/master/dashboard/leads/leads.routes");
 const brochureDownloadsRoutes = require("./modules/master/dashboard/brochure-downloads/brochure-downloads.routes");
+const adminPropertyRequirementsRoutes = require("./modules/master/dashboard/property-requirements/property-requirements.routes");
 const subscriptionPackagesRoutes =require("./modules/master/dashboard/subscription-packages/subscription-packages.routes");
 const propertyContactRoutes =require("./modules/landing/property-contact/property-contact.routes");
 const propertyBrochureRoutes = require("./modules/landing/property-brochure/property-brochure.routes");
@@ -133,6 +134,7 @@ app.use("/api/master/property-review", propertyReviewRoutes);
 app.use("/api/master/notifications", adminNotificationsRoutes);
 app.use("/api/master/leads", leadsRoutes);
 app.use("/api/master/brochure-downloads", brochureDownloadsRoutes);
+app.use("/api/master/property-requirements", adminPropertyRequirementsRoutes);
 app.use("/api/master/limelight-projects", adminLimelightProjectsRoutes);
 app.use("/api/master/featured-projects", adminFeaturedProjectsRoutes);
 app.use("/api/master/iconic-projects", adminIconicProjectsRoutes);

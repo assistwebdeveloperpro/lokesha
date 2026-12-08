@@ -46,7 +46,7 @@ export default function ManagePropertiesFilterPanel({
   return (
     <form
       onSubmit={handleSubmit}
-      className="mt-5 overflow-hidden rounded-2xl border border-slate-200/80 bg-linear-to-br from-white via-slate-50/80 to-sky-50/40 p-4 shadow-[0_1px_3px_rgba(15,23,42,.06),0_8px_24px_rgba(15,23,42,.04)] sm:p-5"
+      className="mt-5 overflow-hidden rounded-2xl border border-slate-200/80 bg-linear-to-br from-white via-slate-50/80 to-sky-50/40 p-4 shadow-[0_1px_3px_rgba(15,23,42,.06),0_8px_24px_rgba(15,23,42,.04)] sm:p-5 [&_label]:text-[13px] [&_label]:font-semibold sm:[&_label]:text-[15px]"
     >
       <div className="mb-4 flex items-center gap-2.5">
         <span className="bg-linear-to-r-navy-blue flex h-9 w-9 shrink-0 items-center justify-center rounded-xl text-white shadow-md">

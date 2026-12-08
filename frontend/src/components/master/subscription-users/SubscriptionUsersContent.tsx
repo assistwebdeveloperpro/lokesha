@@ -24,7 +24,7 @@ export default function SubscriptionUsersContent() {
           </span>
           <div>
             <h1 className="font-display text-lg font-bold text-slate-800 lg:text-xl">User Subscriptions</h1>
-            <p className="text-sm text-slate-500">Listings, validity and payments of every user</p>
+            <p className="text-xs text-slate-500 sm:text-sm">Listings, validity and payments of every user</p>
           </div>
         </div>
         {!isLoading && !error ? (

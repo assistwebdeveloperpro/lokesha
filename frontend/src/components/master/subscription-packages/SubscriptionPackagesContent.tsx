@@ -24,7 +24,7 @@ export default function SubscriptionPackagesContent() {
             <Package className="h-5 w-5" strokeWidth={1.75} aria-hidden />
           </span>
           <div className="min-w-0">
-            <h1 className="font-display text-base font-bold text-slate-800 sm:text-lg lg:text-xl">Subscription Packages</h1>
+            <h1 className="font-display text-lg font-bold text-slate-800 lg:text-xl">Subscription Packages</h1>
             <p className="text-xs text-slate-500 sm:text-sm">Manage the subscription packages offered to users</p>
           </div>
         </div>

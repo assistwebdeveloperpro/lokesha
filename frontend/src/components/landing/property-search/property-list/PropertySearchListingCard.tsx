@@ -21,6 +21,9 @@ type PropertySearchListingCardProps = {
 const postedByLabel = (postedBy: PublicSearchListing["postedBy"]) =>
   postedBy === "owner" ? "Owner" : postedBy === "dealer" ? "Dealer" : "Builder";
 
+const listerInitial = (name: string | null | undefined) =>
+  name?.trim().charAt(0).toUpperCase() || "P";
+
 function bedroomLabel(bedrooms: number[]) {
   if (bedrooms.length === 0) return null;
   const unique = [...new Set(bedrooms)].sort((a, b) => a - b);
@@ -148,17 +151,15 @@ export function PropertySearchListingCard({
           <div className="mt-auto w-full min-w-0 pt-4">
           <div className="flex w-full min-w-0 flex-wrap items-center gap-3 border-t border-slate-200 pt-4">
             <div className="flex min-w-0 max-w-full items-center gap-2">
-              <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl border border-slate-200 bg-slate-50 text-slate-500">
-                <Building2 className="h-4 w-4" aria-hidden />
+              <span
+                aria-hidden
+                className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full border border-slate-200 bg-white text-sm font-bold text-navy-blue"
+              >
+                {listerInitial(listing.listerName)}
               </span>
-              <div className="min-w-0">
-                <p className="truncate text-sm font-semibold text-slate-800">
-                  {listing.listerName ?? "Private listing"}
-                </p>
-                <p className="text-xs text-slate-500">
-                  {listing.locality}, {listing.city}
-                </p>
-              </div>
+              <p className="min-w-0 truncate text-sm font-semibold text-slate-800">
+                {listing.listerName ?? "Private listing"}
+              </p>
             </div>
 
             <div className="ml-auto flex w-full min-w-0 flex-wrap items-center gap-2 sm:w-auto sm:justify-end">

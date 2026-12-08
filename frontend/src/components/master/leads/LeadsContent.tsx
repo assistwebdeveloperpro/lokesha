@@ -40,8 +40,8 @@ export default function LeadsContent({ highlightLeadId = null }: LeadsContentPro
             <Users className="h-5 w-5" strokeWidth={1.75} aria-hidden />
           </span>
           <div>
-            <h1 className="font-display text-xl font-bold text-slate-800">Leads</h1>
-            <p className="text-sm text-slate-500">Enquiries received on property listings</p>
+            <h1 className="font-display text-lg font-bold text-slate-800 sm:text-xl">Leads</h1>
+            <p className="text-xs text-slate-500 sm:text-sm">Enquiries received on property listings</p>
           </div>
         </div>
         {!isLoading && !error ? (

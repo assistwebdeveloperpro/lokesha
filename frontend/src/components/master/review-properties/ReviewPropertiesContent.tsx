@@ -57,7 +57,7 @@ export default function ReviewPropertiesContent() {
       <header>
         <h1 className="font-display text-lg font-bold text-slate-800 lg:text-xl">Review Properties</h1>
         {!isLoading && !error ? (
-          <p className="mt-1 text-sm text-slate-500">
+          <p className="mt-1 text-xs text-slate-500 sm:text-sm">
             {total} {total === 1 ? "property" : "properties"}
           </p>
         ) : null}

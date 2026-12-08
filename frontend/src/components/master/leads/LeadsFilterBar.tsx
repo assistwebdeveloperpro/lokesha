@@ -1,7 +1,7 @@
 "use client";
 
 import { Filter, Search, X } from "lucide-react";
-import { useEffect, useState } from "react";
+import { useEffect, useState, type CSSProperties } from "react";
 import CustomDropdown, { type DropdownOption } from "@/components/shared/CustomDropdown";
 import { getDropdownFilterStyle } from "@/components/shared/ui/filterWidth";
 import {
@@ -64,14 +64,14 @@ export default function LeadsFilterBar({ applied, onApply }: LeadsFilterBarProps
   };
 
   return (
-    <div className="mt-6 overflow-hidden rounded-2xl border border-slate-200/80 bg-linear-to-br from-white via-slate-50/80 to-sky-50/40 p-5 shadow-[0_1px_3px_rgba(15,23,42,.06),0_8px_24px_rgba(15,23,42,.04)]">
+    <div className="mt-4 overflow-hidden rounded-2xl [&_label]:text-[13px] [&_label]:font-semibold sm:[&_label]:text-[15px] sm:mt-6 border border-slate-200/80 bg-linear-to-br from-white via-slate-50/80 to-sky-50/40 p-5 shadow-[0_1px_3px_rgba(15,23,42,.06),0_8px_24px_rgba(15,23,42,.04)]">
       <div className="mb-4 flex items-center gap-2.5">
         <span className="bg-linear-to-r-navy-blue flex h-9 w-9 shrink-0 items-center justify-center rounded-xl text-white shadow-md">
           <Filter className="h-4 w-4" aria-hidden />
         </span>
         <div>
-          <h2 className="font-display text-lg font-bold text-slate-900">Filters</h2>
-          <p className="text-sm text-slate-500">Narrow leads by status, phone, property, or listing type</p>
+          <h2 className="font-display text-base font-bold text-slate-900 sm:text-lg">Filters</h2>
+          <p className="text-xs text-slate-500 sm:text-sm">Narrow leads by status, phone, property, or listing type</p>
         </div>
       </div>
 
@@ -103,11 +103,14 @@ export default function LeadsFilterBar({ applied, onApply }: LeadsFilterBarProps
         {SELECT_FILTERS.map(({ key, label, options, compact }) => (
           <div
             key={key}
-            className="min-w-0"
+            className="w-full min-w-0 sm:w-(--filter-width) sm:max-w-full"
             style={
-              compact
-                ? getDropdownFilterStyle(label, options, COMPACT_CHROME, COMPACT_CHAR_WIDTH)
-                : getDropdownFilterStyle(label, options)
+              {
+                "--filter-width": (compact
+                  ? getDropdownFilterStyle(label, options, COMPACT_CHROME, COMPACT_CHAR_WIDTH)
+                  : getDropdownFilterStyle(label, options)
+                ).width,
+              } as CSSProperties
             }
           >
             <CustomDropdown

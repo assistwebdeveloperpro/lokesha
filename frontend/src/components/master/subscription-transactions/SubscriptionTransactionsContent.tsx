@@ -26,7 +26,7 @@ export default function SubscriptionTransactionsContent() {
           </span>
           <div>
             <h1 className="font-display text-lg font-bold text-slate-800 lg:text-xl">Subscription Transactions</h1>
-            <p className="text-sm text-slate-500">Every Standard package purchase, with its payment status</p>
+            <p className="text-xs text-slate-500 sm:text-sm">Every Standard package purchase, with its payment status</p>
           </div>
         </div>
         {!isLoading && !error ? (

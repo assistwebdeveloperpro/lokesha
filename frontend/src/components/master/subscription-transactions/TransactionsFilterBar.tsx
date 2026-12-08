@@ -1,7 +1,7 @@
 "use client";
 
 import { Download, Loader2, RotateCcw, Search } from "lucide-react";
-import { useState, type FormEvent } from "react";
+import { useState, type CSSProperties, type FormEvent } from "react";
 import CustomDropdown from "@/components/shared/CustomDropdown";
 import { getDropdownFilterStyle } from "@/components/shared/ui/filterWidth";
 import {
@@ -42,7 +42,7 @@ export default function TransactionsFilterBar({ applied, isLoading, isExporting,
   };
 
   return (
-    <form onSubmit={handleSubmit} className="mt-6 rounded-2xl border border-slate-200/90 bg-white p-4 shadow-sm sm:p-5">
+    <form onSubmit={handleSubmit} className="mt-6 rounded-2xl border border-slate-200/90 bg-white p-4 shadow-sm sm:p-5 [&_label]:text-[13px] [&_label]:font-semibold sm:[&_label]:text-[15px]">
       <div className="flex flex-wrap items-end gap-4">
         <div className="min-w-0 w-full sm:w-auto sm:min-w-72 sm:flex-1">
           <label htmlFor="transactions-search" className="mb-1.5 block text-sm font-medium text-slate-700">
@@ -62,7 +62,10 @@ export default function TransactionsFilterBar({ applied, isLoading, isExporting,
           </div>
         </div>
 
-        <div className="min-w-0" style={getDropdownFilterStyle("Status", STATUS_FILTER_OPTIONS)}>
+        <div
+          className="w-full min-w-0 sm:w-(--filter-width) sm:max-w-full"
+          style={{ "--filter-width": getDropdownFilterStyle("Status", STATUS_FILTER_OPTIONS).width } as CSSProperties}
+        >
           <CustomDropdown
             id="transactions-status"
             label="Status"

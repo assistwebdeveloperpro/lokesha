@@ -19,8 +19,8 @@ export default function BrochureDownloadsContent() {
             <FileDown className="h-5 w-5" strokeWidth={1.75} aria-hidden />
           </span>
           <div>
-            <h1 className="font-display text-xl font-bold text-slate-800">Brochure Downloads</h1>
-            <p className="text-sm text-slate-500">Manage and track users who have downloaded property brochures.</p>
+            <h1 className="font-display text-lg font-bold text-slate-800 sm:text-xl">Brochure Downloads</h1>
+            <p className="text-xs text-slate-500 sm:text-sm">Manage and track users who have downloaded property brochures.</p>
           </div>
         </div>
         {!isLoading && !error ? (

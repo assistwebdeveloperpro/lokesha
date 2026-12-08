@@ -82,7 +82,7 @@ export default function LimelightFilterPanel({
   return (
     <form
       onSubmit={handleSubmit}
-      className="overflow-hidden rounded-2xl border border-slate-200/80 bg-linear-to-br from-white via-slate-50/80 to-sky-50/40 p-3.5 shadow-[0_1px_3px_rgba(15,23,42,.06),0_8px_24px_rgba(15,23,42,.04)] min-[420px]:p-4 sm:p-6"
+      className="overflow-hidden rounded-2xl border border-slate-200/80 bg-linear-to-br from-white via-slate-50/80 to-sky-50/40 p-3.5 shadow-[0_1px_3px_rgba(15,23,42,.06),0_8px_24px_rgba(15,23,42,.04)] min-[420px]:p-4 sm:p-6 [&_label]:text-[13px] [&_label]:font-semibold sm:[&_label]:text-[15px]"
     >
       <div className="mb-4 flex items-center gap-3 border-b border-slate-200/70 pb-4 sm:mb-5 sm:border-b-0 sm:pb-0">
         <span className="bg-linear-to-r-navy-blue flex h-10 w-10 shrink-0 items-center justify-center rounded-xl text-white shadow-md sm:h-9 sm:w-9">
