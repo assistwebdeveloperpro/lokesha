@@ -615,8 +615,15 @@ function buildUnitRows(dto: PublicPropertyDetails): Pick<PropertyDetailsUnitView
     };
   }
 
+  const subType = subTypeLabel(listing.propertyType, listing.propertySubType);
+  const configuration =
+    listing.propertyType === "residential"
+      ? formatPropertyConfigurationLabel(listing.bedrooms.map((bhk) => `${bhk} BHK ${subType}`))
+      : null;
+
   const propertyDetailRows = toRows([
     ["Property Transaction", transaction ? `${humanize(transaction)} Property` : null],
+    ["Configuration", configuration],
     ["Furnishing Status", humanize(a.furnishingStatus as string | null)],
     ["Bedrooms", toNumber(a.bedrooms)?.toString() ?? null],
     ["Bathrooms", toNumber(a.bathrooms)?.toString() ?? null],

@@ -3,6 +3,8 @@
 import { MapPin } from "lucide-react";
 import { useState } from "react";
 
+import { PropertyDetailsDescription } from "./PropertyDetailsDescription";
+
 type PropertyDetailsAboutTabsProps = {
   title: string;
   address: string;
@@ -47,7 +49,7 @@ export function PropertyDetailsAboutTabs({
       </div>
 
       {tab === "description" ? (
-        <p className="text-sm leading-relaxed text-slate-600 sm:text-base">{description}</p>
+        <PropertyDetailsDescription description={description} />
       ) : (
         <div className="flex items-start gap-2 rounded-lg border border-slate-100 bg-slate-50/70 p-3">
           <MapPin className="mt-0.5 h-4 w-4 shrink-0 text-sky-600" aria-hidden />

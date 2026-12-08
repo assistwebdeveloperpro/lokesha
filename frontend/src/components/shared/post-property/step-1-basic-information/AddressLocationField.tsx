@@ -240,7 +240,7 @@ export default function AddressLocationField({
           <textarea
             id="propertyDescription"
             value={values.propertyDescription}
-            rows={2}
+            rows={5}
             readOnly={readOnly}
             aria-invalid={Boolean(errors.propertyDescription)}
             placeholder="Describe your property, highlights, and nearby amenities"
