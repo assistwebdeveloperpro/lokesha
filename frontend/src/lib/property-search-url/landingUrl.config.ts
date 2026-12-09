@@ -7,6 +7,7 @@ export const LANDING_CATEGORY_SLUGS = {
   commercial: "commercial-real-estate",
   "pg-co-living": "pg-co-living",
   "plot-land": "plot-land",
+  all: "all-real-estate",
 } as const;
 
 export type LandingCategory = keyof typeof LANDING_CATEGORY_SLUGS;

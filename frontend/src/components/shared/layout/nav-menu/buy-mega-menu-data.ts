@@ -5,7 +5,8 @@ import { buildSearchUrl } from "@/lib/property-search-url/buildSearchUrl";
 import { normalizeSearchCriteria } from "@/lib/property-search-url/normalizeSearchCriteria";
 import { LANDING_CATEGORY_SLUGS } from "@/lib/property-search-url/landingUrl.config";
 import type { PropertySearchCriteria } from "@/lib/property-search-url/searchUrl.types";
-import { NEW_PROJECTS_HREF } from "@/components/landing/home/hero-banner/heroBanner.shared";
+import { toUrlSegment } from "@/lib/property-search-url/slug";
+import { NEW_PROJECTS_HREF, PROPERTY_TYPES } from "@/components/landing/home/hero-banner/heroBanner.shared";
 
 export type MegaMenuLink = {
   label: string;
@@ -24,6 +25,9 @@ const BUDGET_HOMES_RANGE = { min: 5 * RUPEES_PER_LAC, max: 50 * RUPEES_PER_LAC }
 const PREMIUM_HOMES_MIN = 1.5 * RUPEES_PER_CRORE;
 
 const RESIDENTIAL_BUDGET_TYPES = ["flat-apartment", "bungalow-villa"];
+
+// Every sub type of residential, commercial, plot and land
+export const ALL_PROPERTY_TYPES = PROPERTY_TYPES.all.map(toUrlSegment);
 const PLOT_TYPES = ["residential-plot", "industrial-plot", "commercial-plot"];
 
 type BuyCriteria = Partial<
@@ -61,7 +65,11 @@ export function buildBuyMegaMenuColumns(city: string): MegaMenuColumn[] {
         },
         {
           label: "Owner Properties",
-          href: buildBuyUrl(city, { postedBy: ["buyer_owner_tenant"] }),
+          href: buildBuyUrl(city, {
+            category: "all",
+            propertyTypes: ALL_PROPERTY_TYPES,
+            postedBy: ["buyer_owner_tenant"],
+          }),
         },
         {
           label: "Budget Homes",

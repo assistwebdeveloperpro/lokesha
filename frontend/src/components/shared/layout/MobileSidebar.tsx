@@ -14,7 +14,8 @@ import {
   LOGGED_IN_PROFILE_LINK,
   MAIN_NAV_ITEMS,
 } from "./header-data";
-import MobileBuyMenu from "./nav-menu/MobileBuyMenu";
+import MobileNavMenu from "./nav-menu/MobileNavMenu";
+import { NAV_MEGA_MENU_BUILDERS } from "./nav-menu/nav-mega-menus";
 
 type MobileSidebarProps = {
   open: boolean;
@@ -217,8 +218,12 @@ export default function MobileSidebar({
 
             {MAIN_NAV_ITEMS.map((item) => (
               <li key={item.label} className="border-b border-slate-100">
-                {item.label === "Buy" ? (
-                  <MobileBuyMenu label={item.label} onNavigate={onClose} />
+                {NAV_MEGA_MENU_BUILDERS[item.label] ? (
+                  <MobileNavMenu
+                    label={item.label}
+                    buildColumns={NAV_MEGA_MENU_BUILDERS[item.label]}
+                    onNavigate={onClose}
+                  />
                 ) : (
                   <Link
                     href={item.href}

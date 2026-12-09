@@ -19,25 +19,25 @@ describe("getCanonicalSearchRedirect", () => {
 
   it("redirects renamed keys and unknown keys to the canonical url", () => {
     expect(redirect({ propertyType: "penthouse", utm: "x" })).toBe(
-      "/properties/buy-penthouse-in-ahmedabad?bedroom=&proptype=penthouse",
+      "/properties/buy-penthouse-in-ahmedabad?proptype=penthouse",
     );
   });
 
   it("drops the legacy city-name param, since the city is in the path", () => {
     expect(redirect({ "city-name": "pune" })).toBe(
-      "/properties/buy-flats-in-ahmedabad?bedroom=",
+      "/properties/buy-flats-in-ahmedabad",
     );
   });
 
   it("redirects uppercase values to lowercase", () => {
     expect(redirect({ locality: "Bopal" })).toBe(
-      "/properties/buy-flats-in-ahmedabad?bedroom=&locality=bopal",
+      "/properties/buy-flats-in-ahmedabad?locality=bopal",
     );
   });
 
   it("redirects a non-canonical path casing", () => {
     expect(redirect({ bedroom: "" }, "Buy-Flats-In-Navi-Mumbai")).toBe(
-      "/properties/buy-flats-in-navi-mumbai?bedroom=",
+      "/properties/buy-flats-in-navi-mumbai",
     );
   });
 
@@ -46,7 +46,7 @@ describe("getCanonicalSearchRedirect", () => {
 
     expect(redirect(params, "buy-flats-bungalows-in-ahmedabad")).toBeNull();
     expect(redirect(params)).toBe(
-      "/properties/buy-flats-bungalows-in-ahmedabad?bedroom=&proptype=flat-apartment,bungalow-villa",
+      "/properties/buy-flats-bungalows-in-ahmedabad?proptype=flat-apartment,bungalow-villa",
     );
   });
 

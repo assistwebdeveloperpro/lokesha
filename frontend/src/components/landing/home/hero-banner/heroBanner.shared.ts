@@ -26,7 +26,7 @@ export const MENU_ITEM_DEFAULT =
   "text-slate-700 hover:cursor-pointer hover:bg-sky-50 hover:text-navy-blue";
 
 export const FILTER_TAB_ACTIVE =
-  "-mb-px border-b-2 border-b-navy-blue text-navy-blue bg-sky-100 font-semibold hover:bg-sky-100";
+  "-mb-px border-b-3 border-b-navy-blue text-navy-blue bg-sky-100 font-semibold hover:bg-sky-100";
 
 export const FILTER_TAB_ACTIVE_FIRST = `${FILTER_TAB_ACTIVE} rounded-tl-2xl`;
 
@@ -58,7 +58,8 @@ export type PropertyCategory =
   | "commercial"
   | "new-projects"
   | "pg-co-living"
-  | "plot-land";
+  | "plot-land"
+  | "all";
 
 export type SearchTagKind = "city" | "locality" | "project" | "builder";
 
@@ -140,7 +141,7 @@ type SearchablePropertyCategory = Exclude<
   "new-projects" | "pg-co-living"
 >;
 
-export const PROPERTY_TYPES: Record<SearchablePropertyCategory, string[]> = {
+const CATEGORY_PROPERTY_TYPES: Record<Exclude<SearchablePropertyCategory, "all">, string[]> = {
   residential: [
     "Flat/Apartment",
     "Bungalow/Villa",
@@ -173,6 +174,12 @@ export const PROPERTY_TYPES: Record<SearchablePropertyCategory, string[]> = {
   ],
 };
 
+// "all" lists the types of every searchable category
+export const PROPERTY_TYPES: Record<SearchablePropertyCategory, string[]> = {
+  ...CATEGORY_PROPERTY_TYPES,
+  all: Object.values(CATEGORY_PROPERTY_TYPES).flat(),
+};
+
 const DEFAULT_PROPERTY_TYPE_SET: Record<
   SearchablePropertyCategory,
   readonly string[]
@@ -186,6 +193,7 @@ const DEFAULT_PROPERTY_TYPE_SET: Record<
     "Residential Land",
     "Commercial Land",
   ],
+  all: [],
 };
 
 export function defaultPropertyTypes(category: PropertyCategory): string[] {
@@ -259,6 +267,8 @@ export function categoryPropertyLabel(category: PropertyCategory): string {
       return "Plots/Lands";
     case "pg-co-living":
       return "PG";
+    case "all":
+      return "All Properties";
     default:
       return "Property";
   }
@@ -276,6 +286,8 @@ export function filterSectionsForCategory(
       return ["budget", "area", "saleType"];
     case "plot-land":
       return ["budget", "area", "saleType"];
+    case "all":
+      return ["budget", "area"];
     default:
       return [];
   }

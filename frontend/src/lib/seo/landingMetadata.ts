@@ -72,6 +72,7 @@ const KEYWORD_TERMS: Record<LandingCategory, string[]> = {
   commercial: ["office space", "shops", "showrooms", "warehouses"],
   "pg-co-living": ["PG", "hostels", "co-living"],
   "plot-land": ["plots", "land"],
+  all: ["flats", "houses", "office space", "plots", "land"],
 };
 
 const ACTION_TERMS: Record<LandingTransaction, string> = {

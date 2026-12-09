@@ -36,7 +36,7 @@ export function TopLocalitiesBanner({ city, onSearch }: TopLocalitiesBannerProps
 
   return (
     <section
-      className="relative z-10 flex min-h-64 w-full flex-col items-center justify-center bg-cover bg-center bg-no-repeat px-3 py-12 sm:min-h-80 sm:px-6"
+      className="relative z-10 flex min-h-72 w-full flex-col items-center justify-center bg-cover bg-position-[center_75%] bg-no-repeat px-3 py-12 sm:min-h-96 sm:px-6"
       style={{ backgroundImage: `url(${getLocalitiesBannerImage(city)})` }}
     >
       <div className="absolute inset-0 bg-slate-900/40" aria-hidden />

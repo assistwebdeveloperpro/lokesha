@@ -61,8 +61,36 @@ const CARD_TYPE_COLUMNS = {
 
 const firstOfGroup = (column, alias) => db.raw(`(array_agg(${column} order by p.listing_number))[1] as ${alias}`);
 
-const PLOT_LAND_COLUMNS = [
-  "property_id",
+// Every column a category spanning several types can filter or show, with its sql type
+const UNION_COLUMN_TYPES = {
+  furnishing_status: "text",
+  carpet_area: "numeric",
+  carpet_area_unit: "text",
+  bedrooms: "smallint",
+  balconies: "smallint",
+  bathrooms: "smallint",
+  lifts: "smallint",
+  cabins: "smallint",
+  washrooms: "smallint",
+  total_floors: "smallint",
+  floor_number: "smallint",
+  age_of_construction: "text",
+  property_transaction: "text",
+  car_parking_count: "smallint",
+  open_sides: "smallint",
+  penthouse_type: "text",
+  road_facing: "text",
+  managed_by: "text",
+  club_membership: "boolean",
+  has_pantry: "boolean",
+  has_cafeteria: "boolean",
+  is_corner_shop: "boolean",
+  any_construction: "boolean",
+  boundary_wall_made: "boolean",
+  corner_plot: "boolean",
+};
+
+const PLOT_LAND_UNION_COLUMNS = [
   "property_transaction",
   "any_construction",
   "boundary_wall_made",
@@ -70,22 +98,46 @@ const PLOT_LAND_COLUMNS = [
   "road_facing",
   "open_sides",
   "managed_by",
-].join(", ");
+];
 
-// Plots and lands share these columns; lands have no club membership
-const plotLandTable = () =>
-  db.raw(
-    `(select ${PLOT_LAND_COLUMNS}, club_membership from plot_properties
-      union all
-      select ${PLOT_LAND_COLUMNS}, false as club_membership from land_properties) as t`
-  );
+// Columns each type table owns; the rest are null in the union. Plots and lands are measured in sq-ft
+const UNION_TABLE_COLUMNS = {
+  residential: {
+    columns: [
+      "furnishing_status", "carpet_area", "carpet_area_unit", "bedrooms", "balconies", "bathrooms", "lifts",
+      "total_floors", "floor_number", "age_of_construction", "property_transaction", "car_parking_count",
+      "open_sides", "penthouse_type", "club_membership",
+    ],
+  },
+  commercial: {
+    columns: [
+      "furnishing_status", "carpet_area", "carpet_area_unit", "bedrooms", "balconies", "bathrooms", "cabins",
+      "washrooms", "total_floors", "floor_number", "age_of_construction", "property_transaction",
+      "car_parking_count", "open_sides", "road_facing", "managed_by", "club_membership", "has_pantry",
+      "has_cafeteria", "is_corner_shop",
+    ],
+  },
+  plot: { columns: [...PLOT_LAND_UNION_COLUMNS, "club_membership"], defaults: { carpet_area_unit: "'sq-ft'" } },
+  land: { columns: PLOT_LAND_UNION_COLUMNS, defaults: { carpet_area_unit: "'sq-ft'" } },
+};
 
-const isPlotLand = (dbTypes) => dbTypes.length > 1;
+function unionSelect(type) {
+  const { columns, defaults = {} } = UNION_TABLE_COLUMNS[type];
+  const expressions = Object.entries(UNION_COLUMN_TYPES).map(([column, sqlType]) => {
+    const source = columns.includes(column) ? column : (defaults[column] ?? "null");
+    return `${source}::${sqlType} as ${column}`;
+  });
+
+  return `select property_id, ${expressions.join(", ")} from ${c.TYPE_TABLES[type]}`;
+}
+
+// A category spanning several types reads them as one table of the shared columns
+const unionTable = (types) => db.raw(`(${types.map(unionSelect).join(" union all ")}) as t`);
 
 // dbTypes is one type or the list of types a category covers
 function baseQuery(dbTypes) {
   const types = [].concat(dbTypes);
-  const typeTable = isPlotLand(types) ? plotLandTable() : `${c.TYPE_TABLES[types[0]]} as t`;
+  const typeTable = types.length > 1 ? unionTable(types) : `${c.TYPE_TABLES[types[0]]} as t`;
 
   return db("properties as p")
     .join(typeTable, "t.property_id", "p.id")
@@ -113,7 +165,7 @@ function filteredQuery(filters, { excludeLocalities = [], excludeIds = [] } = {}
 
 // One row per posted property; every sub type of a group is folded into its row
 function selectCards(query, dbType) {
-  const typeColumns = CARD_TYPE_COLUMNS[dbType];
+  const typeColumns = Object.assign({}, ...[].concat(dbType).map((type) => CARD_TYPE_COLUMNS[type]));
   const areaSql = typeColumns.carpetArea ? `coalesce(${typeColumns.carpetArea}, p.area_sqft)` : "p.area_sqft";
 
   return query
@@ -184,7 +236,7 @@ function selectCards(query, dbType) {
 async function findListings(filters, { limit, offset, ...exclusions }) {
   const query = filteredQuery(filters, exclusions);
 
-  return selectCards(query, c.CATEGORY_DB_TYPES[filters.category][0])
+  return selectCards(query, c.CATEGORY_DB_TYPES[filters.category])
     .orderByRaw(ORDER_BY[filters.sort])
     .orderByRaw(`${GROUP_KEY} desc`)
     .limit(limit)
@@ -227,7 +279,7 @@ async function findCardsByPropertyIds(propertyIds, dbType) {
   const query = baseQuery(dbType).where("p.status", "published").whereRaw(`${GROUP_KEY} in (?)`, [groupIds]);
   whereNotExpired(query);
 
-  return selectCards(query, [].concat(dbType)[0]);
+  return selectCards(query, dbType);
 }
 
 // Cards of exactly the given rows whatever their status, e.g. properties no longer published

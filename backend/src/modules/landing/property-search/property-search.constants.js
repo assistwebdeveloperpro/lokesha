@@ -21,6 +21,7 @@ const CATEGORY_DB_TYPES = {
   plot: ["plot"],
   land: ["land"],
   "plot-land": ["plot", "land"],
+  all: ["residential", "commercial", "plot", "land"],
 };
 
 const TYPE_TABLES = {

@@ -7,10 +7,11 @@ import { useMemo, useState, useSyncExternalStore } from "react";
 import { useHeaderCity } from "@/components/shared/layout/city-selector/useHeaderCity";
 import { SidebarMenuSubCollapsible } from "@/components/shared/ui/sidebar";
 import { cn } from "@/lib/utils";
-import { buildBuyMegaMenuColumns } from "./buy-mega-menu-data";
+import type { BuildMegaMenuColumns } from "./nav-mega-menus";
 
-type MobileBuyMenuProps = {
+type MobileNavMenuProps = {
   label: string;
+  buildColumns: BuildMegaMenuColumns;
   onNavigate: () => void;
 };
 
@@ -38,11 +39,11 @@ function Chevron({ expanded }: { expanded: boolean }) {
   );
 }
 
-export default function MobileBuyMenu({ label, onNavigate }: MobileBuyMenuProps) {
+export default function MobileNavMenu({ label, buildColumns, onNavigate }: MobileNavMenuProps) {
   const [open, setOpen] = useState(false);
   const [openColumn, setOpenColumn] = useState<string | null>(null);
   const city = useHeaderCity();
-  const columns = useMemo(() => buildBuyMegaMenuColumns(city), [city]);
+  const columns = useMemo(() => buildColumns(city), [buildColumns, city]);
 
   // The pathname subscription re-renders on navigation so the url snapshot stays current
   usePathname();

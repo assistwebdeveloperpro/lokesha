@@ -1,4 +1,4 @@
-const DEFAULT_BANNER_IMAGE = "/assets/images/homepage/hero-banner.png";
+const DEFAULT_BANNER_IMAGE = "/assets/images/banner-images/explore-locality-banner.png";
 
 // Add a city key here to give it its own banner image
 const BANNER_IMAGE_BY_CITY: Record<string, string> = {};

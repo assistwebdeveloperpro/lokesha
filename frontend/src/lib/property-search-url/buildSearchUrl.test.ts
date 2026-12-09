@@ -30,20 +30,20 @@ const GANDHINAGAR_PATH =
 describe("buildSearchUrl", () => {
   it("search without any search item beyond the city", () => {
     expect(buildSearchUrl({ ...base, cityName: "Ahmedabad" })).toBe(
-      `${AHMEDABAD_PATH}?bedroom=&${TYPES_PARAM}`,
+      `${AHMEDABAD_PATH}?${TYPES_PARAM}`,
     );
   });
 
   it("project only", () => {
     expect(
       buildSearchUrl({ ...base, cityName: "Ahmedabad", projects: ["Shyam Swastik"] }),
-    ).toBe(`${AHMEDABAD_PATH}?bedroom=&${TYPES_PARAM}&project-socity=shyam-swastik`);
+    ).toBe(`${AHMEDABAD_PATH}?${TYPES_PARAM}&project-socity=shyam-swastik`);
   });
 
   it("locality only", () => {
     expect(
       buildSearchUrl({ ...base, cityName: "Ahmedabad", localities: ["Bopal"] }),
-    ).toBe(`${AHMEDABAD_PATH}?bedroom=&${TYPES_PARAM}&locality=bopal`);
+    ).toBe(`${AHMEDABAD_PATH}?${TYPES_PARAM}&locality=bopal`);
   });
 
   it("project and locality", () => {
@@ -55,7 +55,7 @@ describe("buildSearchUrl", () => {
         projects: ["Shyam Swastik"],
       }),
     ).toBe(
-      `${AHMEDABAD_PATH}?bedroom=&${TYPES_PARAM}&locality=hathijan&project-socity=shyam-swastik`,
+      `${AHMEDABAD_PATH}?${TYPES_PARAM}&locality=hathijan&project-socity=shyam-swastik`,
     );
   });
 
@@ -89,7 +89,7 @@ describe("buildSearchUrl", () => {
         budgetMax: 30_000_000,
       }),
     ).toBe(
-      "/properties/buy-flats-penthouse-in-gandhinagar?bedroom=&proptype=flat-apartment,penthouse&min-price=500000&max-price=30000000",
+      "/properties/buy-flats-penthouse-in-gandhinagar?proptype=flat-apartment,penthouse&min-price=500000&max-price=30000000",
     );
   });
 });
@@ -100,18 +100,18 @@ describe("buildSearchUrl property type words", () => {
 
   it("lists the selected types in a stable order", () => {
     expect(build(["bungalow-villa", "flat-apartment"])).toBe(
-      "/properties/buy-flats-bungalows-in-ahmedabad?bedroom=&proptype=bungalow-villa,flat-apartment",
+      "/properties/buy-flats-bungalows-in-ahmedabad?proptype=bungalow-villa,flat-apartment",
     );
   });
 
   it("uses a single type word, also for rent", () => {
     expect(build(["penthouse"], "property-for-rent")).toBe(
-      "/properties/rent-penthouse-in-ahmedabad?bedroom=&proptype=penthouse",
+      "/properties/rent-penthouse-in-ahmedabad?proptype=penthouse",
     );
   });
 
   it("falls back to flats for no or unknown types", () => {
-    expect(build([])).toBe("/properties/buy-flats-in-ahmedabad?bedroom=");
+    expect(build([])).toBe("/properties/buy-flats-in-ahmedabad");
     expect(build(["multistorey-apartment"])).toContain("/buy-flats-in-ahmedabad?");
   });
 });
@@ -119,7 +119,7 @@ describe("buildSearchUrl property type words", () => {
 describe("buildSearchUrl paths", () => {
   it("uses india when there is no city", () => {
     expect(buildSearchUrl({ ...base, propertyTypes: [] })).toBe(
-      "/properties/buy-flats-in-india?bedroom=",
+      "/properties/buy-flats-in-india",
     );
   });
 
@@ -132,7 +132,7 @@ describe("buildSearchUrl paths", () => {
         cityName: "Pune",
         page: 3,
       }),
-    ).toBe("/properties/rent-flats-in-pune?bedroom=&page=3");
+    ).toBe("/properties/rent-flats-in-pune?page=3");
   });
 
   it("builds commercial sale and lease paths", () => {

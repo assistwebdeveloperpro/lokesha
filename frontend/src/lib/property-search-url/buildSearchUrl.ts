@@ -5,7 +5,6 @@ import {
 import { formatPostedByParam } from "./postedByParam";
 import { fillCityTemplate } from "./cityTemplate";
 import {
-  CATEGORIES_WITH_BEDROOM_PARAM,
   SEARCH_PARAM_KEYS,
   SEARCH_PATH_PREFIX,
   SEARCH_SLUG_ROUTES,
@@ -54,19 +53,14 @@ function collectParamValues(
 
 export function buildSearchQuery(criteria: PropertySearchCriteria): string {
   const values = collectParamValues(criteria);
-  const keepEmptyBedroom = CATEGORIES_WITH_BEDROOM_PARAM.includes(
-    criteria.category,
-  );
   const orderedKeys = [
     ...SEARCH_PARAM_KEYS,
     ...MORE_FILTER_PARAM_KEYS.filter((key) => values[key]),
   ];
 
   return orderedKeys
-    .filter(
-      (key) => values[key] || (key === "bedroom" && keepEmptyBedroom),
-    )
-    .map((key) => `${key}=${values[key] ?? ""}`)
+    .filter((key) => values[key])
+    .map((key) => `${key}=${values[key]}`)
     .join("&");
 }
 

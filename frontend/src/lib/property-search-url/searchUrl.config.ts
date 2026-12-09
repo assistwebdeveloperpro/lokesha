@@ -14,6 +14,7 @@ export const CATEGORY_TRANSACTIONS: Record<CategorySlug, readonly TransactionSlu
   "commercial-real-estate": ["property-for-sale", "property-for-lease"],
   "pg-co-living": ["property-for-rent"],
   "plot-land": ["property-for-sale", "property-for-rent"],
+  "all-real-estate": ["property-for-sale", "property-for-rent"],
 };
 
 export const isSearchableCombination = (
@@ -67,11 +68,16 @@ export const SEARCH_SLUG_ROUTES: readonly SearchSlugRoute[] = [
     category: "pg-co-living",
     template: "pg-in-{city}",
   },
-];
-
-// These categories keep an empty `bedroom=` in the url.
-export const CATEGORIES_WITH_BEDROOM_PARAM: readonly CategorySlug[] = [
-  "residential-real-estate",
+  {
+    transaction: "property-for-sale",
+    category: "all-real-estate",
+    template: "properties-for-sale-in-{city}",
+  },
+  {
+    transaction: "property-for-rent",
+    category: "all-real-estate",
+    template: "properties-for-rent-in-{city}",
+  },
 ];
 
 // The city lives in the path, not in the query; extras go last.

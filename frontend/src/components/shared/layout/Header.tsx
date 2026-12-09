@@ -18,7 +18,8 @@ import {
 } from "./header-data";
 import { useSavedPropertiesCount } from "@/components/landing/saved-properties/savedPropertiesStore";
 import MobileSidebar from "@/components/shared/layout/MobileSidebar";
-import BuyMegaMenu from "@/components/shared/layout/nav-menu/BuyMegaMenu";
+import NavMegaMenu from "@/components/shared/layout/nav-menu/NavMegaMenu";
+import { NAV_MEGA_MENU_BUILDERS } from "@/components/shared/layout/nav-menu/nav-mega-menus";
 import HeaderCitySelector from "@/components/shared/layout/city-selector/HeaderCitySelector";
 
 function FreeBadge({ className = "" }: { className?: string }) {
@@ -368,7 +369,8 @@ function DesktopUserMenu({
 
 function MainNavItem({ item }: { item: (typeof MAIN_NAV_ITEMS)[number] }) {
   const [open, setOpen] = useState(false);
-  const hasMegaMenu = item.label === "Buy";
+  const buildColumns = NAV_MEGA_MENU_BUILDERS[item.label];
+  const hasMegaMenu = Boolean(buildColumns);
 
   return (
     <div
@@ -393,7 +395,13 @@ function MainNavItem({ item }: { item: (typeof MAIN_NAV_ITEMS)[number] }) {
           aria-hidden
         />
       </Link>
-      {hasMegaMenu && open && <BuyMegaMenu onNavigate={() => setOpen(false)} />}
+      {buildColumns && open && (
+        <NavMegaMenu
+          label={item.label}
+          buildColumns={buildColumns}
+          onNavigate={() => setOpen(false)}
+        />
+      )}
     </div>
   );
 }

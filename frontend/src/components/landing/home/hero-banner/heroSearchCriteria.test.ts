@@ -49,7 +49,7 @@ const urlFor = (overrides: Partial<HeroSearchInput>) => {
 describe("buildHeroSearchCriteria (spec url-path-design.md)", () => {
   it("search without any search item beyond the default city", () => {
     expect(urlFor({})).toBe(
-      `${AHMEDABAD_BUY_PATH}?bedroom=&${DEFAULT_RESIDENTIAL_TYPES}`,
+      `${AHMEDABAD_BUY_PATH}?${DEFAULT_RESIDENTIAL_TYPES}`,
     );
   });
 
@@ -59,7 +59,7 @@ describe("buildHeroSearchCriteria (spec url-path-design.md)", () => {
         searchTags: [city, { kind: "project", label: "Shyam Swastik" }],
       }),
     ).toBe(
-      `${AHMEDABAD_BUY_PATH}?bedroom=&${DEFAULT_RESIDENTIAL_TYPES}&project-socity=shyam-swastik`,
+      `${AHMEDABAD_BUY_PATH}?${DEFAULT_RESIDENTIAL_TYPES}&project-socity=shyam-swastik`,
     );
   });
 
@@ -67,7 +67,7 @@ describe("buildHeroSearchCriteria (spec url-path-design.md)", () => {
     expect(
       urlFor({ searchTags: [city, { kind: "locality", label: "Bopal" }] }),
     ).toBe(
-      `${AHMEDABAD_BUY_PATH}?bedroom=&${DEFAULT_RESIDENTIAL_TYPES}&locality=bopal`,
+      `${AHMEDABAD_BUY_PATH}?${DEFAULT_RESIDENTIAL_TYPES}&locality=bopal`,
     );
   });
 
@@ -81,7 +81,7 @@ describe("buildHeroSearchCriteria (spec url-path-design.md)", () => {
         ],
       }),
     ).toBe(
-      `${AHMEDABAD_BUY_PATH}?bedroom=&${DEFAULT_RESIDENTIAL_TYPES}&locality=hathijan&project-socity=shyam-swastik`,
+      `${AHMEDABAD_BUY_PATH}?${DEFAULT_RESIDENTIAL_TYPES}&locality=hathijan&project-socity=shyam-swastik`,
     );
   });
 
@@ -118,7 +118,7 @@ describe("buildHeroSearchCriteria (spec url-path-design.md)", () => {
         budgetMax: 30_000_000,
       }),
     ).toBe(
-      "/properties/buy-flats-penthouse-in-gandhinagar?bedroom=&proptype=flat-apartment,penthouse&min-price=600000&max-price=30000000",
+      "/properties/buy-flats-penthouse-in-gandhinagar?proptype=flat-apartment,penthouse&min-price=600000&max-price=30000000",
     );
   });
 });
@@ -126,13 +126,13 @@ describe("buildHeroSearchCriteria (spec url-path-design.md)", () => {
 describe("buildHeroSearchCriteria extras", () => {
   it("omits proptype when no type is selected", () => {
     expect(urlFor({ selectedPropertyTypes: [] })).toBe(
-      `${AHMEDABAD_BUY_PATH}?bedroom=`,
+      AHMEDABAD_BUY_PATH,
     );
   });
 
   it("uses the rent route", () => {
     expect(urlFor({ transaction: "rent" })).toBe(
-      `/properties/rent-flats-in-ahmedabad?bedroom=&${DEFAULT_RESIDENTIAL_TYPES}`,
+      `/properties/rent-flats-in-ahmedabad?${DEFAULT_RESIDENTIAL_TYPES}`,
     );
   });
 

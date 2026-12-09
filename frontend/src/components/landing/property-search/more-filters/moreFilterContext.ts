@@ -33,6 +33,7 @@ export function listingTypeFromTransaction(
 // A search category can span several post-property types, e.g. plot-land
 const PROPERTY_TYPE_IDS_BY_CATEGORY: Record<string, PropertyTypeId[]> = {
   "plot-land": ["plot", "land"],
+  all: ["residential", "commercial", "plot", "land"],
 };
 
 export const propertyTypeIdsOf = (categoryId: string): PropertyTypeId[] =>

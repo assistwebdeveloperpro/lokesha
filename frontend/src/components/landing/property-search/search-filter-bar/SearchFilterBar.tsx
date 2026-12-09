@@ -83,6 +83,8 @@ function propertyTypeBarLabel(
   options: { value: string; label: string }[],
 ): string | null {
   if (selected.length === 0) return null;
+  // Every type selected is the default view, so the bar shows no selection
+  if (allValues.every((value) => includesValue(selected, value))) return null;
 
   const labels = allValues
     .filter((value) => includesValue(selected, value))
@@ -140,7 +142,7 @@ export function SearchFilterBar({ criteria, onChange }: SearchFilterBarProps) {
           <SearchFilterDropdown
             id="property-type"
             label={propertyChipLabel ?? "Property Type"}
-            active={criteria.propertyTypes.length > 0}
+            active={propertyChipLabel !== null}
             onClear={
               propertyChipLabel
                 ? () => onChange({ propertyTypes: [] })

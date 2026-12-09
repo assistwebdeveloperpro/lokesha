@@ -6,6 +6,7 @@ import {
   buildSearchLocation,
   displayName,
 } from "../searchPageText";
+import { getCategoryFilters, includesValue } from "../searchFilterOptions";
 import type { PublicSearchListing } from "./publicSearchListing.types";
 
 export type SearchListBreadcrumb = {
@@ -40,10 +41,20 @@ const CATEGORY_FALLBACK_LABEL: Record<PropertySearchCriteria["category"], string
   "commercial-real-estate": "Commercial Properties",
   "pg-co-living": "PG/Co-living",
   "plot-land": "Plots/Lands",
+  "all-real-estate": "Properties",
 };
 
+// Every type picked is the default view, so the full list stays in the url only
+function hasEveryPropertyType(criteria: PropertySearchCriteria): boolean {
+  const { propertyTypeOptions } = getCategoryFilters(criteria.category);
+  return (
+    propertyTypeOptions.length > 0 &&
+    propertyTypeOptions.every((option) => includesValue(criteria.propertyTypes, option.value))
+  );
+}
+
 function listingTypeLabel(criteria: PropertySearchCriteria): string {
-  const types = criteria.propertyTypes;
+  const types = hasEveryPropertyType(criteria) ? [] : criteria.propertyTypes;
   if (types.length === 1) {
     return PROPERTY_TYPE_LIST_LABEL[types[0]] ?? displayName(types[0].replace(/-/g, " "));
   }
@@ -150,6 +161,7 @@ function bedroomSummary(criteria: PropertySearchCriteria, listings: PublicSearch
 }
 
 function seoExplorePropertyPhrase(criteria: PropertySearchCriteria): string {
+  if (hasEveryPropertyType(criteria)) return listingTypeLabel(criteria).toLowerCase();
   if (criteria.propertyTypes.includes("flat-apartment")) {
     return "flat apartment";
   }
