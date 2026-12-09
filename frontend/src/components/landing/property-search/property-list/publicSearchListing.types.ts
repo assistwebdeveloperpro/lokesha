@@ -46,7 +46,7 @@ export type PublicSearchListing = {
   listerName: string | null;
   reraRegistered: boolean;
   builderName: string | null;
-  sampleHouseReady: boolean;
+  sampleHouseAvailability: string | null;
   hasBrochure: boolean;
 };
 

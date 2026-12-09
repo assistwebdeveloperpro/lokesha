@@ -52,7 +52,10 @@ export default function AddressLocationField({
 }) {
   const readOnly = usePostPropertyReadOnly();
   const stateOptions = useMemo(
-    () => [{ value: "", label: "Select State" }, ...getStateOptions()],
+    () => [
+      requiredDropdownPlaceholder("State"),
+      ...getStateOptions().filter((option) => option.value),
+    ],
     [],
   );
 
@@ -140,10 +143,13 @@ export default function AddressLocationField({
             variant="underline"
             prominentLabel
             compactProminentLabel
+            searchable
+            searchPlaceholder="Search state"
             options={stateOptions}
             value={values.state}
+            error={errors.state}
             onChange={(value) => handleStateChange(value as IndianState | "")}
-            dropdownMenuClassName="absolute left-0 z-20 mt-1 max-h-60 w-full min-w-full overflow-auto rounded-xl border border-slate-200 bg-white py-1 shadow-lg shadow-slate-900/10"
+            dropdownMenuClassName="z-20 max-h-60 overflow-auto rounded-xl border border-slate-200 bg-white pb-1 shadow-lg shadow-slate-900/10"
           />
         </div>
 

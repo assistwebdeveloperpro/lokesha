@@ -1,5 +1,6 @@
 "use client";
 
+import { useEffect, useRef } from "react";
 import { Building2 } from "lucide-react";
 import { useSearchParams } from "next/navigation";
 import { BackToReviewListLink } from "@/components/master/review-properties/BackToReviewListNav";
@@ -30,6 +31,14 @@ export default function PostPropertyContent() {
   const showPostingAs = staff.isStaff && !isEditMode && !isViewMode;
   const isFormVisible = !showPostingAs || staff.postingAs !== "";
   const hasViewId = Boolean(searchParams.get("view"));
+  const formRef = useRef<HTMLDivElement>(null);
+  const previousStepRef = useRef(currentStep);
+
+  useEffect(() => {
+    if (previousStepRef.current === currentStep) return;
+    previousStepRef.current = currentStep;
+    formRef.current?.scrollIntoView({ behavior: "instant", block: "start" });
+  }, [currentStep]);
 
   if (isViewMode && !hasViewId) {
     return (
@@ -44,6 +53,7 @@ export default function PostPropertyContent() {
   return (
     <PostPropertyReadOnlyProvider readOnly={isViewMode}>
       <div
+        ref={formRef}
         data-post-property-form
         className="mx-auto w-full max-w-360"
       >

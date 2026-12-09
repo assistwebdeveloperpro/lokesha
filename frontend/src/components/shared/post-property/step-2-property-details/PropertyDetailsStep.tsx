@@ -45,9 +45,9 @@ export default function PropertyDetailsStep({ form }: { form: PostPropertyForm }
               sampleHouse={
                 draft.propertyType === "residential"
                   ? {
-                      checked: draft.projectDetails.sampleHouseReady,
-                      onChange: (checked) =>
-                        handlers.changeProjectDetails("sampleHouseReady", checked),
+                      value: draft.projectDetails.sampleHouseAvailability,
+                      onChange: (value) =>
+                        handlers.changeProjectDetails("sampleHouseAvailability", value),
                     }
                   : undefined
               }

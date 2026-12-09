@@ -170,7 +170,7 @@ const BUILDER_LISTING = {
   distanceFromCityKm: Joi.number().min(0).max(999999.99).precision(2).empty(ABSENT),
   conversionStatus: oneOf(c.CONVERSION_STATUS),
   naConversionDone: Joi.boolean().empty(ABSENT),
-  sampleHouseReady: Joi.boolean().empty(ABSENT),
+  sampleHouseAvailability: oneOf(c.SAMPLE_HOUSE_AVAILABILITY),
   storageCapacityTons: area,
   powerLoadKva: area,
   loadingBays: intRange(0, 1000),

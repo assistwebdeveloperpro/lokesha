@@ -163,7 +163,11 @@ function selectCards(query, dbType) {
       firstOfGroup(typeColumns.boundaryWallMade ?? "null::boolean", "boundary_wall_made"),
       firstOfGroup(typeColumns.anyConstruction ?? "null::boolean", "any_construction"),
       db.raw("bool_or(bld.property_id is not null) as is_builder_post"),
-      db.raw("bool_or(coalesce(bld.sample_house_ready, false)) as sample_house_ready"),
+      db.raw(`case
+        when bool_or(bld.sample_house_availability = 'available') then 'available'
+        when bool_or(bld.sample_house_availability = 'coming-soon') then 'coming-soon'
+        when bool_or(bld.sample_house_availability = 'not-available') then 'not-available'
+      end as sample_house_availability`),
       db.raw("array_agg(p.id order by p.listing_number) as member_ids"),
       db.raw("array_agg(distinct st.slug order by st.slug) as sub_type_slugs"),
       db.raw("array_agg(distinct st.name order by st.name) as sub_type_names"),

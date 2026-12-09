@@ -16,6 +16,7 @@ type ChipSelectFieldProps = {
   moreOptions?: string[];
   bare?: boolean;
   legendClassName?: string;
+  fullWidthOnMobile?: boolean;
   error?: string;
 };
 
@@ -28,6 +29,7 @@ export default function ChipSelectField({
   moreOptions,
   bare = false,
   legendClassName,
+  fullWidthOnMobile = false,
   error,
 }: ChipSelectFieldProps) {
   const readOnly = usePostPropertyReadOnly();
@@ -39,7 +41,9 @@ export default function ChipSelectField({
     isMoreValueSelected && value ? [...options, value] : options;
 
   const chipClassName = (isSelected: boolean) =>
-    `${postPropertyChipClass(isSelected)} min-w-[2.75rem] px-3.5 py-2.5 text-sm sm:min-w-[3rem] sm:px-4`;
+    `${postPropertyChipClass(isSelected)} min-w-[2.75rem] px-3.5 py-2.5 text-sm sm:min-w-[3rem] sm:px-4${
+      fullWidthOnMobile ? " w-full sm:w-auto" : ""
+    }`;
 
   const chipContent = (
     <>

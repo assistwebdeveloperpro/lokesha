@@ -1,6 +1,7 @@
 import { buildSearchListingFacts } from "@/components/landing/property-search/property-list/buildSearchListingFacts";
 import { formatSearchListingArea } from "@/components/landing/property-search/property-list/formatSearchListingArea";
 import type { PublicSearchListing } from "@/components/landing/property-search/property-list/publicSearchListing.types";
+import { toSampleHouseAvailabilityLabel } from "@/components/master/post-property/postPropertyProjectDetails";
 import { getMergedBuilderConfig } from "@/components/shared/post-property/builder/builderConfig";
 import {
   getBuilderDetailsConfig,
@@ -461,6 +462,10 @@ function buildProjectView(dto: PublicPropertyDetails): PropertyDetailsProjectVie
     ? dto.variants.map((variant) => variant.label ?? `${variant.bhk} BHK ${subType}`)
     : listing.bedrooms.map((bhk) => `${bhk} BHK ${subType}`);
   const isReady = dto.constructionStatus === "ready-to-move";
+  const sampleHouseLabel =
+    listing.propertyType === "residential"
+      ? toSampleHouseAvailabilityLabel(dto.builderListing?.sampleHouseAvailability)
+      : null;
   const possessionLabel = isReady ? "Immediate" : (formatDate(dto.possessionDate) ?? EMPTY_VALUE);
   const projectStatus = formatProjectType(project?.projectType);
   const launchDate = formatDate(project?.launchDate) ?? EMPTY_VALUE;
@@ -484,9 +489,7 @@ function buildProjectView(dto: PublicPropertyDetails): PropertyDetailsProjectVie
       : []),
     { label: "Date of Launch", value: launchDate },
     { label: "Date of Possession", value: possessionLabel },
-    ...(listing.propertyType === "residential" && dto.builderListing?.sampleHouseReady
-      ? [{ label: "Sample House", value: "Available" }]
-      : []),
+    ...(sampleHouseLabel ? [{ label: "Sample Flat Availability", value: sampleHouseLabel }] : []),
     { label: "Total Units", value: project?.totalUnits ? String(project.totalUnits) : EMPTY_VALUE },
     ...(showsTotalTower(listing)
       ? [

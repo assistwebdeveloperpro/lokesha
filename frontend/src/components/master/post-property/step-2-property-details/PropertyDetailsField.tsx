@@ -4,7 +4,10 @@ import ChipSelectField from "../ChipSelectField";
 import PostPropertyFieldSection from "../PostPropertyFieldSection";
 import TenantPreferenceField from "./TenantPreferenceField";
 import AvailableSizesField from "./AvailableSizesField";
-import type { ProjectDetailsValues } from "../postPropertyProjectDetails";
+import type {
+  ProjectDetailsValues,
+  SampleHouseAvailabilityId,
+} from "../postPropertyProjectDetails";
 import {
   CommercialDetails,
   LandDetails,
@@ -14,7 +17,7 @@ import {
 } from "@/components/shared/post-property/step-2-property-details/PropertyDetailsVariants";
 import {
   AreaExtraFields,
-  SampleHouseCheckbox,
+  SampleHouseAvailabilityField,
   TotalFloorsFields,
   type AreaMaxFields,
 } from "@/components/shared/post-property/step-2-property-details/PropertyDetailsParts";
@@ -104,8 +107,9 @@ export default function PropertyDetailsField({
   const sampleHouse =
     builderLayout && propertyType === "residential"
       ? {
-          checked: projectDetails.sampleHouseReady,
-          onChange: (checked: boolean) => onProjectDetailsChange("sampleHouseReady", checked),
+          value: projectDetails.sampleHouseAvailability,
+          onChange: (value: SampleHouseAvailabilityId) =>
+            onProjectDetailsChange("sampleHouseAvailability", value),
         }
       : undefined;
   const part = { values, onChange, errors, sampleHouse };
@@ -182,13 +186,13 @@ export default function PropertyDetailsField({
   const areaSection = (
       <PostPropertyFieldSection
         title="Area Details"
-        description="Enter carpet area and super built-up range"
+        description="Provide either carpet area or super build up area"
       >
         <div className="space-y-5">
           <div className="grid gap-4 md:grid-cols-3 md:gap-6">
             <PostPropertyInput
               id="carpetAreaNumber"
-              label="Carpet Area Min*"
+              label="Carpet Area Min"
               placeholder="e.g. 800"
               variant="underline"
               type="number"
@@ -209,7 +213,7 @@ export default function PropertyDetailsField({
             />
             <PostPropertyInput
               id="carpetAreaType"
-              label="Carpet Area Type*"
+              label="Carpet Area Type"
               variant="underline"
               staticLabel
               options={areaTypeDropdownOptions}
@@ -225,7 +229,7 @@ export default function PropertyDetailsField({
           <div className="grid gap-4 md:grid-cols-3 md:gap-6">
             <PostPropertyInput
               id="superBuildUpNumber"
-              label="Super Built-up Min*"
+              label="Super Built-up Min"
               placeholder="e.g. 1100"
               variant="underline"
               staticLabel
@@ -248,7 +252,7 @@ export default function PropertyDetailsField({
             />
             <PostPropertyInput
               id="superBuildUpType"
-              label="Super Built-up Type*"
+              label="Super Built-up Type"
               variant="underline"
               staticLabel
               options={areaTypeDropdownOptions}
@@ -416,7 +420,7 @@ export default function PropertyDetailsField({
         ) : null}
 
         {values.propertyTransaction === "new" ? (
-          <SampleHouseCheckbox sampleHouse={sampleHouse} />
+          <SampleHouseAvailabilityField sampleHouse={sampleHouse} />
         ) : null}
       </PostPropertyFieldSection>
       )}

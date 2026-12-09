@@ -44,6 +44,24 @@ export const STAR_CATEGORY_OPTIONS = [
 
 export const CONVERSION_STATUS_OPTIONS = ["Converted", "Not Converted", "In Process"];
 
+export const SAMPLE_HOUSE_AVAILABILITY_OPTIONS = [
+  { value: "available", label: "Yes, available for visits" },
+  { value: "not-available", label: "No, not available" },
+  { value: "coming-soon", label: "Coming soon" },
+] as const;
+
+export type SampleHouseAvailabilityId =
+  (typeof SAMPLE_HOUSE_AVAILABILITY_OPTIONS)[number]["value"];
+
+export const SAMPLE_HOUSE_AVAILABILITY_DISPLAY: Record<SampleHouseAvailabilityId, string> = {
+  available: "Available for site visits",
+  "not-available": "Not available",
+  "coming-soon": "Coming soon",
+};
+
+export const toSampleHouseAvailabilityLabel = (value: string | null | undefined): string | null =>
+  SAMPLE_HOUSE_AVAILABILITY_DISPLAY[value as SampleHouseAvailabilityId] ?? null;
+
 export const INFRASTRUCTURE_OPTIONS = [
   "Internal Roads",
   "Drainage",
@@ -238,7 +256,7 @@ export type ProjectDetailsValues = {
   starCategory: string;
   infrastructure: string[];
   naConversionDone: boolean;
-  sampleHouseReady: boolean;
+  sampleHouseAvailability: SampleHouseAvailabilityId | "";
   conversionStatus: string;
   irrigationSources: string[];
   developerName: string;
@@ -379,7 +397,7 @@ export function createInitialProjectDetails(
     starCategory: "",
     infrastructure: [],
     naConversionDone: false,
-    sampleHouseReady: false,
+    sampleHouseAvailability: "",
     conversionStatus: "",
     irrigationSources: [],
     developerName: "",

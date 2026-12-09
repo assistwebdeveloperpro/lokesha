@@ -39,7 +39,7 @@ export type PublicPropertyFloorPlan = {
 export type PublicBuilderListing = {
   avgPrice: string | number | null;
   areaUnit: string | null;
-  sampleHouseReady?: boolean | null;
+  sampleHouseAvailability?: string | null;
 };
 
 export type PublicPropertyProject = {

@@ -23,14 +23,14 @@ type AreaFieldConfig = {
 
 const AREA_FIELD_ROWS: AreaFieldConfig[][] = [
   [
-    { field: "carpetAreaMin", label: "Carpet Area Min*", placeholder: "e.g. 800" },
+    { field: "carpetAreaMin", label: "Carpet Area Min", placeholder: "e.g. 800" },
     { field: "carpetAreaMax", label: "Carpet Area Max", placeholder: "e.g. 1000" },
-    { field: "carpetAreaType", label: "Carpet Area Type*", options: areaTypeDropdownOptions },
+    { field: "carpetAreaType", label: "Carpet Area Type", options: areaTypeDropdownOptions },
   ],
   [
-    { field: "superBuildUpMin", label: "Super Built-up Min*", placeholder: "e.g. 1100" },
+    { field: "superBuildUpMin", label: "Super Built-up Min", placeholder: "e.g. 1100" },
     { field: "superBuildUpMax", label: "Super Built-up Max", placeholder: "e.g. 1300" },
-    { field: "superBuildUpType", label: "Super Built-up Type*", options: areaTypeDropdownOptions },
+    { field: "superBuildUpType", label: "Super Built-up Type", options: areaTypeDropdownOptions },
   ],
 ];
 
@@ -79,7 +79,7 @@ export default function BhkAreaDetailsField({
   return (
     <PostPropertyFieldSection
       title="Area Details"
-      description="Enter carpet area and super built-up range for each selected BHK"
+      description="Provide either carpet area or super build up area"
     >
       <div className="space-y-5">
         <div

@@ -1,4 +1,3 @@
-import { DEFAULT_STATE } from "@/data/indianStatesCities";
 import {
   EMPTY_AMENITIES_EXTRA,
   EMPTY_PROPERTY_DETAILS_EXTRA,
@@ -20,7 +19,7 @@ export const INITIAL_ADDRESS_LOCATION: AddressLocationValues = {
   longitude: null,
   pinCode: "",
   city: "",
-  state: DEFAULT_STATE,
+  state: "",
   propertyDescription: "",
 };
 
@@ -34,9 +33,9 @@ export const INITIAL_OWNER_CONTACT: OwnerContactValues = {
 
 export const INITIAL_PROPERTY_DETAILS: PropertyDetailsValues = {
   carpetAreaNumber: "",
-  carpetAreaType: "",
+  carpetAreaType: "sq-ft",
   superBuildUpNumber: "",
-  superBuildUpType: "",
+  superBuildUpType: "sq-ft",
   propertyTransaction: "",
   constructionStatus: "",
   possessionDate: "",

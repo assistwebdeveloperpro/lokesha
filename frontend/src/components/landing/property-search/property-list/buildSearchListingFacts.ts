@@ -1,3 +1,4 @@
+import { toSampleHouseAvailabilityLabel } from "@/components/master/post-property/postPropertyProjectDetails";
 import { formatBudgetOption } from "../search-filter-bar/budgetOptions";
 import type { PublicSearchListing } from "./publicSearchListing.types";
 
@@ -95,8 +96,11 @@ function buildBuilderFacts(listing: PublicSearchListing): SearchListingFact[] {
     { label: "Total Units", value: toText(listing.totalUnits) },
     { label: "Total Floor", value: toText(listing.totalFloors) },
     {
-      label: "Sample House",
-      value: listing.propertyType === "residential" && listing.sampleHouseReady ? "Available" : null,
+      label: "Sample Flat Availability",
+      value:
+        listing.propertyType === "residential"
+          ? toSampleHouseAvailabilityLabel(listing.sampleHouseAvailability)
+          : null,
     },
   ];
 }

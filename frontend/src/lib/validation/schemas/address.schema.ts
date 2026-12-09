@@ -28,6 +28,10 @@ export function createAddressLocationSchema({
     blockNo: unitField("Block No."),
     flatNumber: unitField("Flat / House / Shop number"),
     projectName: projectNameOptional ? projectName.allow("") : projectName.required(),
+    state: Joi.string().trim().required().messages({
+      "string.empty": "Please select state",
+      "any.required": "Please select state",
+    }),
     city: Joi.string().trim().max(100).required().messages({
       "string.empty": "Please select city",
       "any.required": "Please select city",

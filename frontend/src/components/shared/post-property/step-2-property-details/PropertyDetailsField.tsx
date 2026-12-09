@@ -89,13 +89,13 @@ export default function PropertyDetailsField({
     <div className="space-y-5 sm:space-y-6">
       <PostPropertyFieldSection
         title="Area Details"
-        description="Enter carpet area and super build-up measurements"
+        description="Provide either carpet area or super build up area"
       >
         <div className="space-y-5">
           <div className="grid gap-4 md:grid-cols-2 md:gap-6">
             <PostPropertyInput
               id="carpetAreaNumber"
-              label="Carpet Area Number*"
+              label="Carpet Area Number"
               placeholder="Enter carpet area"
               variant="underline"
               type="number"
@@ -106,7 +106,7 @@ export default function PropertyDetailsField({
             />
             <PostPropertyInput
               id="carpetAreaType"
-              label="Carpet Area Type*"
+              label="Carpet Area Type"
               variant="underline"
               staticLabel
               options={areaTypeDropdownOptions}
@@ -122,7 +122,7 @@ export default function PropertyDetailsField({
           <div className="grid gap-4 md:grid-cols-2 md:gap-6">
             <PostPropertyInput
               id="superBuildUpNumber"
-              label="Super Build up Number*"
+              label="Super Build up Number"
               placeholder="Enter super build up area"
               variant="underline"
               staticLabel
@@ -133,7 +133,7 @@ export default function PropertyDetailsField({
             />
             <PostPropertyInput
               id="superBuildUpType"
-              label="Super Build up Type*"
+              label="Super Build up Type"
               variant="underline"
               staticLabel
               options={areaTypeDropdownOptions}

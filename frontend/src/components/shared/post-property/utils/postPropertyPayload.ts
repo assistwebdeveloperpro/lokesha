@@ -138,9 +138,9 @@ function buildDetails(
 ): PayloadFields {
   return compact({
     carpetArea: toNumber(details.carpetAreaNumber),
-    carpetAreaUnit: details.carpetAreaType,
+    carpetAreaUnit: details.carpetAreaNumber.trim() ? details.carpetAreaType : undefined,
     superBuiltUpArea: toNumber(details.superBuildUpNumber),
-    superBuiltUpAreaUnit: details.superBuildUpType,
+    superBuiltUpAreaUnit: details.superBuildUpNumber.trim() ? details.superBuildUpType : undefined,
     furnishingStatus: amenities.status,
     bedrooms: toNumber(details.bedrooms),
     balconies: toNumber(details.balcony),
@@ -341,7 +341,9 @@ function buildBuilderBlock(
       distanceFromCityKm: toNumber(project.distanceFromCity),
       conversionStatus: toSlug(project.conversionStatus),
       naConversionDone: project.naConversionDone,
-      sampleHouseReady: showsSampleHouse ? project.sampleHouseReady : undefined,
+      sampleHouseAvailability: showsSampleHouse
+        ? project.sampleHouseAvailability || undefined
+        : undefined,
       storageCapacityTons: toNumber(project.storageCapacity),
       powerLoadKva: toNumber(project.powerLoad),
       loadingBays: toNumber(project.loadingBays),

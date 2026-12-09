@@ -2,6 +2,11 @@ import type { ReactNode } from "react";
 import ChipSelectField from "../components/ChipSelectField";
 import PostPropertyFieldSection from "../components/PostPropertyFieldSection";
 import PostPropertyInput from "../components/PostPropertyInput";
+import {
+  SAMPLE_HOUSE_AVAILABILITY_OPTIONS,
+  type SampleHouseAvailabilityId,
+} from "@/components/master/post-property/postPropertyProjectDetails";
+import { usePostPropertyReadOnly } from "../config/postPropertyReadOnly";
 import type { SaleDetailsConfig } from "../config/postPropertySaleConfig";
 import {
   AGE_OF_CONSTRUCTION_OPTIONS,
@@ -38,24 +43,84 @@ export type PropertyDetailsPartProps = {
   sampleHouse?: SampleHouseField;
 };
 
-// Builder only checkbox shown inside the transaction and construction section
+// Builder only radio group shown inside the transaction and construction section
 export type SampleHouseField = {
-  checked: boolean;
-  onChange: (checked: boolean) => void;
+  value: SampleHouseAvailabilityId | "";
+  onChange: (value: SampleHouseAvailabilityId) => void;
 };
 
-export function SampleHouseCheckbox({ sampleHouse }: { sampleHouse?: SampleHouseField }) {
+export function SampleHouseAvailabilityField({
+  sampleHouse,
+}: {
+  sampleHouse?: SampleHouseField;
+}) {
+  const readOnly = usePostPropertyReadOnly();
+
   if (!sampleHouse) {
     return null;
   }
 
   return (
-    <div className="mt-5">
-      <CheckboxRow
-        label="Sample House Ready"
-        checked={sampleHouse.checked}
-        onChange={sampleHouse.onChange}
-      />
+    <div
+      className="mt-6"
+      role="radiogroup"
+      aria-labelledby="sampleHouseAvailabilityLabel"
+      aria-describedby="sampleHouseAvailabilityHint"
+    >
+      <p
+        id="sampleHouseAvailabilityLabel"
+        className="text-base font-medium text-slate-700"
+      >
+        Is a sample house available for site visits?
+      </p>
+      <p
+        id="sampleHouseAvailabilityHint"
+        className="mt-1 text-xs font-medium leading-relaxed text-slate-500"
+      >
+        Select whether buyers can visit a sample unit to see the actual layout, interiors and
+        finishing.
+      </p>
+      <div className="mt-4 flex flex-wrap gap-3">
+        {SAMPLE_HOUSE_AVAILABILITY_OPTIONS.map((option) => {
+          const isSelected = sampleHouse.value === option.value;
+
+          return (
+            <label
+              key={option.value}
+              className={`group w-full whitespace-nowrap sm:w-fit sm:max-w-full ${POST_PROPERTY_CHECKBOX_ROW} ${
+                isSelected ? "border-sky-300 from-sky-50/60" : ""
+              } ${readOnly ? "cursor-default" : ""}`}
+            >
+              <input
+                type="radio"
+                name="sampleHouseAvailability"
+                value={option.value}
+                checked={isSelected}
+                disabled={readOnly}
+                onChange={() => sampleHouse.onChange(option.value)}
+                className="peer sr-only"
+              />
+              <span
+                aria-hidden
+                className="flex h-5 w-5 shrink-0 items-center justify-center rounded-full border-2 border-slate-300 bg-white transition-colors group-hover:border-sky-400 peer-checked:border-sky-600 peer-focus-visible:ring-2 peer-focus-visible:ring-sky-500/30"
+              >
+                <span
+                  className={`h-2.5 w-2.5 rounded-full bg-sky-600 transition-transform ${
+                    isSelected ? "scale-100" : "scale-0"
+                  }`}
+                />
+              </span>
+              <span
+                className={`text-sm ${
+                  isSelected ? "font-semibold text-slate-900" : "font-medium text-slate-600"
+                }`}
+              >
+                {option.label}
+              </span>
+            </label>
+          );
+        })}
+      </div>
     </div>
   );
 }
@@ -316,24 +381,20 @@ export function AreaDetailsSection({
   values,
   onChange,
   errors,
-  allOptional = false,
   children,
 }: PropertyDetailsPartProps & {
-  allOptional?: boolean;
   children?: ReactNode;
 }) {
-  const star = allOptional ? "" : "*";
-
   return (
     <PostPropertyFieldSection
       title="Area Details"
-      description="Enter carpet area and super build-up measurements"
+      description="Provide either carpet area or super build up area"
     >
       <div className="space-y-5">
         <div className="grid gap-4 md:grid-cols-2 md:gap-6">
           <PostPropertyInput
             id="carpetAreaNumber"
-            label={`Carpet Area Number${star}`}
+            label="Carpet Area Number"
             placeholder="Enter carpet area"
             variant="underline"
             type="number"
@@ -344,7 +405,7 @@ export function AreaDetailsSection({
           />
           <PostPropertyInput
             id="carpetAreaType"
-            label={`Carpet Area Type${star}`}
+            label="Carpet Area Type"
             variant="underline"
             staticLabel
             options={areaTypeDropdownOptions}
@@ -360,7 +421,7 @@ export function AreaDetailsSection({
         <div className="grid gap-4 md:grid-cols-2 md:gap-6">
           <PostPropertyInput
             id="superBuildUpNumber"
-            label={`Super Build up Number${star}`}
+            label="Super Build up Number"
             placeholder="Enter super build up area"
             variant="underline"
             staticLabel
@@ -371,7 +432,7 @@ export function AreaDetailsSection({
           />
           <PostPropertyInput
             id="superBuildUpType"
-            label={`Super Build up Type${star}`}
+            label="Super Build up Type"
             variant="underline"
             staticLabel
             options={areaTypeDropdownOptions}
@@ -405,6 +466,7 @@ export function ConstructionAlwaysSections({
           legend="Construction Status"
           required
           bare
+          fullWidthOnMobile
           options={CONSTRUCTION_STATUS_OPTIONS.map((option) => option.label)}
           value={
             CONSTRUCTION_STATUS_OPTIONS.find(
@@ -490,6 +552,7 @@ export function TransactionConstructionSections({
               legend="Construction Status"
               required
               bare
+              fullWidthOnMobile
               options={CONSTRUCTION_STATUS_OPTIONS.map((option) => option.label)}
               value={
                 CONSTRUCTION_STATUS_OPTIONS.find(
@@ -540,7 +603,7 @@ export function TransactionConstructionSections({
         ) : null}
 
         {values.propertyTransaction === "new" ? (
-          <SampleHouseCheckbox sampleHouse={sampleHouse} />
+          <SampleHouseAvailabilityField sampleHouse={sampleHouse} />
         ) : null}
       </PostPropertyFieldSection>
     </>
@@ -600,7 +663,7 @@ export function TotalFloorsFields({
 
   return (
     <>
-      <PostPropertyFieldSection title="Total Floors" required>
+      <PostPropertyFieldSection title="Total floors in Building" required>
         <div className="divide-y divide-slate-200">
           <div className="pb-4">
             <p className={totalFloorsSubsectionTitleClassName}>Basement</p>
@@ -660,7 +723,7 @@ export function TotalFloorsFields({
 
       {showFloorNumber && floorNumberOptions.length > 0 ? (
         <ChipSelectField
-          legend="Floor number"
+          legend="Floor number of your property"
           required
           options={floorNumberOptions}
           value={values.floorNumber}

@@ -135,6 +135,8 @@ export function getBhkParkingTabs(
   return getProjectBhkVariantTabs(project);
 }
 
+const CARPET_OR_SUPER_BUILT_UP_MESSAGE = "Provide either carpet area or super built up area";
+
 const isPositive = (value: string) => Number(value) > 0;
 
 function validateRange(
@@ -164,20 +166,33 @@ function validateRange(
 export function validateBhkAreaTab(details: BhkAreaDetails): BhkAreaFieldErrors {
   const errors: BhkAreaFieldErrors = {};
 
-  validateRange(details.carpetAreaMin, details.carpetAreaMax, "carpet area", {
-    min: "carpetAreaMin",
-    max: "carpetAreaMax",
-  }, errors);
-  if (!details.carpetAreaType) {
-    errors.carpetAreaType = "Please select carpet area type";
+  const hasCarpet = Boolean(details.carpetAreaMin.trim() || details.carpetAreaMax.trim());
+  const hasSuperBuiltUp = Boolean(details.superBuildUpMin.trim() || details.superBuildUpMax.trim());
+
+  if (!hasCarpet && !hasSuperBuiltUp) {
+    errors.carpetAreaMin = CARPET_OR_SUPER_BUILT_UP_MESSAGE;
+    errors.superBuildUpMin = CARPET_OR_SUPER_BUILT_UP_MESSAGE;
+    return errors;
   }
 
-  validateRange(details.superBuildUpMin, details.superBuildUpMax, "super built-up area", {
-    min: "superBuildUpMin",
-    max: "superBuildUpMax",
-  }, errors);
-  if (!details.superBuildUpType) {
-    errors.superBuildUpType = "Please select super build up type";
+  if (hasCarpet) {
+    validateRange(details.carpetAreaMin, details.carpetAreaMax, "carpet area", {
+      min: "carpetAreaMin",
+      max: "carpetAreaMax",
+    }, errors);
+    if (!details.carpetAreaType) {
+      errors.carpetAreaType = "Please select carpet area type";
+    }
+  }
+
+  if (hasSuperBuiltUp) {
+    validateRange(details.superBuildUpMin, details.superBuildUpMax, "super built-up area", {
+      min: "superBuildUpMin",
+      max: "superBuildUpMax",
+    }, errors);
+    if (!details.superBuildUpType) {
+      errors.superBuildUpType = "Please select super build up type";
+    }
   }
 
   return errors;

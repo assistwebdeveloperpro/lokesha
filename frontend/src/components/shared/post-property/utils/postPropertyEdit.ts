@@ -6,6 +6,8 @@ import {
   LAND_SIZE_UNIT_OPTIONS,
   PAYMENT_PLAN_OPTIONS,
   PROJECT_AREA_UNIT_OPTIONS,
+  SAMPLE_HOUSE_AVAILABILITY_OPTIONS,
+  type SampleHouseAvailabilityId,
   createAvailableSizeRow,
   createInitialProjectDetails,
   createInitialSpecifications,
@@ -18,7 +20,6 @@ import {
   type ProjectDetailsValues,
   type SpecificationGroup,
 } from "@/components/master/post-property/postPropertyProjectDetails";
-import { DEFAULT_STATE } from "@/data/indianStatesCities";
 import { getAssetUrl } from "@/services/apiClient";
 import type {
   DraftFileKind,
@@ -82,6 +83,8 @@ const STAR_LABEL_SUFFIX = "Star";
 // Reads of the backend values; anything missing is an empty form value
 const text = (value: unknown) => (value === undefined || value === null ? "" : String(value));
 const flag = (value: unknown) => value === true;
+const toSampleHouseAvailability = (value: unknown): SampleHouseAvailabilityId | "" =>
+  SAMPLE_HOUSE_AVAILABILITY_OPTIONS.find((option) => option.value === value)?.value ?? "";
 const list = (value: unknown): string[] =>
   Array.isArray(value) ? value.filter((item): item is string => typeof item === "string") : [];
 
@@ -131,7 +134,7 @@ function mapAddress(payload: PropertyPayload, description: string): AddressLocat
     longitude: toCoordinate(address.longitude),
     pinCode: text(address.pinCode),
     city: text(address.city),
-    state: (text(address.state) || DEFAULT_STATE) as AddressLocationValues["state"],
+    state: text(address.state) as AddressLocationValues["state"],
     propertyDescription: description,
   };
 }
@@ -497,7 +500,7 @@ function mapProject(
     clearHeight: text(builder.clearHeightFt),
     conversionStatus: labelOf(CONVERSION_STATUS_OPTIONS, builder.conversionStatus),
     naConversionDone: flag(builder.naConversionDone),
-    sampleHouseReady: flag(builder.sampleHouseReady),
+    sampleHouseAvailability: toSampleHouseAvailability(builder.sampleHouseAvailability),
     starCategory: details.starCategory ? `${text(details.starCategory)} ${STAR_LABEL_SUFFIX}` : "",
     infrastructure: labelsOf(INFRASTRUCTURE_OPTIONS, listing.selections?.infrastructure),
     irrigationSources: labelsOf(IRRIGATION_OPTIONS, listing.selections?.irrigationSource),

@@ -3,6 +3,7 @@ import {
   INITIAL_ADDRESS_LOCATION,
   INITIAL_AMENITIES,
   INITIAL_PRICING_OTHERS,
+  INITIAL_PROPERTY_DETAILS,
 } from "../state/postPropertyInitialValues";
 import {
   hasAddressLocationErrors,
@@ -10,6 +11,7 @@ import {
   validateAddressLocation,
   validateAmenities,
   validatePricingOthers,
+  validatePropertyDetails,
 } from "../config/postPropertyForm.shared";
 
 const validAddress = {
@@ -118,6 +120,56 @@ describe("validatePricingOthers for sale", () => {
     );
 
     expect(errors).toEqual({});
+  });
+});
+
+describe("validatePropertyDetails carpet or super built up area", () => {
+  const options = { propertyType: "commercial" as const };
+  const validate = (update: Partial<typeof INITIAL_PROPERTY_DETAILS>) =>
+    validatePropertyDetails({ ...INITIAL_PROPERTY_DETAILS, ...update }, options);
+
+  it("defaults both area types to sq ft", () => {
+    expect(INITIAL_PROPERTY_DETAILS.carpetAreaType).toBe("sq-ft");
+    expect(INITIAL_PROPERTY_DETAILS.superBuildUpType).toBe("sq-ft");
+  });
+
+  it("requires at least one of the two areas", () => {
+    const errors = validate({});
+
+    expect(errors.carpetAreaNumber).toBe("Provide either carpet area or super built up area");
+    expect(errors.superBuildUpNumber).toBe("Provide either carpet area or super built up area");
+  });
+
+  it("accepts carpet area alone", () => {
+    const errors = validate({ carpetAreaNumber: "1200" });
+
+    expect(errors.carpetAreaNumber).toBeUndefined();
+    expect(errors.superBuildUpNumber).toBeUndefined();
+  });
+
+  it("accepts super built up area alone", () => {
+    const errors = validate({ superBuildUpNumber: "1500" });
+
+    expect(errors.carpetAreaNumber).toBeUndefined();
+    expect(errors.superBuildUpNumber).toBeUndefined();
+  });
+
+  it("rejects an invalid value in the filled area", () => {
+    expect(validate({ carpetAreaNumber: "0" }).carpetAreaNumber).toBe(
+      "Please enter a valid carpet area",
+    );
+    expect(validate({ superBuildUpNumber: "-5" }).superBuildUpNumber).toBe(
+      "Please enter a valid super built-up area",
+    );
+  });
+
+  it("requires a type for the filled area", () => {
+    expect(validate({ carpetAreaNumber: "1200", carpetAreaType: "" }).carpetAreaType).toBe(
+      "Please select carpet area type",
+    );
+    expect(
+      validate({ superBuildUpNumber: "1500", superBuildUpType: "" }).superBuildUpType,
+    ).toBe("Please select super build up type");
   });
 });
 

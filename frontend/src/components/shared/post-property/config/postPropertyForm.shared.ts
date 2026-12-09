@@ -368,6 +368,7 @@ export type AddressLocationFieldErrors = Partial<
     | "blockNo"
     | "flatNumber"
     | "projectName"
+    | "state"
     | "city"
     | "locality"
     | "pinCode"
@@ -661,17 +662,16 @@ type PropertyDetailsValidationOptions = {
   builder?: boolean;
 };
 
+const CARPET_OR_SUPER_BUILT_UP_MESSAGE =
+  "Provide either carpet area or super built up area";
+
 function validateCarpetArea(
   values: PropertyDetailsValues,
   errors: PropertyDetailsFieldErrors,
 ) {
-  if (!values.carpetAreaNumber.trim()) {
-    errors.carpetAreaNumber = "Please enter carpet area";
-  } else {
-    const carpetArea = Number(values.carpetAreaNumber);
-    if (!Number.isFinite(carpetArea) || carpetArea <= 0) {
-      errors.carpetAreaNumber = "Please enter a valid carpet area";
-    }
+  const carpetArea = Number(values.carpetAreaNumber);
+  if (!Number.isFinite(carpetArea) || carpetArea <= 0) {
+    errors.carpetAreaNumber = "Please enter a valid carpet area";
   }
 
   if (!values.carpetAreaType) {
@@ -683,17 +683,34 @@ function validateSuperBuildUp(
   values: PropertyDetailsValues,
   errors: PropertyDetailsFieldErrors,
 ) {
-  if (!values.superBuildUpNumber.trim()) {
-    errors.superBuildUpNumber = "Please enter super built-up area";
-  } else {
-    const superBuildUp = Number(values.superBuildUpNumber);
-    if (!Number.isFinite(superBuildUp) || superBuildUp <= 0) {
-      errors.superBuildUpNumber = "Please enter a valid super built-up area";
-    }
+  const superBuildUp = Number(values.superBuildUpNumber);
+  if (!Number.isFinite(superBuildUp) || superBuildUp <= 0) {
+    errors.superBuildUpNumber = "Please enter a valid super built-up area";
   }
 
   if (!values.superBuildUpType) {
     errors.superBuildUpType = "Please select super build up type";
+  }
+}
+
+function validateCarpetOrSuperBuiltUp(
+  values: PropertyDetailsValues,
+  errors: PropertyDetailsFieldErrors,
+) {
+  const hasCarpet = values.carpetAreaNumber.trim() !== "";
+  const hasSuperBuiltUp = values.superBuildUpNumber.trim() !== "";
+
+  if (!hasCarpet && !hasSuperBuiltUp) {
+    errors.carpetAreaNumber = CARPET_OR_SUPER_BUILT_UP_MESSAGE;
+    errors.superBuildUpNumber = CARPET_OR_SUPER_BUILT_UP_MESSAGE;
+    return;
+  }
+
+  if (hasCarpet) {
+    validateCarpetArea(values, errors);
+  }
+  if (hasSuperBuiltUp) {
+    validateSuperBuildUp(values, errors);
   }
 }
 
@@ -793,8 +810,7 @@ function validateSaleDetails(
   const errors: PropertyDetailsFieldErrors = {};
 
   if (cfg.area === "standard") {
-    validateCarpetArea(values, errors);
-    validateSuperBuildUp(values, errors);
+    validateCarpetOrSuperBuiltUp(values, errors);
     if (cfg.plotArea === "required") {
       validateAreaPair(values.plotAreaNumber, values.plotAreaType, errors, { number: "plotAreaNumber", type: "plotAreaType" }, "plot area");
     }
@@ -911,8 +927,7 @@ function validateCommercialDetails(
 ): PropertyDetailsFieldErrors {
   const errors: PropertyDetailsFieldErrors = {};
 
-  validateCarpetArea(values, errors);
-  validateSuperBuildUp(values, errors);
+  validateCarpetOrSuperBuiltUp(values, errors);
 
   if (options?.listingType === "rent-lease") {
     if (!values.ageOfConstruction) {
@@ -1045,20 +1060,7 @@ function validateResidentialDetails(
   const errors: PropertyDetailsFieldErrors = {};
   const isRent = options?.listingType === "rent-lease";
 
-  if (!values.carpetAreaNumber.trim()) {
-    errors.carpetAreaNumber = "Please enter carpet area";
-  } else {
-    const carpetArea = Number(values.carpetAreaNumber);
-    if (!Number.isFinite(carpetArea) || carpetArea <= 0) {
-      errors.carpetAreaNumber = "Please enter a valid carpet area";
-    }
-  }
-
-  if (!values.carpetAreaType) {
-    errors.carpetAreaType = "Please select carpet area type";
-  }
-
-  validateSuperBuildUp(values, errors);
+  validateCarpetOrSuperBuiltUp(values, errors);
 
   if (isRent) {
     if (!values.ageOfConstruction) {

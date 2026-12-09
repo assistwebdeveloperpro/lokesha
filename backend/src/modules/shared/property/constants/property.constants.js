@@ -44,7 +44,8 @@ const PAYMENT_PLAN = [
   "possession-linked",
 ];
 const CONVERSION_STATUS = ["converted", "not-converted", "in-process"];
-const HIGHLIGHT_KINDS = ["project-highlight", "prime-location"];
+const SAMPLE_HOUSE_AVAILABILITY = ["available", "not-available", "coming-soon"];
+const HIGHLIGHT_KINDS =["project-highlight", "prime-location"];
 
 const STANDARD_AREA_UNITS = ["sq-ft", "sq-m", "sq-yd", "sq-km"];
 const LAND_AREA_UNITS = [...STANDARD_AREA_UNITS, "acres", "guntha", "bigha"];
@@ -341,6 +342,7 @@ module.exports = {
   PROJECT_TYPE,
   PAYMENT_PLAN,
   CONVERSION_STATUS,
+  SAMPLE_HOUSE_AVAILABILITY,
   HIGHLIGHT_KINDS,
   STANDARD_AREA_UNITS,
   LAND_AREA_UNITS,
