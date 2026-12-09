@@ -45,7 +45,12 @@ function TopLocalitiesBreadcrumbs({ city }: { city: string }) {
   );
 }
 
-function TopLocalitiesEmptyState({ city }: { city: string }) {
+const LISTING_TYPE_LABEL: Record<TopLocalitiesScope["listingType"], string> = {
+  sale: "for sale",
+  "rent-lease": "for rent",
+};
+
+function TopLocalitiesEmptyState({ city, scope }: { city: string; scope: TopLocalitiesScope }) {
   return (
     <div
       role="status"
@@ -55,7 +60,7 @@ function TopLocalitiesEmptyState({ city }: { city: string }) {
         <MapPin className="h-6 w-6" />
       </span>
       <p className="text-sm font-medium text-slate-700 sm:text-base">
-        No localities with listed properties in {city} right now
+        No localities with listed properties {LISTING_TYPE_LABEL[scope.listingType]} in {city} right now
       </p>
       <p className="text-sm text-slate-500">Try selecting another city from the dropdown above.</p>
     </div>
@@ -120,7 +125,7 @@ function TopLocalitiesResults({
               ))}
             </ul>
           ) : localities.length === 0 ? (
-            <TopLocalitiesEmptyState city={city} />
+            <TopLocalitiesEmptyState city={city} scope={scope} />
           ) : (
             <ul className={GRID} aria-label={TITLE}>
               {localities.map((locality) => (

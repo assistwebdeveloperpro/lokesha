@@ -2,7 +2,7 @@
 
 import { BadgeCheck, Building2 } from "lucide-react";
 import Link from "next/link";
-import { createElement, useState } from "react";
+import { createElement } from "react";
 import { PropertyBrochureButton } from "@/components/landing/property-brochure/PropertyBrochureButton";
 import { PropertyContactButton } from "@/components/landing/property-contact/PropertyContactButton";
 import { SharePropertyButton } from "@/components/landing/property-share/SharePropertyButton";
@@ -10,6 +10,7 @@ import { SavePropertyButton } from "@/components/landing/saved-properties/SavePr
 import { buildPropertyDetailsUrl } from "@/lib/property-search-url/propertyDetailsUrl";
 import { buildSearchListingFacts, formatSearchListingPrice } from "./buildSearchListingFacts";
 import { formatSearchListingArea } from "./formatSearchListingArea";
+import { PropertySearchListingImageSlider } from "./PropertySearchListingImageSlider";
 import { getSearchListingMetricIcon } from "./searchListingMetricIcon";
 import type { PublicSearchListing } from "./publicSearchListing.types";
 
@@ -54,7 +55,6 @@ export function PropertySearchListingCard({
   listing,
   featured = false,
 }: PropertySearchListingCardProps) {
-  const [hasImageError, setHasImageError] = useState(false);
   const detailsHref = buildPropertyDetailsUrl({
     id: listing.id,
     bedrooms: listing.bedrooms,
@@ -67,7 +67,7 @@ export function PropertySearchListingCard({
     city: listing.city,
   });
 
-  const showImage = listing.imageUrl && !hasImageError;
+  const images = listing.imageUrls?.length ? listing.imageUrls : listing.imageUrl ? [listing.imageUrl] : [];
   const areaLabel = formatSearchListingArea(listing);
   const bhk = bedroomLabel(listing.bedrooms);
   const facts = buildSearchListingFacts(listing);
@@ -85,17 +85,11 @@ export function PropertySearchListingCard({
       <div className="flex flex-col lg:flex-row">
         <Link
           href={detailsHref}
+          draggable={false}
           className="relative block aspect-16/10 w-full shrink-0 overflow-hidden bg-slate-100 lg:aspect-auto lg:min-h-60 lg:w-[38%] lg:max-w-88"
         >
-          {showImage ? (
-            // eslint-disable-next-line @next/next/no-img-element
-            <img
-              src={listing.imageUrl as string}
-              alt={listing.title}
-              loading="lazy"
-              onError={() => setHasImageError(true)}
-              className="h-full w-full object-cover transition duration-300 group-hover:scale-[1.03] lg:absolute lg:inset-0 lg:min-h-full"
-            />
+          {images.length > 0 ? (
+            <PropertySearchListingImageSlider images={images} alt={listing.title} />
           ) : (
             <div className="flex h-full min-h-44 w-full flex-col items-center justify-center gap-2 text-slate-400">
               <Building2 className="h-10 w-10" aria-hidden />

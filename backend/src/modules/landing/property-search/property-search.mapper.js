@@ -106,6 +106,7 @@ function toListing(row, extras) {
   const configurationBedrooms = row.property_type === PG_DB_TYPE ? [] : bedrooms;
   const carpetAreaMin = toNumberOrNull(row.area_min) ?? minOrNull(areas);
   const carpetAreaUnit = row.area_unit ?? SQFT_UNIT;
+  const imageUrl = pickMainImage(media.filter(({ category }) => category !== BROCHURE_CATEGORY));
 
   return {
     id: row.id,
@@ -113,7 +114,8 @@ function toListing(row, extras) {
     title: row.pg_name ?? row.project_name ?? row.society_name ?? row.title,
     subtitle: buildSubtitle(row, configurationBedrooms),
     categoryLabel: configurationBedrooms.length ? `${configurationBedrooms.join(", ")} BHK ${toSubTypeLabel(row)}` : toSubTypeLabel(row),
-    imageUrl: pickMainImage(media.filter(({ category }) => category !== BROCHURE_CATEGORY)),
+    imageUrl,
+    imageUrls: toGalleryImagePaths(media, imageUrl),
     listingType: row.listing_type,
     price: priceMin,
     priceMin,

@@ -25,7 +25,7 @@ export default function NavMegaMenu({ label, buildColumns, onNavigate }: NavMega
       <div className="grid grid-cols-[repeat(4,max-content)] gap-x-10">
         {columns.map((column) => (
           <div key={column.title} className="min-w-44">
-            <h3 className="border-b-2 border-sky-400 pb-2.5 text-[15px] font-bold tracking-wide text-slate-900">
+            <h3 className="border-b-2 border-sky-400 pb-2.5 text-[15px] font-semibold tracking-wide text-slate-900">
               {column.title}
             </h3>
             <ul className="mt-3 space-y-0.8">

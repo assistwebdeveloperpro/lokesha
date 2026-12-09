@@ -7,6 +7,7 @@ export type PublicSearchListing = {
   subtitle: string;
   categoryLabel: string;
   imageUrl: string | null;
+  imageUrls?: string[];
   listingType: "sale" | "rent-lease";
   price: number | null;
   priceMin: number | null;
