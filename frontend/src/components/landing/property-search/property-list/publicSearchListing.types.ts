@@ -1,4 +1,4 @@
-export type PublicSearchPostedBy = "builder" | "owner" | "dealer";
+export type PublicSearchPostedBy = "builder" | "owner" | "agent";
 
 export type PublicSearchListing = {
   id: string;

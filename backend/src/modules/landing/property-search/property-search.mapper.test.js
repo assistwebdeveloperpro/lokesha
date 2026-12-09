@@ -23,7 +23,7 @@ const extras = { media: [], variants: [], reraRows: [] };
 describe("toListing posted by", () => {
   it.each([
     ["buyer_owner_tenant", "owner"],
-    ["agent", "dealer"],
+    ["agent", "agent"],
     ["builder", "builder"],
   ])("shows %s as %s", (postedBy, label) => {
     expect(toListing({ ...baseRow, posted_by: postedBy }, extras).postedBy).toBe(label);

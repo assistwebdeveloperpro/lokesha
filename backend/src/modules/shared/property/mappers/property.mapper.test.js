@@ -292,6 +292,15 @@ describe("toPropertyDetail", () => {
     expect(toPropertyDetail(baseData).payload).not.toHaveProperty("ownerContact");
   });
 
+  it.each([
+    ["builder_project", "builder"],
+    ["individual_property", "buyer_owner_tenant"],
+  ])("maps posted_as %s back to postingAs %s for staff", (postedAs, postingAs) => {
+    const data = { ...baseData, role: "lokesha_staff", property: { ...baseProperty, posted_as: postedAs } };
+
+    expect(toPropertyDetail(data).payload.postingAs).toBe(postingAs);
+  });
+
   it("does not set postingAs for builder role users", () => {
     const data = { ...baseData, role: "builder", property: { ...baseProperty, builder_project_id: "bp1" }, project: { project_name: "X", highlights: [], faqs: [] } };
 

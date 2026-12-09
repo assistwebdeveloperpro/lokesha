@@ -6,6 +6,6 @@ export function propertyContactDisplayName(
 ): string {
   if (name?.trim()) return name.trim();
   if (postedBy === "owner") return "Property owner";
-  if (postedBy === "dealer") return "Real estate agent";
+  if (postedBy === "agent") return "Real estate agent";
   return "Property developer";
 }

@@ -19,7 +19,7 @@ type PropertySearchListingCardProps = {
 };
 
 const postedByLabel = (postedBy: PublicSearchListing["postedBy"]) =>
-  postedBy === "owner" ? "Owner" : postedBy === "dealer" ? "Agent" : "Builder";
+  postedBy === "owner" ? "Owner" : postedBy === "agent" ? "Agent" : "Builder";
 
 const listerInitial = (name: string | null | undefined) =>
   name?.trim().charAt(0).toUpperCase() || "P";

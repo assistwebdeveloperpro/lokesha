@@ -36,7 +36,7 @@ const VARIANT: Record<PublicSearchPostedBy, ContactVariantConfig> = {
     iconClassName: "bg-sky-500/15 text-sky-700 ring-sky-500/20",
     cardAccentClassName: "from-sky-50/90 via-white to-emerald-50/30 border-sky-200/80",
   },
-  dealer: {
+  agent: {
     subtitle: "Your inquiry has been successfully sent to the real estate agent.",
     Icon: UserRound,
     iconClassName: "bg-navy-blue/10 text-navy-blue ring-navy-blue/15",

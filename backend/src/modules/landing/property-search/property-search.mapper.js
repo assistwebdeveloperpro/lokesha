@@ -167,7 +167,7 @@ function toListing(row, extras) {
 function toPosterName(property, postedBy, developerName) {
   const byRole = {
     owner: property.poster_name,
-    dealer: property.poster_agency ?? property.poster_name,
+    agent: property.poster_agency ?? property.poster_name,
     builder: developerName ?? property.poster_company ?? property.poster_name,
   };
   return byRole[postedBy] ?? DEFAULT_POSTER_NAME;

@@ -169,6 +169,8 @@ const STATUS_TRANSITIONS = {
 
 const POSTING_AS_ROLES = ["lokesha_staff", "admin"];
 const POSTING_AS_VALUES = ["buyer_owner_tenant", "agent", "builder"];
+const POSTED_AS_INDIVIDUAL = "individual_property";
+const POSTED_AS_BUILDER = "builder_project";
 
 const ADMIN_STATUS_TRANSITIONS = {
   draft: ["published"],
@@ -361,6 +363,8 @@ module.exports = {
   ADMIN_STATUS_TRANSITIONS,
   POSTING_AS_ROLES,
   POSTING_AS_VALUES,
+  POSTED_AS_INDIVIDUAL,
+  POSTED_AS_BUILDER,
   RULES,
   getRule,
   isBuilderAllowed,

@@ -1,6 +1,14 @@
 const Joi = require("joi");
 const f = require("../validation/property-payload.fields");
-const { OPTION_GROUPS, PROPERTY_TYPE_TO_DB, POSTING_AS_ROLES, getRule } = require("../constants/property.constants");
+const {
+  OPTION_GROUPS,
+  PROPERTY_TYPE_TO_DB,
+  POSTING_AS_ROLES,
+  POSTED_AS_INDIVIDUAL,
+  getRule,
+} = require("../constants/property.constants");
+
+const toPostingAs = (postedAs) => (postedAs === POSTED_AS_INDIVIDUAL ? "buyer_owner_tenant" : "builder");
 
 const FORM_TYPE_BY_DB_TYPE = Object.fromEntries(
   Object.entries(PROPERTY_TYPE_TO_DB).map(([formType, dbType]) => [dbType, formType])
@@ -189,7 +197,7 @@ function toPropertyDetail(data) {
       listingType: property.listing_type,
       propertyType,
       ...(POSTING_AS_ROLES.includes(data.role) &&
-        (property.posted_as || isBuilderListing) && { postingAs: property.posted_as ?? "builder" }),
+        (property.posted_as || isBuilderListing) && { postingAs: toPostingAs(property.posted_as) }),
       ...(data.ownerContact && { ownerContact: f.fromRow(data.ownerContact, f.OWNER_CONTACT) }),
       address: f.fromRow(property, f.ADDRESS),
       ...(data.project && { project: toProjectPayload(data.project) }),

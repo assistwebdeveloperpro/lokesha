@@ -80,11 +80,11 @@ const FLAG_FILTERS = {
 // Staff and admin listings show as Builder for projects, otherwise Agent
 const POSTED_BY_SQL = `case
   when p.listed_by in ('buyer_owner_tenant','agent','builder') then p.listed_by
-  when p.posted_as = 'builder' or p.builder_project_id is not null then 'builder'
+  when p.posted_as = 'builder_project' or p.builder_project_id is not null then 'builder'
   else 'agent'
 end`;
 
-const POSTED_BY_LABEL = { buyer_owner_tenant: "owner", agent: "dealer", builder: "builder" };
+const POSTED_BY_LABEL = { buyer_owner_tenant: "owner", agent: "agent", builder: "builder" };
 
 module.exports = {
   DEFAULT_PAGE_SIZE,

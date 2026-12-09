@@ -17,7 +17,7 @@ const CONTACT_FAILED_MESSAGE = "Unable to send your inquiry. Please try again.";
 
 const CONTACT_ROLE: Record<PublicSearchPostedBy, PropertyContactRole> = {
   owner: "owner",
-  dealer: "agent",
+  agent: "agent",
   builder: "builder",
 };
 

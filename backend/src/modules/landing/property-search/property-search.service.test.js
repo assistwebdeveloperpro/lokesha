@@ -46,7 +46,7 @@ describe("searchProperties", () => {
     const result = await searchProperties(parse({ listingType: "sale", category: "residential", city: "Ahmedabad" }));
 
     expect(result).toMatchObject({ page: 1, pageSize: 30, total: 1, otherLocalities: [] });
-    expect(result.items[0]).toMatchObject({ id: "p1", postedBy: "dealer", price: 4500000, bedrooms: [3] });
+    expect(result.items[0]).toMatchObject({ id: "p1", postedBy: "agent", price: 4500000, bedrooms: [3] });
     expect(repository.findListings).toHaveBeenCalledTimes(1);
   });
 

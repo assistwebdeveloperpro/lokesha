@@ -2,6 +2,6 @@ import type { PublicSearchPostedBy } from "@/components/landing/property-search/
 
 export function propertyDetailsContactLabel(postedBy: PublicSearchPostedBy): string {
   if (postedBy === "owner") return "Contact Owner";
-  if (postedBy === "dealer") return "Contact Agent";
+  if (postedBy === "agent") return "Contact Agent";
   return "Contact Builder";
 }

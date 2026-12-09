@@ -191,6 +191,12 @@ describe("completeDraft", () => {
     expect(filesService.restoreMoved).not.toHaveBeenCalled();
   });
 
+  it("leaves posted_as empty for normal users", async () => {
+    await completeDraft(user, DRAFT_ID, { payload: buildPayload(), submit: false });
+
+    expect(writeRepository.insertProperty.mock.calls[0][1].posted_as).toBeNull();
+  });
+
   it("does not trust postingAs for normal users", async () => {
     const payload = { ...buildPayload(), postingAs: "builder" };
     payload.project = { projectName: "Sneaky" };
@@ -224,6 +230,19 @@ describe("completeDraft", () => {
           whatsapp_number: null,
         })
       );
+    });
+
+    it.each([
+      ["lokesha_staff", staff, "buyer_owner_tenant", "individual_property"],
+      ["admin", admin, "buyer_owner_tenant", "individual_property"],
+      ["lokesha_staff", staff, "agent", "individual_property"],
+    ])("stores posted_as for %s posting as %s", async (_role, caller, postingAs, postedAs) => {
+      await completeDraft(caller, DRAFT_ID, {
+        payload: { ...buildPayload(), postingAs, ownerContact },
+        submit: false,
+      });
+
+      expect(writeRepository.insertProperty.mock.calls[0][1].posted_as).toBe(postedAs);
     });
 
     it.each([["staff", staff], ["admin", admin]])("requires the owner contact for %s", async (_role, caller) => {
