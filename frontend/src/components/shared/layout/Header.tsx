@@ -18,6 +18,7 @@ import {
 } from "./header-data";
 import { useSavedPropertiesCount } from "@/components/landing/saved-properties/savedPropertiesStore";
 import MobileSidebar from "@/components/shared/layout/MobileSidebar";
+import BuyMegaMenu from "@/components/shared/layout/nav-menu/BuyMegaMenu";
 import HeaderCitySelector from "@/components/shared/layout/city-selector/HeaderCitySelector";
 
 function FreeBadge({ className = "" }: { className?: string }) {
@@ -365,6 +366,38 @@ function DesktopUserMenu({
   );
 }
 
+function MainNavItem({ item }: { item: (typeof MAIN_NAV_ITEMS)[number] }) {
+  const [open, setOpen] = useState(false);
+  const hasMegaMenu = item.label === "Buy";
+
+  return (
+    <div
+      className="relative flex h-full items-start"
+      onMouseEnter={() => hasMegaMenu && setOpen(true)}
+      onMouseLeave={() => setOpen(false)}
+    >
+      <Link
+        href={item.href}
+        aria-haspopup={hasMegaMenu || undefined}
+        aria-expanded={hasMegaMenu ? open : undefined}
+        className={`mt-1 inline-flex items-center gap-1 px-3 font-medium transition ${
+          open
+            ? "relative z-60 h-[calc(100%-0.25rem+1px)] rounded-t-lg border border-b-0 border-gray-300 bg-white text-sky-600 shadow-[0_-2px_10px_rgba(15,23,42,0.12)]"
+            : "h-[calc(100%-0.25rem)] border border-transparent text-slate-700 hover:text-sky-600"
+        }`}
+      >
+        {item.label}
+        {item.badge && <NewBadge />}
+        <ChevronDown
+          className={`h-3.5 w-3.5 transition-transform ${open ? "rotate-180 text-sky-500" : "text-slate-400"}`}
+          aria-hidden
+        />
+      </Link>
+      {hasMegaMenu && open && <BuyMegaMenu onNavigate={() => setOpen(false)} />}
+    </div>
+  );
+}
+
 type HeaderProps = {
   compact?: boolean;
   showCitySelector?: boolean;
@@ -503,20 +536,12 @@ export default function Header({
 
         {!compact && (
           <nav
-            className="hidden border-b border-slate-200 bg-white lg:block"
+            className="relative hidden border-b border-slate-200 bg-white lg:block"
             aria-label="Main navigation"
           >
             <div className="mx-auto flex h-11 max-w-360 items-center gap-6 px-6">
               {MAIN_NAV_ITEMS.map((item) => (
-                <Link
-                  key={item.label}
-                  href={item.href}
-                  className="inline-flex items-center gap-1 rounded-md px-3 py-2 font-medium text-slate-700 transition hover:bg-slate-50 hover:text-sky-700"
-                >
-                  {item.label}
-                  {item.badge && <NewBadge />}
-                  <ChevronDown className="h-3.5 w-3.5 text-slate-400" aria-hidden />
-                </Link>
+                <MainNavItem key={item.label} item={item} />
               ))}
             </div>
           </nav>

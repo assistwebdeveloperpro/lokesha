@@ -14,6 +14,7 @@ import {
   LOGGED_IN_PROFILE_LINK,
   MAIN_NAV_ITEMS,
 } from "./header-data";
+import MobileBuyMenu from "./nav-menu/MobileBuyMenu";
 
 type MobileSidebarProps = {
   open: boolean;
@@ -83,7 +84,7 @@ export default function MobileSidebar({
         <button
           type="button"
           onClick={onClose}
-          className={`absolute -right-10 top-3 inline-flex h-8 w-8 cursor-pointer items-center justify-center rounded-full text-white transition ${
+          className={`absolute right-3 top-3 inline-flex h-8 w-8 cursor-pointer items-center justify-center rounded-full text-black transition hover:bg-slate-100 ${
             open ? "opacity-100" : "pointer-events-none opacity-0"
           }`}
           aria-label="Close menu"
@@ -216,21 +217,25 @@ export default function MobileSidebar({
 
             {MAIN_NAV_ITEMS.map((item) => (
               <li key={item.label} className="border-b border-slate-100">
-                <Link
-                  href={item.href}
-                  onClick={onClose}
-                  className="flex items-center justify-between px-4 py-3.5 text-sm text-slate-800"
-                >
-                  <span className="inline-flex items-center">
-                    {item.label}
-                    {item.badge && (
-                      <span className="ml-2 inline-flex items-center rounded px-1.5 py-0.5 text-[10px] font-bold uppercase leading-none text-slate-900 bg-amber-400">
-                        {item.badge}
-                      </span>
-                    )}
-                  </span>
-                  <ChevronRight className="h-4 w-4 text-slate-400" aria-hidden />
-                </Link>
+                {item.label === "Buy" ? (
+                  <MobileBuyMenu label={item.label} onNavigate={onClose} />
+                ) : (
+                  <Link
+                    href={item.href}
+                    onClick={onClose}
+                    className="flex items-center justify-between px-4 py-3.5 text-sm text-slate-800"
+                  >
+                    <span className="inline-flex items-center">
+                      {item.label}
+                      {item.badge && (
+                        <span className="ml-2 inline-flex items-center rounded px-1.5 py-0.5 text-[10px] font-bold uppercase leading-none text-slate-900 bg-amber-400">
+                          {item.badge}
+                        </span>
+                      )}
+                    </span>
+                    <ChevronRight className="h-4 w-4 text-slate-400" aria-hidden />
+                  </Link>
+                )}
               </li>
             ))}
 

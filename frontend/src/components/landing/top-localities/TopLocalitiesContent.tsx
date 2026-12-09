@@ -10,6 +10,7 @@ import {
   DEFAULT_SELECTED_CITY,
 } from "@/components/shared/layout/city-selector/citySelector.shared";
 import { useHeaderCity } from "@/components/shared/layout/city-selector/useHeaderCity";
+import { TopLocalitiesBanner } from "./TopLocalitiesBanner";
 import { TopLocalityCard } from "../home/top-localities/TopLocalityCard";
 import { TopLocalityCardSkeleton } from "../home/top-localities/TopLocalityCardSkeleton";
 import { DEFAULT_TOP_LOCALITIES_SCOPE } from "../home/top-localities/topLocalitiesScope";
@@ -70,17 +71,22 @@ function TopLocalitiesResults({
   scope: TopLocalitiesScope;
   onCityChange: (city: string) => void;
 }) {
+  const router = useRouter();
   const { localities, isLoading } = useTopLocalities(city, undefined, scope);
   const cityOptions = useMemo(() => getSameStateCityOptions(city), [city]);
 
   return (
     <div className="flex w-full flex-col pb-8">
+      <TopLocalitiesBanner
+        city={city}
+        onSearch={(locality) => router.push(buildLocalitySearchUrl(locality, city, scope))}
+      />
       <div className={CONTAINER}>
         <TopLocalitiesBreadcrumbs city={city} />
       </div>
 
       <div className={`${CONTAINER} flex flex-wrap items-center justify-between gap-3 py-4`}>
-        <h1 className="section-title flex min-w-0 items-center gap-3">
+        <h2 className="section-title flex min-w-0 items-center gap-3">
           <span
             className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-sky-50 text-sky-500"
             aria-hidden
@@ -88,7 +94,7 @@ function TopLocalitiesResults({
             <MapPin className="h-5 w-5" />
           </span>
           {TITLE} in {city}
-        </h1>
+        </h2>
         <div className="w-full sm:w-56">
           <CustomDropdown
             id="top-localities-city"

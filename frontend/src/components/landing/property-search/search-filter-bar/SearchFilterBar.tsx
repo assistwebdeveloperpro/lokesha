@@ -38,6 +38,7 @@ import { AREA_FILTER_STEPS } from "./areaOptions";
 import { BudgetFilterPanel } from "./BudgetFilterPanel";
 import { RangeBoundFilterPanel } from "./RangeBoundFilterPanel";
 import { getTopLocalities } from "./searchTopLocalities";
+import { useDragScroll } from "./useDragScroll";
 
 type SearchFilterBarProps = {
   criteria: PropertySearchCriteria;
@@ -94,6 +95,7 @@ function propertyTypeBarLabel(
 
 export function SearchFilterBar({ criteria, onChange }: SearchFilterBarProps) {
   const moreFilters = useMoreFiltersBar(criteria, onChange);
+  const scrollRef = useDragScroll<HTMLDivElement>();
   const headerCity = useHeaderCity();
   const categoryId = CATEGORY_ID_BY_SLUG[criteria.category];
   const { sections, propertyTypeOptions, budgetBounds, isPg } =
@@ -133,7 +135,7 @@ export function SearchFilterBar({ criteria, onChange }: SearchFilterBarProps) {
   return (
     <SearchFilterBarProvider>
       <>
-        <div className="flex items-center gap-2 overflow-x-auto pb-1 pt-0.5 [-ms-overflow-style:none] scrollbar-none [&::-webkit-scrollbar]:hidden">
+        <div ref={scrollRef} className="flex cursor-grab select-none items-center gap-2 overflow-x-auto pb-1 pt-0.5 [-ms-overflow-style:none] scrollbar-none [&::-webkit-scrollbar]:hidden">
         {propertyTypeOptions.length > 0 ? (
           <SearchFilterDropdown
             id="property-type"
