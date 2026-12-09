@@ -22,7 +22,7 @@ import type { TopLocalitiesScope } from "@/services/landing/topLocalities.servic
 import { getSameStateCityOptions, resolveCityName } from "../limelight-projects/limelightCities";
 
 const TITLE = "Top Localities";
-const CONTAINER = "mx-auto w-full max-w-360 px-4 sm:px-6 lg:px-8";
+const CONTAINER = "mx-auto w-full max-w-360 px-3 sm:px-6 lg:px-8";
 const GRID = "grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4";
 const SKELETON_COUNT = 8;
 

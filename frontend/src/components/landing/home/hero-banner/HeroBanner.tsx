@@ -21,7 +21,7 @@ export default function HeroBanner(initialSelection: HeroBannerInitialSelection)
 
   return (
     <section
-      className="relative flex min-h-155 w-full flex-col justify-center bg-cover bg-center bg-no-repeat px-4 py-12 sm:min-h-165 sm:px-6 sm:py-14 lg:min-h-170 lg:py-16"
+      className="relative flex min-h-155 w-full flex-col justify-center bg-cover bg-center bg-no-repeat px-3 py-12 sm:min-h-165 sm:px-6 sm:py-14 lg:min-h-170 lg:py-16"
       style={{
         backgroundImage: "url(/assets/images/homepage/hero-banner.png)",
       }}

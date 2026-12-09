@@ -1,5 +1,6 @@
 "use client";
 
+import { Building2 } from "lucide-react";
 import { useSearchParams } from "next/navigation";
 import { BackToReviewListLink } from "@/components/master/review-properties/BackToReviewListNav";
 import ListingsNote from "./components/ListingsNote";
@@ -54,17 +55,22 @@ export default function PostPropertyContent() {
 
         <header>
           <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:gap-8 lg:gap-30">
-            <div className="shrink-0">
-              <h1 className="font-display text-2xl font-bold text-navy-blue sm:text-2xl">
-                {isViewMode ? "Review Property" : isEditMode ? "Edit Property Details" : "Add Property Details"}
-              </h1>
-              <p className="mt-1 text-sm font-medium text-slate-600">
-                {isViewMode
-                  ? "Read-only view of the listing submitted for review"
-                  : isEditMode
-                    ? "Update your listing"
-                    : "Sell or rent your property"}
-              </p>
+            <div className="flex shrink-0 items-center gap-3">
+              <span className="bg-linear-to-r-navy-blue flex h-10 w-10 shrink-0 items-center justify-center rounded-xl text-white shadow-md sm:h-11 sm:w-11">
+                <Building2 className="h-5 w-5" strokeWidth={1.75} aria-hidden />
+              </span>
+              <div>
+                <h1 className="font-display text-lg font-bold text-navy-blue lg:text-xl">
+                  {isViewMode ? "Review Property" : isEditMode ? "Edit Property Details" : "Add Property Details"}
+                </h1>
+                <p className="text-xs font-medium text-slate-600 sm:text-sm">
+                  {isViewMode
+                    ? "Read-only view of the listing submitted for review"
+                    : isEditMode
+                      ? "Update your listing"
+                      : "Sell or rent your property"}
+                </p>
+              </div>
             </div>
             <ProgressBar percent={getProgressForStep(currentStep)} />
           </div>

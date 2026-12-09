@@ -42,8 +42,8 @@ export default function TransactionsFilterBar({ applied, isLoading, isExporting,
   };
 
   return (
-    <form onSubmit={handleSubmit} className="mt-6 rounded-2xl border border-slate-200/90 bg-white p-4 shadow-sm sm:p-5 [&_label]:text-[13px] [&_label]:font-semibold sm:[&_label]:text-[15px]">
-      <div className="flex flex-wrap items-end gap-4">
+    <form onSubmit={handleSubmit} className="mt-6 rounded-2xl border border-slate-200/90 bg-white p-3 shadow-sm sm:p-5 [&_label]:text-[13px] [&_label]:font-semibold sm:[&_label]:text-[15px]">
+      <div className="flex flex-wrap items-end gap-3 sm:gap-4">
         <div className="min-w-0 w-full sm:w-auto sm:min-w-72 sm:flex-1">
           <label htmlFor="transactions-search" className="mb-1.5 block text-sm font-medium text-slate-700">
             Search
@@ -57,7 +57,7 @@ export default function TransactionsFilterBar({ applied, isLoading, isExporting,
               onChange={(event) => change("search", event.target.value)}
               placeholder="Order no., name, mobile or Razorpay id"
               autoComplete="off"
-              className={`${fieldClassName} pl-10 focus:border-slate-200/90! focus:ring-0!`}
+              className={`${fieldClassName} pl-10 sm:pl-10 focus:border-slate-200/90! focus:ring-0!`}
             />
           </div>
         </div>

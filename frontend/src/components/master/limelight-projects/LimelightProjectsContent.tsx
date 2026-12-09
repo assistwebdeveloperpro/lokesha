@@ -22,7 +22,7 @@ export default function LimelightProjectsContent({ config = LIMELIGHT_SELECTION 
   const category = tab === "pg" || tab === "plot-land" ? undefined : tab;
 
   return (
-    <div className="w-full space-y-6 px-1 py-0 sm:space-y-8 sm:px-6 lg:px-6">
+    <div className="w-full space-y-6 px-0 py-0 sm:space-y-8 sm:px-6 lg:px-6">
       <header className="relative overflow-hidden p-0">
         <div className="relative grid grid-cols-[auto_1fr] items-center gap-x-3 gap-y-2 sm:gap-x-4 sm:gap-y-0.5">
           <span className="bg-linear-to-r-navy-blue flex h-9 w-9 shrink-0 items-center justify-center rounded-xl text-white shadow-md sm:row-span-2 sm:h-10 sm:w-10">

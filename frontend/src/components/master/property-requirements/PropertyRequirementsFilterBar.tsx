@@ -72,7 +72,7 @@ export default function PropertyRequirementsFilterBar({ applied, onApply }: Prop
     onChange: (value: string) => void,
   ) => (
     <div
-      className="w-full min-w-0 sm:w-(--filter-width) [&_button]:text-xs sm:[&_button]:text-sm"
+      className="w-full min-w-0 sm:w-(--filter-width) sm:max-w-full [&_button]:text-xs sm:[&_button]:text-sm"
       style={{ "--filter-width": getDropdownFilterStyle(label, options).width } as CSSProperties}
     >
       <label htmlFor={`requirements-filter-${key}`} className={labelClassName}>
@@ -90,7 +90,7 @@ export default function PropertyRequirementsFilterBar({ applied, onApply }: Prop
   );
 
   return (
-    <div className="mt-4 overflow-hidden rounded-2xl border border-slate-200/80 bg-linear-to-br from-white via-slate-50/80 to-sky-50/40 p-3.5 sm:mt-6 sm:p-5 shadow-[0_1px_3px_rgba(15,23,42,.06),0_8px_24px_rgba(15,23,42,.04)]">
+    <div className="mt-4 overflow-hidden rounded-2xl border border-slate-200/80 bg-linear-to-br from-white via-slate-50/80 to-sky-50/40 p-3 sm:mt-6 sm:p-5 shadow-[0_1px_3px_rgba(15,23,42,.06),0_8px_24px_rgba(15,23,42,.04)]">
       <div className="mb-4 flex items-center gap-2.5">
         <span className="bg-linear-to-r-navy-blue flex h-9 w-9 shrink-0 items-center justify-center rounded-xl text-white shadow-md">
           <Filter className="h-4 w-4" aria-hidden />
@@ -101,7 +101,7 @@ export default function PropertyRequirementsFilterBar({ applied, onApply }: Prop
         </div>
       </div>
 
-      <div className="flex flex-wrap items-start gap-4">
+      <div className="flex flex-wrap items-start gap-3 sm:gap-4">
         <div className="min-w-0 w-full sm:min-w-72 sm:flex-1">
           <label htmlFor="requirements-filter-search" className={labelClassName}>
             Search
@@ -117,7 +117,7 @@ export default function PropertyRequirementsFilterBar({ applied, onApply }: Prop
               value={text.search}
               onChange={(event) => setText((current) => ({ ...current, search: event.target.value }))}
               placeholder="Search Name, Email, Phone, Requirement"
-              className={`${fieldClassName} pl-10`}
+              className={`${fieldClassName} pl-10 sm:pl-10`}
               autoComplete="off"
             />
           </div>

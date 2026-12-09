@@ -17,7 +17,7 @@ export default function SubscriptionPackagesContent() {
   const [viewingHistory, setViewingHistory] = useState<SubscriptionPackage | null>(null);
 
   return (
-    <div className="w-full px-1 py-0 sm:px-6 lg:px-6">
+    <div className="w-full px-0 py-0 sm:px-6 lg:px-6">
       <header className="flex flex-wrap items-center justify-between gap-x-3 gap-y-2">
         <div className="flex min-w-0 items-center gap-3">
           <span className="bg-linear-to-r-navy-blue flex h-10 w-10 shrink-0 items-center justify-center rounded-xl text-white shadow-md sm:h-11 sm:w-11">

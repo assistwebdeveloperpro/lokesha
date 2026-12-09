@@ -30,7 +30,7 @@ export function ResidentialPropertiesSection() {
 
   return (
     <section aria-label={SECTION_TITLE} className="w-full">
-      <div className="mx-auto w-full max-w-360 px-4 py-6 sm:px-6 lg:px-8">
+      <div className="mx-auto w-full max-w-360 px-3 py-6 sm:px-6 lg:px-8">
         <header className="px-2">
           <h2 className="section-title flex min-w-0 items-center gap-3">
             <span

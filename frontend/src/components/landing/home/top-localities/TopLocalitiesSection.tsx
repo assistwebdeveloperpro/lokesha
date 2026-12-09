@@ -31,7 +31,7 @@ export function TopLocalitiesSection() {
 
   return (
     <section aria-label={SECTION_TITLE} className="w-full">
-      <div className="mx-auto w-full max-w-360 px-4 py-6 sm:px-6 lg:px-8">
+      <div className="mx-auto w-full max-w-360 px-3 py-6 sm:px-6 lg:px-8">
         <header className="flex items-center justify-between gap-4 px-2">
           <h2 className="section-title flex min-w-0 items-center gap-3">
             <span

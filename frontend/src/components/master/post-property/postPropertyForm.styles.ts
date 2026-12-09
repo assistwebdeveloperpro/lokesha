@@ -22,7 +22,7 @@ export const POST_PROPERTY_STEP_ACCENT =
   "h-10 w-1.5 shrink-0 rounded-full bg-gradient-to-b from-sky-400 to-sky-600 shadow-sm shadow-sky-500/25";
 
 export const POST_PROPERTY_STEP_TITLE =
-  "font-display text-xl font-bold text-slate-800 sm:text-2xl";
+  "font-display text-lg font-bold text-slate-800 lg:text-xl";
 
 export const POST_PROPERTY_STEP_DESC =
   "mt-0.5 text-sm font-medium text-slate-500";

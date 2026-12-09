@@ -45,7 +45,7 @@ export function WhyChooseSection() {
           className="pointer-events-none absolute inset-0 bg-[radial-gradient(ellipse_at_top_right,rgba(56,189,248,0.35),transparent_60%)]"
           aria-hidden
         />
-        <div className="relative mx-auto w-full max-w-360 px-4 py-9 sm:px-6 lg:px-8">
+        <div className="relative mx-auto w-full max-w-360 px-3 py-9 sm:px-6 lg:px-8">
           <header className="text-center">
             <h2 className="text-xl font-bold text-white sm:text-3xl">{SECTION_TITLE}</h2>
             <p className="mt-2 text-xs text-sky-100 sm:text-base">{SECTION_SUBTITLE}</p>

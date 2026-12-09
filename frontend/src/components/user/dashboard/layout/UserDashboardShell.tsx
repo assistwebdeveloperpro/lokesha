@@ -380,7 +380,7 @@ function UserDashboardShellInner({
 
       <SidebarInset className="min-h-0 overflow-hidden">
         <header className="z-30 shrink-0 border-b border-slate-200 bg-white/95 backdrop-blur">
-          <div className="flex h-16 items-center justify-between px-4 sm:px-6 lg:px-8">
+          <div className="flex h-16 items-center justify-between gap-2 px-3 sm:px-6 lg:px-8">
             <div className="flex items-center gap-2">
               <SidebarTrigger
                 aria-label={
@@ -424,8 +424,8 @@ function UserDashboardShellInner({
           </div>
         </header>
 
-        <main className="min-h-0 flex-1 overflow-y-auto px-4 py-5 sm:px-6 sm:py-6 lg:px-8">
-          <div className="rounded-2xl border border-slate-200 bg-white p-4 shadow-[0_1px_2px_rgba(15,23,42,.04)] sm:p-5">
+        <main className="min-h-0 flex-1 overflow-x-hidden overflow-y-auto px-2 pt-3 pb-[calc(2.5rem+env(safe-area-inset-bottom))] sm:px-6 sm:py-6 lg:px-8">
+          <div className="rounded-2xl border border-slate-200 bg-white p-3 shadow-[0_1px_2px_rgba(15,23,42,.04)] sm:p-5">
             {children}
           </div>
         </main>

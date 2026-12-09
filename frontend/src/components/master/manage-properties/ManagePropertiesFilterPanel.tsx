@@ -1,7 +1,9 @@
 "use client";
 
 import { Filter, Search } from "lucide-react";
-import CustomDropdown from "@/components/shared/CustomDropdown";
+import type { CSSProperties } from "react";
+import CustomDropdown, { type DropdownOption } from "@/components/shared/CustomDropdown";
+import { getDropdownFilterStyle } from "@/components/shared/ui/filterWidth";
 import { useResetState } from "@/hooks/useResetState";
 import {
   MANAGE_ROLE_FILTER_OPTIONS,
@@ -23,8 +25,11 @@ const toDropdownOptions = (values: string[], allLabel: string) => [
   ...values.map((value) => ({ value, label: value })),
 ];
 
+const getFilterWidthVar = (label: string, options: DropdownOption[]) =>
+  ({ "--filter-width": getDropdownFilterStyle(label, options).width }) as CSSProperties;
+
 const fieldClassName =
-  "w-full min-h-11 appearance-none rounded-xl border border-slate-200/90 bg-white px-3.5 py-2.5 text-sm font-medium text-slate-900 shadow-sm transition focus:border-sky-500 focus:outline-none focus:ring-2 focus:ring-sky-500/20";
+  "w-full min-h-11 appearance-none rounded-xl border border-slate-200/90 bg-white py-2.5 pl-10 pr-3.5 text-sm font-medium text-slate-900 shadow-sm transition focus:border-sky-500 focus:outline-none focus:ring-2 focus:ring-sky-500/20";
 
 export default function ManagePropertiesFilterPanel({
   applied,
@@ -38,6 +43,9 @@ export default function ManagePropertiesFilterPanel({
   const [city, setCity] = useResetState(() => applied.city, [applied]);
   const [locality, setLocality] = useResetState(() => applied.locality, [applied]);
 
+  const cityOptions = toDropdownOptions(filterOptions.cities, "All cities");
+  const localityOptions = toDropdownOptions(filterOptions.localities, "All localities");
+
   const handleSubmit = (event: React.FormEvent) => {
     event.preventDefault();
     onApply({ projectName: projectName.trim(), role, status, city, locality });
@@ -46,7 +54,7 @@ export default function ManagePropertiesFilterPanel({
   return (
     <form
       onSubmit={handleSubmit}
-      className="mt-5 overflow-hidden rounded-2xl border border-slate-200/80 bg-linear-to-br from-white via-slate-50/80 to-sky-50/40 p-4 shadow-[0_1px_3px_rgba(15,23,42,.06),0_8px_24px_rgba(15,23,42,.04)] sm:p-5 [&_label]:text-[13px] [&_label]:font-semibold sm:[&_label]:text-[15px]"
+      className="mt-5 overflow-hidden rounded-2xl border border-slate-200/80 bg-linear-to-br from-white via-slate-50/80 to-sky-50/40 p-3 shadow-[0_1px_3px_rgba(15,23,42,.06),0_8px_24px_rgba(15,23,42,.04)] sm:p-5 [&_label]:text-[13px] [&_label]:font-semibold sm:[&_label]:text-[15px]"
     >
       <div className="mb-4 flex items-center gap-2.5">
         <span className="bg-linear-to-r-navy-blue flex h-9 w-9 shrink-0 items-center justify-center rounded-xl text-white shadow-md">
@@ -58,8 +66,8 @@ export default function ManagePropertiesFilterPanel({
         </div>
       </div>
 
-      <div className="flex flex-wrap items-end gap-4 lg:flex-nowrap">
-        <div className="min-w-0 w-full sm:w-64 lg:w-auto lg:flex-[1.6]">
+      <div className="flex flex-wrap items-end gap-3 sm:gap-4">
+        <div className="min-w-0 w-full sm:w-auto sm:min-w-64 sm:flex-[1.6]">
           <label htmlFor="manage-filter-project" className="mb-1.5 block text-sm font-medium text-slate-700">
             Project name
           </label>
@@ -74,13 +82,16 @@ export default function ManagePropertiesFilterPanel({
               value={projectName}
               onChange={(event) => setProjectName(event.target.value)}
               placeholder="Search project"
-              className={`${fieldClassName} pl-10 focus:border-slate-200/90! focus:ring-0!`}
+              className={`${fieldClassName} focus:border-slate-200/90! focus:ring-0!`}
               autoComplete="off"
             />
           </div>
         </div>
 
-        <div className="min-w-0 w-full sm:w-44 lg:w-auto lg:flex-1">
+        <div
+          className="min-w-0 w-full sm:w-(--filter-width) sm:max-w-full"
+          style={getFilterWidthVar("City", cityOptions)}
+        >
           <CustomDropdown
             id="manage-filter-city"
             label="City"
@@ -89,12 +100,15 @@ export default function ManagePropertiesFilterPanel({
             searchable
             searchPlaceholder="Search city"
             value={city}
-            options={toDropdownOptions(filterOptions.cities, "All cities")}
+            options={cityOptions}
             onChange={setCity}
           />
         </div>
 
-        <div className="min-w-0 w-full sm:w-44 lg:w-auto lg:flex-1">
+        <div
+          className="min-w-0 w-full sm:w-(--filter-width) sm:max-w-full"
+          style={getFilterWidthVar("Locality", localityOptions)}
+        >
           <CustomDropdown
             id="manage-filter-locality"
             label="Locality"
@@ -103,12 +117,15 @@ export default function ManagePropertiesFilterPanel({
             searchable
             searchPlaceholder="Search locality"
             value={locality}
-            options={toDropdownOptions(filterOptions.localities, "All localities")}
+            options={localityOptions}
             onChange={setLocality}
           />
         </div>
 
-        <div className="min-w-0 w-full sm:w-44 lg:w-auto lg:flex-1">
+        <div
+          className="min-w-0 w-full sm:w-(--filter-width) sm:max-w-full"
+          style={getFilterWidthVar("Role", MANAGE_ROLE_FILTER_OPTIONS)}
+        >
           <CustomDropdown
             id="manage-filter-role"
             label="Role"
@@ -120,7 +137,10 @@ export default function ManagePropertiesFilterPanel({
           />
         </div>
 
-        <div className="min-w-0 w-full sm:w-44 lg:w-auto lg:flex-1">
+        <div
+          className="min-w-0 w-full sm:w-(--filter-width) sm:max-w-full"
+          style={getFilterWidthVar("Status", MANAGE_STATUS_FILTER_OPTIONS)}
+        >
           <CustomDropdown
             id="manage-filter-status"
             label="Status"
@@ -132,11 +152,11 @@ export default function ManagePropertiesFilterPanel({
           />
         </div>
 
-        <div className="w-full sm:w-auto lg:shrink-0">
+        <div className="w-full sm:w-auto sm:shrink-0">
           <button
             type="submit"
             disabled={isLoading}
-            className="bg-linear-to-r-navy-blue inline-flex min-h-11 w-full cursor-pointer items-center justify-center gap-2 rounded-xl px-6 text-sm font-semibold text-white shadow-md transition hover:shadow-lg disabled:cursor-not-allowed disabled:opacity-60 lg:w-auto lg:min-w-34"
+            className="bg-linear-to-r-navy-blue inline-flex min-h-11 w-full cursor-pointer items-center justify-center gap-2 rounded-xl px-6 text-sm font-semibold text-white shadow-md transition hover:shadow-lg disabled:cursor-not-allowed disabled:opacity-60 sm:w-auto sm:min-w-34"
           >
             <Filter className="h-4 w-4" aria-hidden />
             Filter

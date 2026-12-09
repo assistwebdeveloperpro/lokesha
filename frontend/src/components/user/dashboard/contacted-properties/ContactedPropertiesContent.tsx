@@ -22,7 +22,7 @@ export default function ContactedPropertiesContent() {
     useContactedProperties();
 
   return (
-    <div className="w-full px-1 py-0 sm:px-6 lg:px-6">
+    <div className="w-full px-0 py-0 sm:px-6 lg:px-6">
       <header className="flex items-center gap-3">
         <span className="bg-linear-to-r-navy-blue flex h-11 w-11 items-center justify-center rounded-xl text-white shadow-md">
           <Handshake className="h-5 w-5" strokeWidth={1.75} aria-hidden />

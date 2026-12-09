@@ -14,7 +14,7 @@ type UsersFilterBarProps = {
 const SEARCH_DEBOUNCE_MS = 400;
 
 const fieldClassName =
-  "w-full min-h-11 rounded-xl border border-slate-200/90 bg-white px-3.5 py-2.5 pl-10 text-sm font-medium text-slate-900 shadow-sm transition focus:border-sky-500 focus:outline-none focus:ring-2 focus:ring-sky-500/20";
+  "w-full min-h-11 rounded-xl border border-slate-200/90 bg-white py-2.5 pl-10 pr-3.5 text-sm font-medium text-slate-900 shadow-sm transition focus:border-sky-500 focus:outline-none focus:ring-2 focus:ring-sky-500/20";
 
 export default function UsersFilterBar({ applied, onApply }: UsersFilterBarProps) {
   const [search, setSearch] = useState(applied.search);
@@ -36,8 +36,8 @@ export default function UsersFilterBar({ applied, onApply }: UsersFilterBarProps
   };
 
   return (
-    <div className="mt-6 rounded-2xl border border-slate-200/90 bg-white p-4 shadow-sm sm:p-5 [&_label]:text-[13px] [&_label]:font-semibold sm:[&_label]:text-[15px]">
-      <div className="flex flex-wrap items-end gap-4">
+    <div className="mt-6 rounded-2xl border border-slate-200/90 bg-white p-3 shadow-sm sm:p-5 [&_label]:text-[13px] [&_label]:font-semibold sm:[&_label]:text-[15px]">
+      <div className="flex flex-wrap items-end gap-3 sm:gap-4">
         <div className="min-w-0 w-full sm:w-auto sm:min-w-64 sm:flex-1">
           <label htmlFor="users-search" className="mb-1.5 block text-sm font-medium text-slate-700">
             Search

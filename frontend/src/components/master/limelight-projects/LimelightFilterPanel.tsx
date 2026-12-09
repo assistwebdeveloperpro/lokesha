@@ -82,7 +82,7 @@ export default function LimelightFilterPanel({
   return (
     <form
       onSubmit={handleSubmit}
-      className="overflow-hidden rounded-2xl border border-slate-200/80 bg-linear-to-br from-white via-slate-50/80 to-sky-50/40 p-3.5 shadow-[0_1px_3px_rgba(15,23,42,.06),0_8px_24px_rgba(15,23,42,.04)] min-[420px]:p-4 sm:p-6 [&_label]:text-[13px] [&_label]:font-semibold sm:[&_label]:text-[15px]"
+      className="overflow-hidden rounded-2xl border border-slate-200/80 bg-linear-to-br from-white via-slate-50/80 to-sky-50/40 p-3 shadow-[0_1px_3px_rgba(15,23,42,.06),0_8px_24px_rgba(15,23,42,.04)] sm:p-6 [&_label]:text-[13px] [&_label]:font-semibold sm:[&_label]:text-[15px]"
     >
       <div className="mb-4 flex items-center gap-3 border-b border-slate-200/70 pb-4 sm:mb-5 sm:border-b-0 sm:pb-0">
         <span className="bg-linear-to-r-navy-blue flex h-10 w-10 shrink-0 items-center justify-center rounded-xl text-white shadow-md sm:h-9 sm:w-9">
@@ -98,11 +98,11 @@ export default function LimelightFilterPanel({
         </div>
       </div>
 
-      <div className="grid grid-cols-1 gap-3 min-[420px]:grid-cols-2 sm:flex sm:flex-wrap sm:items-start sm:gap-4 xl:flex-nowrap xl:items-end">
+      <div className="grid grid-cols-1 gap-3 min-[420px]:grid-cols-2 sm:flex sm:flex-wrap sm:items-start sm:gap-4 xl:items-end">
         {TEXT_FIELDS.map(({ key, label, placeholder }) => (
           <div
             key={key}
-            className={`min-w-0 ${key === "keyword" ? "min-[420px]:col-span-2 sm:min-w-96 sm:flex-2 xl:min-w-0" : "sm:w-auto sm:min-w-52 sm:flex-1 xl:min-w-0"}`}
+            className={`min-w-0 ${key === "keyword" ? "min-[420px]:col-span-2 sm:min-w-96 sm:flex-2" : "sm:w-auto sm:min-w-52 sm:flex-1"}`}
           >
             <label htmlFor={`limelight-filter-${key}`} className="mb-1.5 block text-sm font-medium text-slate-700">
               {label}
@@ -130,7 +130,7 @@ export default function LimelightFilterPanel({
 
         {config.showPriceFilter
           ? PRICE_FIELDS.map(({ key, label, placeholder }) => (
-              <div key={key} className="min-w-0 sm:w-auto sm:min-w-36 sm:flex-1 xl:min-w-0">
+              <div key={key} className="min-w-0 sm:w-auto sm:min-w-36 sm:flex-1">
                 <label htmlFor={`limelight-filter-${key}`} className="mb-1.5 block text-sm font-medium text-slate-700">
                   {label} (₹)
                 </label>

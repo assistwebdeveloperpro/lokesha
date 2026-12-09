@@ -22,10 +22,10 @@ type LeadsFilterBarProps = {
 };
 
 const SEARCH_DEBOUNCE_MS = 400;
-const SEARCH_PLACEHOLDER = "Search Lead, Property, Property Listed By";
+const SEARCH_PLACEHOLDER = "Search lead or property";
 
 const fieldClassName =
-  "w-full min-h-11 appearance-none rounded-xl border border-slate-200/90 bg-white px-3.5 py-2.5 pl-10 text-sm font-medium text-slate-900 shadow-sm transition focus:border-sky-500 focus:outline-none focus:ring-2 focus:ring-sky-500/20";
+  "w-full min-h-11 appearance-none rounded-xl border border-slate-200/90 bg-white py-2.5 pl-10 pr-3.5 text-sm font-medium text-slate-900 shadow-sm transition focus:border-sky-500 focus:outline-none focus:ring-2 focus:ring-sky-500/20";
 
 type SelectFilterKey = "phone" | "verification" | "listedBy" | "propertyType" | "listingType";
 
@@ -64,7 +64,7 @@ export default function LeadsFilterBar({ applied, onApply }: LeadsFilterBarProps
   };
 
   return (
-    <div className="mt-4 overflow-hidden rounded-2xl [&_label]:text-[13px] [&_label]:font-semibold sm:[&_label]:text-[15px] sm:mt-6 border border-slate-200/80 bg-linear-to-br from-white via-slate-50/80 to-sky-50/40 p-5 shadow-[0_1px_3px_rgba(15,23,42,.06),0_8px_24px_rgba(15,23,42,.04)]">
+    <div className="mt-4 overflow-hidden rounded-2xl [&_label]:text-[13px] [&_label]:font-semibold sm:[&_label]:text-[15px] sm:mt-6 border border-slate-200/80 bg-linear-to-br from-white via-slate-50/80 to-sky-50/40 p-3 shadow-[0_1px_3px_rgba(15,23,42,.06),0_8px_24px_rgba(15,23,42,.04)] sm:p-5">
       <div className="mb-4 flex items-center gap-2.5">
         <span className="bg-linear-to-r-navy-blue flex h-9 w-9 shrink-0 items-center justify-center rounded-xl text-white shadow-md">
           <Filter className="h-4 w-4" aria-hidden />
@@ -75,8 +75,8 @@ export default function LeadsFilterBar({ applied, onApply }: LeadsFilterBarProps
         </div>
       </div>
 
-      <div className="flex flex-wrap items-start gap-4 lg:flex-nowrap">
-        <div className="min-w-0 w-full sm:w-auto sm:min-w-72 sm:flex-1 lg:min-w-40">
+      <div className="flex flex-wrap items-start gap-3 sm:gap-4">
+        <div className="min-w-0 w-full sm:w-auto sm:min-w-72 sm:flex-1">
           <label htmlFor="leads-filter-search" className="mb-1.5 block text-sm font-medium text-slate-700">
             Search
           </label>

@@ -1,5 +1,6 @@
 "use client";
 
+import { ClipboardCheck } from "lucide-react";
 import { usePathname, useRouter, useSearchParams } from "next/navigation";
 import { useCallback } from "react";
 import LoadingLabel from "@/components/shared/ui/LoadingLabel";
@@ -53,14 +54,19 @@ export default function ReviewPropertiesContent() {
   });
 
   return (
-    <div className="w-full px-1 py-0 sm:px-6 lg:px-6">
-      <header>
-        <h1 className="font-display text-lg font-bold text-slate-800 lg:text-xl">Review Properties</h1>
-        {!isLoading && !error ? (
-          <p className="mt-1 text-xs text-slate-500 sm:text-sm">
-            {total} {total === 1 ? "property" : "properties"}
-          </p>
-        ) : null}
+    <div className="w-full px-0 py-0 sm:px-6 lg:px-6">
+      <header className="flex min-w-0 items-center gap-3">
+        <span className="bg-linear-to-r-navy-blue flex h-10 w-10 shrink-0 items-center justify-center rounded-xl text-white shadow-md sm:h-11 sm:w-11">
+          <ClipboardCheck className="h-5 w-5" strokeWidth={1.75} aria-hidden />
+        </span>
+        <div className="min-w-0">
+          <h1 className="font-display truncate text-lg font-bold text-slate-800 lg:text-xl">Review Properties</h1>
+          {!isLoading && !error ? (
+            <p className="truncate text-xs text-slate-500 sm:text-sm">
+              {total} {total === 1 ? "property" : "properties"}
+            </p>
+          ) : null}
+        </div>
       </header>
 
       <section
