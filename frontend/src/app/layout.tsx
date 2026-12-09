@@ -1,5 +1,6 @@
 import type { Metadata, Viewport } from "next";
 import localFont from "next/font/local";
+import Script from "next/script";
 import { RecentSearchesSync } from "@/components/landing/recent-searches/RecentSearchesSync";
 import { SeenHistorySync } from "@/components/landing/seen-properties/SeenHistorySync";
 import { ToastProvider } from "@/components/shared/ui/ToastProvider";
@@ -60,6 +61,8 @@ export const metadata: Metadata = {
   },
 };
 
+const GTM_ID = process.env.NEXT_PUBLIC_GTM_ID;
+
 export const viewport: Viewport = {
   colorScheme: "light",
   themeColor: "#ffffff",
@@ -80,6 +83,26 @@ export default function RootLayout({
         className="min-h-full flex flex-col"
         suppressHydrationWarning
       >
+        {GTM_ID && (
+          <>
+            <Script id="gtm-init" strategy="afterInteractive">
+              {`window.dataLayer=window.dataLayer||[];window.dataLayer.push({'gtm.start':new Date().getTime(),event:'gtm.js'});`}
+            </Script>
+            <Script
+              id="gtm-loader"
+              src={`https://www.googletagmanager.com/gtm.js?id=${GTM_ID}`}
+              strategy="afterInteractive"
+            />
+            <noscript>
+              <iframe
+                src={`https://www.googletagmanager.com/ns.html?id=${GTM_ID}`}
+                height="0"
+                width="0"
+                style={{ display: "none", visibility: "hidden" }}
+              />
+            </noscript>
+          </>
+        )}
         <ToastProvider>
           <SeenHistorySync />
           <RecentSearchesSync />
