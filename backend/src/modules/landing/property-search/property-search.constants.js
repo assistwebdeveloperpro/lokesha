@@ -77,10 +77,11 @@ const FLAG_FILTERS = {
   cornerShop: { column: "is_corner_shop", types: ["commercial"] },
 };
 
-// Who the listing is shown as, staff and admin pick it while posting
+// Staff and admin listings show as Builder for projects, otherwise Agent
 const POSTED_BY_SQL = `case
   when p.listed_by in ('buyer_owner_tenant','agent','builder') then p.listed_by
-  else coalesce(p.posted_as, case when p.builder_project_id is not null then 'builder' else 'buyer_owner_tenant' end)
+  when p.posted_as = 'builder' or p.builder_project_id is not null then 'builder'
+  else 'agent'
 end`;
 
 const POSTED_BY_LABEL = { buyer_owner_tenant: "owner", agent: "dealer", builder: "builder" };

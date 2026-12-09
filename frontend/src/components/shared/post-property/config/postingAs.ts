@@ -8,8 +8,14 @@ export const POSTING_AS_OPTIONS: { value: PostingAsId; label: string }[] = [
   { value: "builder", label: "Builder" },
 ];
 
+// Staff and admin pick a listing type; individual maps to owner, project to builder
+export const STAFF_LISTING_TYPE_OPTIONS: { value: PostingAsId; label: string }[] = [
+  { value: "buyer_owner_tenant", label: "Individual Property" },
+  { value: "builder", label: "Builder project" },
+];
+
 export function isPostingAsId(value: string): value is PostingAsId {
-  return POSTING_AS_OPTIONS.some((option) => option.value === value);
+  return STAFF_LISTING_TYPE_OPTIONS.some((option) => option.value === value);
 }
 
 // Owner and agent posts keep amenities optional; builder listings do not

@@ -2,7 +2,7 @@ import { UserCog, Users } from "lucide-react";
 import CustomDropdown from "@/components/shared/CustomDropdown";
 import {
   isPostingAsId,
-  POSTING_AS_OPTIONS,
+  STAFF_LISTING_TYPE_OPTIONS,
   type PostingAsId,
 } from "../config/postingAs";
 import {
@@ -20,7 +20,7 @@ type PostingAsSectionProps = {
 };
 
 export default function PostingAsSection({ value, onChange }: PostingAsSectionProps) {
-  const selectedLabel = POSTING_AS_OPTIONS.find((option) => option.value === value)?.label;
+  const selectedLabel = STAFF_LISTING_TYPE_OPTIONS.find((option) => option.value === value)?.label;
 
   return (
     <>
@@ -32,9 +32,11 @@ export default function PostingAsSection({ value, onChange }: PostingAsSectionPr
               <UserCog className="h-5 w-5" aria-hidden />
             </span>
             <div>
-              <h2 className={POST_PROPERTY_SECTION_TITLE}>Posting this listing as</h2>
+              <h2 className={POST_PROPERTY_SECTION_TITLE}>
+                How would you like to list the property?
+              </h2>
               <p className={POST_PROPERTY_SECTION_DESC}>
-                Choose the user type to open the matching post property form.
+                Select a listing type to continue with the relevant property form.
               </p>
             </div>
           </div>
@@ -42,10 +44,10 @@ export default function PostingAsSection({ value, onChange }: PostingAsSectionPr
           <div className="w-full md:max-w-xs">
             <CustomDropdown
               id="staff-posting-as"
-              label="User type"
+              label="Listing type"
               staticLabel
               value={value}
-              options={[PLACEHOLDER_OPTION, ...POSTING_AS_OPTIONS]}
+              options={[PLACEHOLDER_OPTION, ...STAFF_LISTING_TYPE_OPTIONS]}
               onChange={(next) => {
                 if (isPostingAsId(next)) {
                   onChange(next);
@@ -72,10 +74,10 @@ export default function PostingAsSection({ value, onChange }: PostingAsSectionPr
             <Users className="h-6 w-6 text-navy-blue" strokeWidth={1.75} aria-hidden />
           </span>
           <h3 className="font-display mt-6 text-lg font-bold tracking-tight text-slate-800 sm:text-xl">
-            Choose a user type
+            Choose a listing type
           </h3>
           <p className="mt-2 max-w-md text-sm leading-relaxed text-slate-500">
-            Select a user type above to start filling the property details.
+            Select a listing type above to start filling the property details.
           </p>
         </section>
       )}
