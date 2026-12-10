@@ -11,6 +11,7 @@ import PostPropertyStepCard from "../components/PostPropertyStepCard";
 import SubTypeDetailsTabs from "../step-2-property-details/SubTypeDetailsTabs";
 import type { PostPropertyForm } from "../hooks/usePostPropertyForm";
 import PricingOthersField from "./PricingOthersField";
+import ZeroBrokerageField from "./ZeroBrokerageField";
 
 function getSubmitLabel(isSubmitting: boolean, submitsOnSave: boolean, isAdmin: boolean) {
   if (!submitsOnSave) {
@@ -37,6 +38,8 @@ export default function PricingOthersStep({ form }: { form: PostPropertyForm }) 
   } = form;
   const { showBuilderFields, isMultiSubType, isRent, builderConfig } = derived;
   const { propertyType } = draft;
+  // Agent and staff individual listings only; builder projects never ask it
+  const showZeroBrokerage = derived.showOwnerContact && !showBuilderFields;
 
   // Admins can close a published listing, which is not possible for a draft
   const secondaryAction =
@@ -170,6 +173,13 @@ export default function PricingOthersStep({ form }: { form: PostPropertyForm }) 
       }
     >
       {renderPricingFields()}
+
+      {showZeroBrokerage ? (
+        <ZeroBrokerageField
+          value={draft.pricingOthers.zeroBrokerage}
+          onChange={(value) => handlers.changePricing("zeroBrokerage", value)}
+        />
+      ) : null}
 
       {showBuilderFields ? (
         <>

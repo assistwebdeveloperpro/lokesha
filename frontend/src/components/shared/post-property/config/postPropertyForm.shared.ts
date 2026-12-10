@@ -586,7 +586,6 @@ export type PropertyDetailsValues = {
   penthouseType: string;
   terraceEntry: string[];
   leasedOutAnswered: boolean;
-  zeroBrokerage: ZeroBrokerageAnswer;
 };
 
 export type ZeroBrokerageAnswer = "yes" | "no" | "";
@@ -1590,6 +1589,7 @@ export type PricingOthersValues = {
   expectedPrice: string;
   priceInclusion: string[];
   priceNegotiable: boolean;
+  zeroBrokerage: ZeroBrokerageAnswer;
   transferFee: string;
   bookingAmount: string;
   maintenanceCharges: string;

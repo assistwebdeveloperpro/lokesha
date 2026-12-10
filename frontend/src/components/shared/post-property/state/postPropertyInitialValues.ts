@@ -52,7 +52,6 @@ export const INITIAL_PROPERTY_DETAILS: PropertyDetailsValues = {
   availableFrom: "",
   interiorModificationAllowed: false,
   tenantPreferences: [],
-  zeroBrokerage: "",
   ...EMPTY_PROPERTY_DETAILS_EXTRA,
 };
 
@@ -63,6 +62,7 @@ export const INITIAL_PRICING_OTHERS: PricingOthersValues = {
   expectedPrice: "",
   priceInclusion: [],
   priceNegotiable: false,
+  zeroBrokerage: "",
   transferFee: "",
   bookingAmount: "",
   maintenanceCharges: "",
