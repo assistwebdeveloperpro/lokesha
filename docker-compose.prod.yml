@@ -59,10 +59,12 @@ services:
           NEXT_PUBLIC_API_BASE_URL: ${NEXT_PUBLIC_API_BASE_URL}
           NEXT_PUBLIC_SITE_URL: ${NEXT_PUBLIC_SITE_URL}
           NEXT_PUBLIC_GTM_ID: ${NEXT_PUBLIC_GTM_ID}
+          NEXT_PUBLIC_CLARITY_ID: ${NEXT_PUBLIC_CLARITY_ID}
       environment:
         NEXT_PUBLIC_API_BASE_URL: ${NEXT_PUBLIC_API_BASE_URL}
         NEXT_PUBLIC_SITE_URL: ${NEXT_PUBLIC_SITE_URL}
         NEXT_PUBLIC_GTM_ID: ${NEXT_PUBLIC_GTM_ID}
+        NEXT_PUBLIC_CLARITY_ID: ${NEXT_PUBLIC_CLARITY_ID}
       container_name: lokesha-frontend
       restart: unless-stopped
       depends_on:
