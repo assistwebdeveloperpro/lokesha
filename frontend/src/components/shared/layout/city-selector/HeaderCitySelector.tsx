@@ -1,6 +1,6 @@
 "use client";
 
-import { ChevronDown, ChevronUp } from "lucide-react";
+import { ChevronDown, ChevronUp, MapPin } from "lucide-react";
 import { useCallback, useEffect, useRef, useState } from "react";
 import { useToast } from "@/components/shared/ui/ToastProvider";
 import CitySelectorDropdown from "./CitySelectorDropdown";
@@ -10,9 +10,13 @@ import { useHeaderCity } from "./useHeaderCity";
 
 type HeaderCitySelectorProps = {
   variant?: "desktop" | "mobile";
+  appearance?: "plain" | "chip";
 };
 
-export default function HeaderCitySelector({ variant = "desktop" }: HeaderCitySelectorProps) {
+export default function HeaderCitySelector({
+  variant = "desktop",
+  appearance = "plain",
+}: HeaderCitySelectorProps) {
   const selectedCity = useHeaderCity();
   const { showToast } = useToast();
   const [open, setOpen] = useState(false);
@@ -81,7 +85,7 @@ export default function HeaderCitySelector({ variant = "desktop" }: HeaderCitySe
 
   const triggerLabel = selectedCity || ALL_INDIA_LABEL;
   const isDesktop = variant === "desktop";
-  const ChevronIcon = open ? ChevronUp : ChevronDown;
+  const isChip = appearance === "chip";  const ChevronIcon = open ? ChevronUp : ChevronDown;
 
   return (
     <div
@@ -101,10 +105,15 @@ export default function HeaderCitySelector({ variant = "desktop" }: HeaderCitySe
         ref={triggerRef}
         type="button"
         onClick={() => setOpen((prev) => !prev)}
-        className="inline-flex max-w-full min-w-0 cursor-pointer items-center gap-0.5 rounded-md px-1 py-1 text-sm font-light text-white sm:gap-1 sm:text-base"
+        className={
+          isChip
+            ? "inline-flex h-9 max-w-full min-w-0 cursor-pointer items-center gap-1.5 rounded-full bg-white px-3 text-sm font-semibold text-navy-blue shadow-sm ring-1 ring-sky-200 transition hover:ring-sky-400"
+            : "inline-flex max-w-full min-w-0 cursor-pointer items-center gap-0.5 rounded-md px-1 py-1 text-sm font-light text-white sm:gap-1 sm:text-base"
+        }
         aria-expanded={open}
         aria-haspopup="dialog"
       >
+        {isChip && <MapPin className="h-4 w-4 shrink-0 text-sky-600" aria-hidden />}
         <span className="truncate">{triggerLabel}</span>
         <ChevronIcon className="h-4 w-4 shrink-0 opacity-90" aria-hidden />
       </button>

@@ -409,10 +409,13 @@ function UserDashboardShellInner({
               <Link
                 href="/"
                 aria-label="Lokesha home"
-                className="flex items-center rounded-md px-1.5 py-1 transition hover:bg-slate-50 lg:hidden"
+                className="flex items-center gap-2 rounded-md px-1.5 py-1 transition hover:bg-slate-50 lg:hidden"
               >
                 <span className="inline-flex h-8 w-8 items-center justify-center rounded-lg bg-linear-to-r-navy-blue">
                   <Home className="h-4 w-4 text-sky-300" aria-hidden />
+                </span>
+                <span className="font-display text-lg font-bold tracking-tight text-navy-blue">
+                  Lokesha
                 </span>
               </Link>
             </div>

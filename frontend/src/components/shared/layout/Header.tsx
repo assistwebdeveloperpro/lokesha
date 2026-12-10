@@ -21,6 +21,12 @@ import MobileSidebar from "@/components/shared/layout/MobileSidebar";
 import NavMegaMenu from "@/components/shared/layout/nav-menu/NavMegaMenu";
 import { NAV_MEGA_MENU_BUILDERS } from "@/components/shared/layout/nav-menu/nav-mega-menus";
 import HeaderCitySelector from "@/components/shared/layout/city-selector/HeaderCitySelector";
+import {
+  LoginLink,
+  MobileHeaderBar,
+  TabletHeaderBar,
+} from "@/components/shared/layout/ResponsiveHeaderBars";
+import { useHeaderScrolled } from "@/components/shared/layout/useHeaderScrolled";
 
 function FreeBadge({ className = "" }: { className?: string }) {
   return (
@@ -308,11 +314,13 @@ function DesktopUserMenu({
   userName,
   displayInitial,
   onLogout,
+  avatarOnly = false,
 }: {
   isLoggedIn: boolean;
   userName: string;
   displayInitial: string;
   onLogout: () => void;
+  avatarOnly?: boolean;
 }) {
   const [open, setOpen] = useState(false);
   const menuRef = useRef<HTMLDivElement>(null);
@@ -345,12 +353,20 @@ function DesktopUserMenu({
       <button
         type="button"
         onClick={() => setOpen((prev) => !prev)}
-        className="inline-flex h-8 shrink-0 cursor-pointer items-center rounded-full border border-white/20 bg-white font-semibold text-navy-blue shadow-sm transition hover:bg-slate-50 sm:h-9"
+        className={
+          avatarOnly
+            ? "inline-flex h-8 w-8 shrink-0 cursor-pointer items-center justify-center rounded-full bg-sky-200 text-xs font-semibold text-slate-800 shadow-sm ring-2 ring-white/30 transition active:scale-95"
+            : "inline-flex h-8 shrink-0 cursor-pointer items-center rounded-full border border-white/20 bg-white font-semibold text-navy-blue shadow-sm transition hover:bg-slate-50 sm:h-9"
+        }
         aria-expanded={open}
         aria-haspopup="true"
         aria-label={isLoggedIn ? `Account menu for ${userName}` : "Open account menu"}
       >
-        <UserMenuTrigger isLoggedIn={isLoggedIn} displayInitial={displayInitial} />
+        {avatarOnly ? (
+          displayInitial
+        ) : (
+          <UserMenuTrigger isLoggedIn={isLoggedIn} displayInitial={displayInitial} />
+        )}
       </button>
 
       {open &&
@@ -420,7 +436,8 @@ export default function Header({
   const { isLoggedIn, userName, displayInitial, logout } = useAuth();
   const { showToast } = useToast();
   const [sidebarOpen, setSidebarOpen] = useState(false);
-
+  const scrolled = useHeaderScrolled();
+  const openSidebar = useCallback(() => setSidebarOpen(true), []);
   useEffect(() => {
     if (sidebarOpen) {
       document.body.style.overflow = "hidden";
@@ -442,7 +459,7 @@ export default function Header({
     <>
       <header className="sticky top-0 z-50 w-full bg-white">
         {!compact && (
-          <div className="bg-white text-navy-blue ">
+          <div className="hidden bg-white text-navy-blue md:block">
             <div className="mx-auto flex h-8 max-w-360 items-center justify-end gap-4 px-3 text-xs sm:h-9 sm:gap-6 sm:px-4 sm:text-sm lg:px-6">
               <Link
                 href={`mailto:${HEADER_CONTACT.email}`}
@@ -464,41 +481,38 @@ export default function Header({
           </div>
         )}
 
-        {/* Primary bar */}
-        <div className="bg-linear-to-b-navy-blue shadow-md shadow-slate-950/10 py-1">
-          <div
-            className="mx-auto flex h-12 max-w-360 items-center justify-between gap-2 px-2 sm:h-14 sm:gap-3 lg:h-13 lg:px-4"
-          >
-            {/* Mobile / tablet: hamburger + Home logo */}
-            <div className="flex min-w-0 items-center gap-1 sm:gap-4 lg:hidden">
-              <button
-                type="button"
-                onClick={() => setSidebarOpen(true)}
-                className="inline-flex h-9 w-9 shrink-0 cursor-pointer items-center justify-center rounded-md text-white transition hover:bg-white/10"
-                aria-label="Open menu"
-                aria-expanded={sidebarOpen}
-                aria-controls="mobile-sidebar"
-              >
-                <Menu className="h-5 w-5" />
-              </button>
+        <MobileHeaderBar
+          scrolled={scrolled}
+          showCitySelector={showCitySelector}
+          sidebarOpen={sidebarOpen}
+          onOpenMenu={openSidebar}
+          isLoggedIn={isLoggedIn}
+          displayInitial={displayInitial}
+        />
+        <TabletHeaderBar
+          scrolled={scrolled}
+          showCitySelector={showCitySelector}
+          sidebarOpen={sidebarOpen}
+          onOpenMenu={openSidebar}
+          accountSlot={
+            isLoggedIn ? (
+              <DesktopUserMenu
+                isLoggedIn={isLoggedIn}
+                userName={userName}
+                displayInitial={displayInitial}
+                onLogout={handleLogout}
+                avatarOnly
+              />
+            ) : (
+              <LoginLink />
+            )
+          }
+        />
 
-              <Link href="/" className="flex shrink-0 items-center gap-1.5" aria-label="Lokesha home">
-                <span className="flex h-8 w-8 items-center justify-center rounded-lg bg-white/15 ring-1 ring-white/25">
-                  <Home className="h-4 w-4 text-sky-300" aria-hidden />
-                </span>
-                <span className="hidden font-display text-lg font-bold tracking-tight text-white sm:inline">
-                  Lokesha
-                </span>
-              </Link>
-
-              {showCitySelector && (
-                <div className="min-w-0 max-w-28 sm:max-w-none">
-                  <HeaderCitySelector variant="mobile" />
-                </div>
-              )}
-            </div>
-            {/* Desktop: logo + city */}
-            <div className="hidden items-center gap-8 lg:flex">
+        {/* Desktop primary bar */}
+        <div className="hidden bg-linear-to-b-navy-blue py-1 shadow-md shadow-slate-950/10 lg:block">
+          <div className="mx-auto flex h-13 max-w-360 items-center justify-between gap-3 px-4">
+            <div className="flex items-center gap-8">
               <Link
                 href="/"
                 className="group flex items-center gap-2.5 transition-opacity hover:opacity-90"
@@ -514,16 +528,16 @@ export default function Header({
             </div>
 
             {searchSlot && (
-              <div className="mx-2 hidden min-w-0 max-w-3xl flex-1 lg:block">
+              <div className="mx-2 min-w-0 max-w-3xl flex-1">
                 {searchSlot}
               </div>
             )}
 
             {/* Right actions */}
-            <div className="flex shrink-0 items-center justify-end gap-2 sm:gap-4">
+            <div className="flex shrink-0 items-center justify-end gap-4">
               {isLoggedIn && <SavedPropertiesLink />}
 
-              <div className="hidden lg:block">
+              <div>
                 <DesktopUserMenu
                   isLoggedIn={isLoggedIn}
                   userName={userName}
@@ -535,12 +549,13 @@ export default function Header({
               <PostPropertyButton compact />
             </div>
           </div>
-          {searchSlot && (
-            <div className="mx-auto max-w-360 px-2 pb-2 sm:px-3 lg:hidden">
-              {searchSlot}
-            </div>
-          )}
         </div>
+
+        {searchSlot && (
+          <div className="bg-sky-50 px-3 pb-2 pt-1 md:bg-[#12192b] md:px-4 md:pt-0 lg:hidden">
+            <div className="mx-auto max-w-360">{searchSlot}</div>
+          </div>
+        )}
 
         {!compact && (
           <nav
