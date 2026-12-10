@@ -13,7 +13,7 @@ export default function AuthPageLayout({
         </div>
       </aside>
 
-      <section className="grid w-full flex-1 justify-items-center px-3 py-8 max-[380px]:px-2.5 sm:px-5 sm:py-10 md:px-6 lg:place-items-center lg:px-8 lg:py-10">
+      <section className="grid w-full flex-1 place-items-center px-3 py-8 max-[380px]:px-2.5 sm:px-5 sm:py-10 md:px-6 lg:px-8 lg:py-10">
         {children}
       </section>
     </div>

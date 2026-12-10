@@ -53,7 +53,7 @@ const MathCaptcha = forwardRef<MathCaptchaHandle, MathCaptchaProps>(
         <div className="flex min-w-0 flex-col gap-3 sm:flex-row sm:items-stretch">
           <div className="flex h-13 w-full shrink-0 items-center justify-between gap-2 rounded-xl border border-dashed border-sky-300 bg-sky-50/80 px-4 sm:w-auto sm:justify-start">
             <span className="select-none text-lg font-bold text-sky-800">
-              {challenge ? `${challenge.num1} + ${challenge.num2} =` : "··· + ··· ="}
+              {challenge ? `${challenge.num1} + ${challenge.num2}` : "··· + ···"}
             </span>
             <button
               type="button"

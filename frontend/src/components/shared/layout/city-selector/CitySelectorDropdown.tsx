@@ -111,7 +111,7 @@ export default function CitySelectorDropdown({
         role="dialog"
         aria-label="Select city"
         aria-modal={isMobile}
-        className="fixed z-[60] flex flex-col pt-2.5"
+        className="fixed z-60 flex flex-col pt-2.5"
         style={{
           top: placement.top,
           left: placement.left,
@@ -123,7 +123,7 @@ export default function CitySelectorDropdown({
       >
         <div className="pointer-events-none absolute inset-x-0 top-0 z-10 h-3 overflow-hidden" aria-hidden>
           <div
-            className="absolute top-[3px] h-3.5 w-3.5 rotate-45 border-l border-t border-slate-200 bg-white"
+            className="absolute top-0.75 h-3.5 w-3.5 rotate-45 border-l border-t border-slate-200 bg-white"
             style={{ left: placement.caretLeft }}
           />
         </div>
@@ -139,8 +139,8 @@ export default function CitySelectorDropdown({
                 type="search"
                 value={search}
                 onChange={(event) => setSearch(event.target.value)}
-                placeholder="Search for city"
-                className="w-full rounded-lg border border-slate-200 py-2.5 pl-10 pr-3 text-base text-slate-800 placeholder:text-slate-400 focus:border-slate-200 focus:outline-none focus:ring-0 sm:text-sm"
+                placeholder="Search city"
+                className="w-full rounded-lg border border-slate-200 py-2.5 pl-10 pr-3 text-sm text-slate-800 placeholder:text-slate-400 focus:border-slate-200 focus:outline-none focus:ring-0 sm:text-sm"
                 autoFocus
               />
             </label>

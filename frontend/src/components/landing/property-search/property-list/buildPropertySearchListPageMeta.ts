@@ -111,9 +111,26 @@ export function buildSearchListBreadcrumbs(
   return crumbs;
 }
 
-export function buildResultsCountLine(total: number, criteria: PropertySearchCriteria): string {
+// Project searches show the locality, not the project name
+function buildResultsLocation(
+  criteria: PropertySearchCriteria,
+  listings: PublicSearchListing[],
+): string {
+  const locality = listings.find((listing) => listing.locality)?.locality;
+  if (criteria.projects.length === 0 || !locality) {
+    return buildSearchLocation({ ...criteria, projects: [] });
+  }
+  const localities = criteria.localities.length > 0 ? criteria.localities : [locality];
+  return buildSearchLocation({ ...criteria, projects: [], localities });
+}
+
+export function buildResultsCountLine(
+  total: number,
+  criteria: PropertySearchCriteria,
+  listings: PublicSearchListing[] = [],
+): string {
   const listingHeading = buildListingTypeHeading(criteria);
-  const location = buildSearchLocation(criteria);
+  const location = buildResultsLocation(criteria, listings);
   const categories = findActiveCategories(criteria).map((category) => category.title);
   const suffix = categories.length > 0 ? ` | ${categories.join(", ")}` : "";
   return `${total.toLocaleString("en-IN")} Results | ${listingHeading} in ${location}${suffix}`;

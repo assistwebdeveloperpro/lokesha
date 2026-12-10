@@ -4,12 +4,14 @@ import {
   buildSearchListPageTitle,
   buildShowingRange,
 } from "./buildPropertySearchListPageMeta";
+import type { PublicSearchListing } from "./publicSearchListing.types";
 
 type PropertySearchListStickySummaryProps = {
   criteria: PropertySearchCriteria;
   total: number;
   page: number;
   pageSize: number;
+  listings: PublicSearchListing[];
 };
 
 export function PropertySearchListStickySummary({
@@ -17,8 +19,9 @@ export function PropertySearchListStickySummary({
   total,
   page,
   pageSize,
+  listings,
 }: PropertySearchListStickySummaryProps) {
-  const resultsLine = buildResultsCountLine(total, criteria);
+  const resultsLine = buildResultsCountLine(total, criteria, listings);
   const showingLine = buildShowingRange(page, pageSize, total);
   const pageTitle = buildSearchListPageTitle(criteria);
   const viewedCount = Math.min(page * pageSize, total);

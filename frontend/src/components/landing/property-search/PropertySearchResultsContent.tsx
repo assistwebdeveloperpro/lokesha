@@ -121,6 +121,7 @@ export function PropertySearchResultsContent({
             total={total}
             page={page}
             pageSize={pageSize}
+            listings={items}
           />
           <PropertySearchListStickySort value={sort} onChange={handleSortChange} />
         </div>

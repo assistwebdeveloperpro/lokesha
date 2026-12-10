@@ -38,7 +38,7 @@ export function PropertySearchListingsSection({
   listings.forEach((listing, index) => {
     nodes.push(
       <li key={listing.id}>
-        <PropertySearchListingCard listing={listing} featured={index === 0 && page === 1} />
+        <PropertySearchListingCard listing={listing} />
       </li>,
     );
     if (index === EXPLORE_AFTER_INDEX) {

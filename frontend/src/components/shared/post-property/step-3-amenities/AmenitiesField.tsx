@@ -125,8 +125,10 @@ export default function AmenitiesField({
   const showParking = saleConfig
     ? showCarParking || showClubMembership
     : !isPlot && !isLand && (showCarParking || showClubMembership);
+  // optionalAmenities is set only for owner, agent and staff individual posts
   const showRera =
     inScope("additional") &&
+    !optionalAmenities &&
     (saleConfig ? saleConfig.rera : !isPlot && !isPg && (isLand || !isRent));
   const showOpenSides =
     inScope("additional") && (saleConfig ? saleConfig.openSides : !isCommercial);

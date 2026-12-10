@@ -16,7 +16,6 @@ import type { PublicSearchListing, PublicSearchPromotionBadge } from "./publicSe
 
 type PropertySearchListingCardProps = {
   listing: PublicSearchListing;
-  featured?: boolean;
 };
 
 const listerInitial = (name: string | null | undefined) =>
@@ -38,7 +37,7 @@ const PROMOTION_SHAPE_CLASS_NAME =
 type StatusBadge = { label: string; className: string; icon?: LucideIcon };
 
 const STATUS_BADGES: Record<string, StatusBadge> = {
-  "Under Construction": { label: "Under construction", className: "border border-white bg-linear-to-r from-blue-950 to-blue-700 text-[9px] text-white" },
+  "Under Construction": { label: "Under construction", className: "border border-white bg-linear-to-r from-blue-950 to-blue-700 text-[9.8px] text-white" },
   "Ready to Move": {
     label: "Ready to move",
     className: "bg-linear-to-r from-emerald-500 to-emerald-800 text-[10px] text-white",
@@ -84,10 +83,7 @@ function SearchListingMetricChip({ label, value }: SearchListingMetricChipProps)
   );
 }
 
-export function PropertySearchListingCard({
-  listing,
-  featured = false,
-}: PropertySearchListingCardProps) {
+export function PropertySearchListingCard({ listing }: PropertySearchListingCardProps) {
   const detailsHref = buildPropertyDetailsUrl({
     id: listing.id,
     bedrooms: listing.bedrooms,
@@ -111,11 +107,7 @@ export function PropertySearchListingCard({
   return (
     <>
     <article
-      className={`group overflow-hidden rounded-2xl border bg-white shadow-sm transition duration-200 hover:-translate-y-0.5 hover:shadow-lg ${
-        featured
-          ? "border-sky-200 ring-1 ring-sky-100"
-          : "border-slate-200 hover:border-sky-200/80"
-      }`}
+      className="group overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-sm transition duration-200 hover:-translate-y-0.5 hover:border-sky-200/80 hover:shadow-lg"
     >
       <div className="flex flex-col lg:flex-row">
         <Link
@@ -132,7 +124,7 @@ export function PropertySearchListingCard({
             </div>
           )}
           {status ? (
-            <span className={`absolute right-3 top-2 z-10 inline-flex items-center gap-1 rounded-md px-2.5 py-1 font-semibold shadow-sm ${status.className}`}>
+            <span className={`absolute right-2 top-2 z-10 inline-flex items-center gap-1 rounded-md px-2.5 py-1 font-semibold shadow-sm ${status.className}`}>
               {status.icon ? createElement(status.icon, { className: "h-3 w-3", "aria-hidden": true }) : null}
               {status.label}
             </span>
@@ -145,11 +137,6 @@ export function PropertySearchListingCard({
                 <span aria-hidden className={`${PROMOTION_SHAPE_CLASS_NAME} ${promotion.backgroundClassName}`} />
                 {createElement(promotion.icon, { className: "h-3 w-3", "aria-hidden": true })}
                 {promotion.label}
-              </span>
-            ) : null}
-            {featured ? (
-              <span className="mt-3 rounded-sm bg-sky-500 px-2.5 py-0.5 text-[12px] font-semibold text-white shadow-sm">
-                Top pick
               </span>
             ) : null}
           </div>
