@@ -552,7 +552,7 @@ export default function Header({
         </div>
 
         {searchSlot && (
-          <div className="bg-sky-50 px-3 pb-2 pt-1 md:bg-[#12192b] md:px-4 md:pt-0 lg:hidden">
+          <div className="bg-[#12192b] px-3 pb-2 md:px-4 lg:hidden">
             <div className="mx-auto max-w-360">{searchSlot}</div>
           </div>
         )}

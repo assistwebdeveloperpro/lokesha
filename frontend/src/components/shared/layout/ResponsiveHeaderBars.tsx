@@ -165,28 +165,28 @@ export function MobileHeaderBar({
         </div>
       </div>
 
-      <div
-        className={`grid transition-[grid-template-rows,opacity] duration-300 ease-out ${
-          scrolled ? "grid-rows-[0fr] opacity-0" : "grid-rows-[1fr] opacity-100"
-        }`}
-        inert={scrolled}
-      >
-        <div className="overflow-hidden">
-          <div className="border-b border-sky-100 bg-linear-to-r from-sky-50 via-white to-sky-50 shadow-sm shadow-slate-900/5">
-            <div className="flex items-center justify-between gap-2 px-3 py-2.5">
-              <div className="min-w-0">
-                {showCitySelector && (
+      {showCitySelector && (
+        <div
+          className={`grid transition-[grid-template-rows,opacity] duration-300 ease-out ${
+            scrolled ? "grid-rows-[0fr] opacity-0" : "grid-rows-[1fr] opacity-100"
+          }`}
+          inert={scrolled}
+        >
+          <div className="overflow-hidden">
+            <div className="border-b border-sky-100 bg-linear-to-r from-sky-50 via-white to-sky-50 shadow-sm shadow-slate-900/5">
+              <div className="flex items-center justify-between gap-2 px-3 py-2.5">
+                <div className="min-w-0">
                   <HeaderCitySelector variant="mobile" appearance="chip" />
-                )}
-              </div>
-              <div className="flex shrink-0 items-center gap-3">
-                <WishlistButton tone="light" />
-                <PostPropertyCta />
+                </div>
+                <div className="flex shrink-0 items-center gap-3">
+                  <WishlistButton tone="light" />
+                  <PostPropertyCta />
+                </div>
               </div>
             </div>
           </div>
         </div>
-      </div>
+      )}
     </div>
   );
 }
