@@ -48,6 +48,7 @@ export type PublicSearchListing = {
   postedBy: PublicSearchPostedBy;
   listerName: string | null;
   reraRegistered: boolean;
+  isZeroBrokerage: boolean;
   builderName: string | null;
   sampleHouseAvailability: string | null;
   promotionBadge: PublicSearchPromotionBadge | null;

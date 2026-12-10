@@ -135,7 +135,7 @@ function buildVariantSchema(rule) {
   });
 }
 
-function buildListingSchema(propertyType, subType, rule, listingType, builder) {
+function buildListingSchema(propertyType, subType, rule, listingType, builder, hasOwnerContact) {
   const plotFields = { ...f.PLOT_DETAILS };
   if (rule.plotArea === "required" && !builder) {
     plotFields.plotArea = plotFields.plotArea.required();
@@ -165,6 +165,10 @@ function buildListingSchema(propertyType, subType, rule, listingType, builder) {
     files: filesSchema,
   };
 
+  // Zero brokerage is only asked on listings posted on behalf of an owner
+  if (hasOwnerContact && !builder) {
+    shape.isZeroBrokerage = f.flag;
+  }
   if (rule.plotDetails) {
     shape.plotDetails = Joi.object(plotFields).default({});
   }
@@ -178,10 +182,13 @@ function buildListingSchema(propertyType, subType, rule, listingType, builder) {
 
 const listingSchemaCache = new Map();
 
-function getListingSchema(propertyType, subType, rule, listingType, builder) {
-  const key = `${propertyType}:${subType}:${listingType}:${builder}`;
+function getListingSchema(propertyType, subType, rule, listingType, builder, hasOwnerContact) {
+  const key = `${propertyType}:${subType}:${listingType}:${builder}:${hasOwnerContact}`;
   if (!listingSchemaCache.has(key)) {
-    listingSchemaCache.set(key, buildListingSchema(propertyType, subType, rule, listingType, builder));
+    listingSchemaCache.set(
+      key,
+      buildListingSchema(propertyType, subType, rule, listingType, builder, hasOwnerContact)
+    );
   }
   return listingSchemaCache.get(key);
 }
@@ -268,7 +275,7 @@ function validateCompletePayload(payload, { isBuilderPost, hasOwnerContact = fal
     seenSubTypes.add(subType);
 
     const context = { listingType, builder: isBuilderPost };
-    const schema = getListingSchema(propertyType, subType, rule, listingType, isBuilderPost);
+    const schema = getListingSchema(propertyType, subType, rule, listingType, isBuilderPost, hasOwnerContact);
     const result = schema.validate({ ...listing, propertySubType: subType }, { abortEarly: false, stripUnknown: true });
 
     collectErrors(result.error, prefix, fields);

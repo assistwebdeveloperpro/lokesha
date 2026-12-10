@@ -1,6 +1,6 @@
 "use client";
 
-import { BadgeCheck, Building2, Flame, Home, Landmark, Sparkles, Star, type LucideIcon } from "lucide-react";
+import { BadgeCheck, BadgePercent, Building2, Flame, Home, Landmark, Sparkles, Star, type LucideIcon } from "lucide-react";
 import Link from "next/link";
 import { createElement } from "react";
 import { PropertyBrochureButton } from "@/components/landing/property-brochure/PropertyBrochureButton";
@@ -150,12 +150,20 @@ export function PropertySearchListingCard({ listing }: PropertySearchListingCard
               </h3>
               <p className="mt-1 line-clamp-2 text-sm text-slate-600">{listing.subtitle}</p>
             </Link>
-            {listing.reraRegistered ? (
-              <span className="inline-flex shrink-0 items-center gap-0.5 rounded-lg bg-emerald-500 px-2 py-0.5 text-[10px] font-bold uppercase tracking-wide text-white">
-                <BadgeCheck className="h-3 w-3" aria-hidden />
-                RERA
-              </span>
-            ) : null}
+            <div className="flex shrink-0 flex-wrap items-center justify-end gap-1.5">
+              {listing.isZeroBrokerage ? (
+                <span className="inline-flex items-center gap-0.5 rounded-lg bg-amber-100 px-2 py-0.5 text-[10px] font-bold uppercase tracking-wide text-amber-800">
+                  <BadgePercent className="h-3 w-3" aria-hidden />
+                  Zero Brokerage
+                </span>
+              ) : null}
+              {listing.reraRegistered ? (
+                <span className="inline-flex items-center gap-0.5 rounded-lg bg-emerald-500 px-2 py-0.5 text-[10px] font-bold uppercase tracking-wide text-white">
+                  <BadgeCheck className="h-3 w-3" aria-hidden />
+                  RERA
+                </span>
+              ) : null}
+            </div>
           </div>
 
           <ul className="mt-3 grid grid-cols-1 gap-2 sm:grid-cols-2 lg:grid-cols-3">

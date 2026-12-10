@@ -170,6 +170,7 @@ function toListing(row, extras) {
     postedBy: POSTED_BY_LABEL[row.posted_by],
     listerName: toListerName(row),
     reraRegistered: Boolean(row.rera_link) || extras.reraRows.some(inGroup),
+    isZeroBrokerage: row.is_zero_brokerage === true,
     builderName: isBuilder ? row.developer_name ?? row.project_name : null,
     sampleHouseAvailability: row.sample_house_availability ?? null,
     promotionBadge: toPromotionBadge(row),

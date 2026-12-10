@@ -83,6 +83,8 @@ const STAR_LABEL_SUFFIX = "Star";
 // Reads of the backend values; anything missing is an empty form value
 const text = (value: unknown) => (value === undefined || value === null ? "" : String(value));
 const flag = (value: unknown) => value === true;
+const toZeroBrokerageAnswer = (value: unknown): PropertyDetailsValues["zeroBrokerage"] =>
+  typeof value === "boolean" ? (value ? "yes" : "no") : "";
 const toSampleHouseAvailability = (value: unknown): SampleHouseAvailabilityId | "" =>
   SAMPLE_HOUSE_AVAILABILITY_OPTIONS.find((option) => option.value === value)?.value ?? "";
 const list = (value: unknown): string[] =>
@@ -179,6 +181,7 @@ function mapDetails(listing: PropertyListingPayload, propertyType: PropertyTypeI
     fullHouse: flag(details.isFullHouse),
     sharingBasis: flag(details.isSharingBasis),
     availableFrom: text(listing.availableFrom),
+    zeroBrokerage: toZeroBrokerageAnswer(listing.isZeroBrokerage),
     interiorModificationAllowed: flag(listing.pricing.interiorModificationAllowed),
     tenantPreferences: selections.tenantPreference ?? [],
     cabins: text(details.cabins),

@@ -3,6 +3,7 @@
 import {
   Award,
   Armchair,
+  BadgePercent,
   Layers,
   LayoutGrid,
   MapPin,
@@ -79,9 +80,17 @@ export function PropertyDetailsPageContent({ details }: PropertyDetailsPageConte
 
         <div className="mt-3 flex flex-col gap-3 lg:mt-4 lg:flex-row lg:items-start lg:justify-between lg:gap-6">
           <header className="min-w-0 flex-1 space-y-1.5">
-            <h1 className="font-display text-xl font-bold leading-tight text-navy-blue sm:text-2xl lg:text-2xl">
-              {details.headlineTitle}
-            </h1>
+            <div className="flex flex-wrap items-center gap-x-3 gap-y-1.5">
+              <h1 className="font-display text-xl font-bold leading-tight text-navy-blue sm:text-2xl lg:text-2xl">
+                {details.headlineTitle}
+              </h1>
+              {listing.isZeroBrokerage ? (
+                <span className="inline-flex items-center gap-1 rounded-lg bg-amber-100 px-2.5 py-1 text-[11px] font-bold uppercase tracking-wide text-amber-800">
+                  <BadgePercent className="h-3.5 w-3.5" aria-hidden />
+                  Zero Brokerage
+                </span>
+              ) : null}
+            </div>
             {isBuilderListing && companyName ? (
               <p className="text-xs font-semibold uppercase tracking-wide text-slate-500 sm:text-sm">
                 By {companyName}

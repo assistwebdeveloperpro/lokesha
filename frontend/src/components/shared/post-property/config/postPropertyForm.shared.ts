@@ -586,7 +586,15 @@ export type PropertyDetailsValues = {
   penthouseType: string;
   terraceEntry: string[];
   leasedOutAnswered: boolean;
+  zeroBrokerage: ZeroBrokerageAnswer;
 };
+
+export type ZeroBrokerageAnswer = "yes" | "no" | "";
+
+export const ZERO_BROKERAGE_OPTIONS: { value: Exclude<ZeroBrokerageAnswer, "">; label: string }[] = [
+  { value: "yes", label: "Yes, Zero Brokerage" },
+  { value: "no", label: "No" },
+];
 
 export const EMPTY_PROPERTY_DETAILS_EXTRA = {
   plotAreaNumber: "",

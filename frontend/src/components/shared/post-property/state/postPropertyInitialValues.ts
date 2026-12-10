@@ -52,6 +52,7 @@ export const INITIAL_PROPERTY_DETAILS: PropertyDetailsValues = {
   availableFrom: "",
   interiorModificationAllowed: false,
   tenantPreferences: [],
+  zeroBrokerage: "",
   ...EMPTY_PROPERTY_DETAILS_EXTRA,
 };
 

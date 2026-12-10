@@ -17,7 +17,7 @@ const SELECTION_KEY_BY_GROUP = Object.fromEntries(
   Object.entries(OPTION_GROUPS).map(([key, group]) => [group, key])
 );
 
-const HEADER_FIELDS = { facing: Joi.string(), availableFrom: f.date };
+const HEADER_FIELDS = { facing: Joi.string(), availableFrom: f.date, isZeroBrokerage: Joi.boolean() };
 const CONSTRUCTION_FIELDS = { possessionDate: f.date };
 const SPECIFICATION_FIELDS = {
   groupTitle: Joi.string(),

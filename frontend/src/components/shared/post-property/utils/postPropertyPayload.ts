@@ -85,6 +85,10 @@ function compact(fields: Record<string, unknown>): PayloadFields {
   return Object.fromEntries(Object.entries(fields).filter(([, value]) => hasValue(value)));
 }
 
+function toZeroBrokerage(value: PropertyDetailsValues["zeroBrokerage"]): boolean | undefined {
+  return value ? value === "yes" : undefined;
+}
+
 function toNumber(value: string): number | undefined {
   const trimmed = sanitizeAmountRaw(value.trim());
   if (!trimmed) return undefined;
@@ -443,6 +447,7 @@ function buildListing(
     ...compact({
       facing: toSlug(amenities.facing),
       availableFrom: toText(details.availableFrom),
+      isZeroBrokerage: toZeroBrokerage(details.zeroBrokerage),
     }),
     construction: compact({
       status: isRent ? undefined : details.constructionStatus,

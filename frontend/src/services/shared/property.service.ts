@@ -132,6 +132,7 @@ export type PropertyListingPayload = {
   description: string;
   facing?: string;
   availableFrom?: string;
+  isZeroBrokerage?: boolean;
   construction?: { status?: string; possessionDate?: string };
   details?: PayloadFields;
   plotDetails?: PayloadFields;

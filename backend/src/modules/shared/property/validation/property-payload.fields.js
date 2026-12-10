@@ -335,6 +335,7 @@ module.exports = {
   OWNER_CONTACT,
   text,
   oneOf,
+  flag,
   date,
   TYPE_FIELDS,
   toSnakeCase,

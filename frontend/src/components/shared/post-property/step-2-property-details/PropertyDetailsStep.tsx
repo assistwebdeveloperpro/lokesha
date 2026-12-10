@@ -7,10 +7,13 @@ import type { PostPropertyForm } from "../hooks/usePostPropertyForm";
 import PropertyDetailsField from "./PropertyDetailsField";
 import { SaleCommonSections } from "./PropertyDetailsVariants";
 import SubTypeDetailsTabs from "./SubTypeDetailsTabs";
+import ZeroBrokerageField from "./ZeroBrokerageField";
 
 export default function PropertyDetailsStep({ form }: { form: PostPropertyForm }) {
   const { draft, derived, layout, subForms, handlers, isViewMode } = form;
   const { showBuilderFields, isMultiSubType, activeTabId, propertySubType } = derived;
+  // Agent and staff individual listings only; builder projects never ask it
+  const showZeroBrokerage = derived.showOwnerContact && !showBuilderFields;
   const showBhkAreaErrors = Boolean(draft.builderErrors.bhkAreas);
   const bhkAreaErrorIds = showBhkAreaErrors
     ? getBhkAreaErrorSubTypes(
@@ -129,6 +132,12 @@ export default function PropertyDetailsStep({ form }: { form: PostPropertyForm }
       onBack={handlers.goBack}
     >
       {renderDetailsFields()}
+      {showZeroBrokerage ? (
+        <ZeroBrokerageField
+          value={draft.propertyDetails.zeroBrokerage}
+          onChange={(value) => handlers.changeDetails("zeroBrokerage", value)}
+        />
+      ) : null}
       {isMultiSubType ? null : <BuilderProjectBlocks form={form} />}
     </PostPropertyStepCard>
   );

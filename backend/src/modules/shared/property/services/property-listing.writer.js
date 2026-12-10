@@ -28,6 +28,7 @@ const NULLABLE_PROPERTY_COLUMNS = [
   "available_from",
   "construction_status",
   "possession_date",
+  "is_zero_brokerage",
 ];
 const NULLABLE_OWNER_CONTACT_COLUMNS = Object.keys(OWNER_CONTACT).map(toSnakeCase);
 const NULLABLE_PROJECT_COLUMNS =Object.keys(PROJECT).map(toSnakeCase);
@@ -120,6 +121,7 @@ function buildPropertyColumns({ value, listing, rule, subTypeRow }) {
       availableFrom: listing.availableFrom,
       constructionStatus: listing.construction.status,
       possessionDate: listing.construction.possessionDate,
+      isZeroBrokerage: listing.isZeroBrokerage,
     }),
   };
 }

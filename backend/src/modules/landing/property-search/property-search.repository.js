@@ -197,6 +197,7 @@ function selectCards(query, dbType) {
       firstOfGroup("st.name", "sub_type_name"),
       firstOfGroup(c.POSTED_BY_SQL, "posted_by"),
       firstOfGroup("p.listed_by", "listed_by"),
+      firstOfGroup("p.is_zero_brokerage", "is_zero_brokerage"),
       firstOfGroup("poc.full_name", "owner_contact_name"),
       firstOfGroup("u.name", "poster_name"),
       firstOfGroup("a.name", "admin_name"),
