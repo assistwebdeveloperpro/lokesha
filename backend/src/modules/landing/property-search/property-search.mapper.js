@@ -25,7 +25,17 @@ const HIDDEN_COLUMNS = new Set([
   "updated_at",
 ]);
 
-const toNumberOrNull = (value) => (value === null || value === undefined ? null : Number(value));
+// Highest priority first; a listing shows only one badge
+const PROMOTION_PRIORITY = [
+  { badge: "limelight", flag: "is_limelight" },
+  { badge: "featured", flag: "is_featured" },
+  { badge: "iconic", flag: "is_iconic" },
+  { badge: "popular", flag: "is_popular" },
+];
+
+const toPromotionBadge = (row) => PROMOTION_PRIORITY.find(({ flag }) => row[flag])?.badge ?? null;
+
+const toNumberOrNull =(value) => (value === null || value === undefined ? null : Number(value));
 const toCamelCase = (key) => key.replace(/_([a-z])/g, (_, letter) => letter.toUpperCase());
 
 // Row columns as camelCase, without ids and owner columns
@@ -162,6 +172,7 @@ function toListing(row, extras) {
     reraRegistered: Boolean(row.rera_link) || extras.reraRows.some(inGroup),
     builderName: isBuilder ? row.developer_name ?? row.project_name : null,
     sampleHouseAvailability: row.sample_house_availability ?? null,
+    promotionBadge: toPromotionBadge(row),
     hasBrochure: media.some(({ category }) => category === BROCHURE_CATEGORY),
   };
 }

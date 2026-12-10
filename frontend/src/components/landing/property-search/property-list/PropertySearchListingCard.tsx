@@ -1,6 +1,6 @@
 "use client";
 
-import { BadgeCheck, Building2 } from "lucide-react";
+import { BadgeCheck, Building2, Flame, Home, Landmark, Sparkles, Star, type LucideIcon } from "lucide-react";
 import Link from "next/link";
 import { createElement } from "react";
 import { PropertyBrochureButton } from "@/components/landing/property-brochure/PropertyBrochureButton";
@@ -12,18 +12,51 @@ import { buildSearchListingFacts, formatSearchListingPrice } from "./buildSearch
 import { formatSearchListingArea } from "./formatSearchListingArea";
 import { PropertySearchListingImageSlider } from "./PropertySearchListingImageSlider";
 import { getSearchListingMetricIcon } from "./searchListingMetricIcon";
-import type { PublicSearchListing } from "./publicSearchListing.types";
+import type { PublicSearchListing, PublicSearchPromotionBadge } from "./publicSearchListing.types";
 
 type PropertySearchListingCardProps = {
   listing: PublicSearchListing;
   featured?: boolean;
 };
 
-const postedByLabel = (postedBy: PublicSearchListing["postedBy"]) =>
-  postedBy === "owner" ? "Owner" : postedBy === "agent" ? "Agent" : "Builder";
-
 const listerInitial = (name: string | null | undefined) =>
   name?.trim().charAt(0).toUpperCase() || "P";
+
+type PromotionBadge = { label: string; icon: LucideIcon; backgroundClassName: string; textClassName: string };
+
+const PROMOTION_BADGES: Record<PublicSearchPromotionBadge, PromotionBadge> = {
+  limelight: { label: "Limelight", icon: Sparkles, backgroundClassName: "bg-orange-600", textClassName: "text-white" },
+  featured: { label: "Featured", icon: Star, backgroundClassName: "bg-navy-blue", textClassName: "text-white" },
+  iconic: { label: "Iconic", icon: Landmark, backgroundClassName: "bg-sky-700", textClassName: "text-white" },
+  popular: { label: "Popular", icon: Flame, backgroundClassName: "bg-pink-100", textClassName: "text-pink-700" },
+};
+
+// Skewed layer flush to the corner, its bottom right edge slants towards the top and stays rounded
+const PROMOTION_SHAPE_CLASS_NAME =
+  "absolute inset-y-0 -left-4 right-0 -z-10 -skew-x-18 rounded-br-lg shadow-sm";
+
+type StatusBadge = { label: string; className: string; icon?: LucideIcon };
+
+const STATUS_BADGES: Record<string, StatusBadge> = {
+  "Under Construction": { label: "Under construction", className: "border border-white bg-linear-to-r from-blue-950 to-blue-700 text-[9px] text-white" },
+  "Ready to Move": {
+    label: "Ready to move",
+    className: "bg-linear-to-r from-emerald-500 to-emerald-800 text-[10px] text-white",
+  },
+};
+
+const SAMPLE_HOUSE_BADGE: StatusBadge = {
+  label: "Sample house ready",
+  className: "bg-white text-[10px] text-black",
+  icon: Home,
+};
+
+// Construction status wins over the sample house, only one badge is shown
+function resolveStatusBadge({ constructionStatus, sampleHouseAvailability }: PublicSearchListing) {
+  const status = constructionStatus ? STATUS_BADGES[constructionStatus] : null;
+  if (status) return status;
+  return sampleHouseAvailability === "available" ? SAMPLE_HOUSE_BADGE : null;
+}
 
 function bedroomLabel(bedrooms: number[]) {
   if (bedrooms.length === 0) return null;
@@ -72,6 +105,8 @@ export function PropertySearchListingCard({
   const bhk = bedroomLabel(listing.bedrooms);
   const facts = buildSearchListingFacts(listing);
   const priceValue = formatSearchListingPrice(listing);
+  const promotion = listing.promotionBadge ? PROMOTION_BADGES[listing.promotionBadge] : null;
+  const status = resolveStatusBadge(listing);
 
   return (
     <>
@@ -96,23 +131,28 @@ export function PropertySearchListingCard({
               <span className="text-xs font-medium">No image</span>
             </div>
           )}
-          <div className="absolute left-3 top-3 flex flex-wrap gap-1.5">
+          {status ? (
+            <span className={`absolute right-3 top-2 z-10 inline-flex items-center gap-1 rounded-md px-2.5 py-1 font-semibold shadow-sm ${status.className}`}>
+              {status.icon ? createElement(status.icon, { className: "h-3 w-3", "aria-hidden": true }) : null}
+              {status.label}
+            </span>
+          ) : null}
+          <div className="absolute left-0 top-0 z-10 flex flex-wrap items-start gap-1.5">
+            {promotion ? (
+              <span
+                className={`relative inline-flex items-center gap-1 py-1.5 pl-2.5 pr-5 text-xs font-semibold ${promotion.textClassName}`}
+              >
+                <span aria-hidden className={`${PROMOTION_SHAPE_CLASS_NAME} ${promotion.backgroundClassName}`} />
+                {createElement(promotion.icon, { className: "h-3 w-3", "aria-hidden": true })}
+                {promotion.label}
+              </span>
+            ) : null}
             {featured ? (
-              <span className="rounded-full bg-sky-500 px-2.5 py-0.5 text-[10px] font-bold uppercase tracking-wide text-white shadow-sm">
+              <span className="mt-3 rounded-sm bg-sky-500 px-2.5 py-0.5 text-[12px] font-semibold text-white shadow-sm">
                 Top pick
               </span>
             ) : null}
-            <span className="rounded-full bg-white/95 px-2.5 py-0.5 text-[10px] font-bold uppercase tracking-wide text-slate-700 shadow-sm backdrop-blur-sm">
-              {postedByLabel(listing.postedBy)}
-            </span>
           </div>
-          <div
-            className="pointer-events-none absolute inset-x-0 bottom-0 bg-linear-to-t from-slate-950/70 to-transparent px-3 pb-3 pt-10 sm:px-4 sm:pb-4"
-            aria-hidden
-          />
-          <p className="absolute bottom-0 left-0 right-0 px-3 pb-3 text-[10px] font-semibold uppercase tracking-wider text-white sm:px-4 sm:pb-4 sm:text-xs">
-            {listing.categoryLabel}
-          </p>
         </Link>
 
         <div className="flex min-w-0 flex-1 flex-col p-4 sm:p-5">

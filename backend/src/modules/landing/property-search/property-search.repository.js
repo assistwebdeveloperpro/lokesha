@@ -59,7 +59,18 @@ const CARD_TYPE_COLUMNS = {
   land: LAND_CARD_COLUMNS,
 };
 
-const firstOfGroup = (column, alias) => db.raw(`(array_agg(${column} order by p.listing_number))[1] as ${alias}`);
+const projectPromotionSql = (table) =>
+  `exists (select 1 from ${table} x where x.builder_project_id = p.builder_project_id)`;
+
+// Landing sections a listing can be pinned in, as one flag per section
+const PROMOTION_FLAG_SQL = {
+  is_limelight: projectPromotionSql("limelight_projects"),
+  is_featured: `(${projectPromotionSql("featured_projects")} or exists (select 1 from featured_properties x where x.property_id = p.id))`,
+  is_iconic: projectPromotionSql("iconic_projects"),
+  is_popular: projectPromotionSql("popular_projects"),
+};
+
+const firstOfGroup =(column, alias) => db.raw(`(array_agg(${column} order by p.listing_number))[1] as ${alias}`);
 
 // Every column a category spanning several types can filter or show, with its sql type
 const UNION_COLUMN_TYPES = {
@@ -220,6 +231,7 @@ function selectCards(query, dbType) {
         when bool_or(bld.sample_house_availability = 'coming-soon') then 'coming-soon'
         when bool_or(bld.sample_house_availability = 'not-available') then 'not-available'
       end as sample_house_availability`),
+      ...Object.entries(PROMOTION_FLAG_SQL).map(([flag, sql]) => db.raw(`bool_or(${sql}) as ${flag}`)),
       db.raw("array_agg(p.id order by p.listing_number) as member_ids"),
       db.raw("array_agg(distinct st.slug order by st.slug) as sub_type_slugs"),
       db.raw("array_agg(distinct st.name order by st.name) as sub_type_names"),

@@ -1,5 +1,7 @@
 export type PublicSearchPostedBy = "builder" | "owner" | "agent";
 
+export type PublicSearchPromotionBadge = "limelight" | "featured" | "iconic" | "popular";
+
 export type PublicSearchListing = {
   id: string;
   shortCode: string;
@@ -48,6 +50,7 @@ export type PublicSearchListing = {
   reraRegistered: boolean;
   builderName: string | null;
   sampleHouseAvailability: string | null;
+  promotionBadge: PublicSearchPromotionBadge | null;
   hasBrochure: boolean;
 };
 

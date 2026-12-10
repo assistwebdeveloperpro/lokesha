@@ -70,12 +70,12 @@ export function PropertySearchListingImageSlider({ images, alt }: PropertySearch
               <ChevronRight className="h-3.5 w-3.5" aria-hidden />
             </button>
           ) : null}
-          <div className="pointer-events-none absolute bottom-10 left-1/2 z-10 flex -translate-x-1/2 gap-2 sm:bottom-12" aria-hidden>
+          <div className="pointer-events-none absolute bottom-3 left-1/2 z-10 flex -translate-x-1/2 gap-2" aria-hidden>
             {images.map((image, index) => (
               <span
                 key={image}
-                className={`h-2.25 w-2.25 rounded-full border-2 border-white transition-colors ${
-                  index === activeIndex ? "bg-sky-400" : "bg-white/40"
+                className={`h-2 w-2 rounded-full transition-colors ${
+                  index === activeIndex ? "bg-sky-400" : "bg-gray-300"
                 }`}
               />
             ))}
