@@ -30,6 +30,7 @@ type FloatingInputProps = {
   searchable?: boolean;
   searchPlaceholder?: string;
   placeholderClassName?: string;
+  inputClassName?: string;
 };
 
 const staticLabelClasses = "mb-1.5 block text-sm font-medium text-slate-700";
@@ -64,6 +65,7 @@ export default function FloatingInput({
   searchable = false,
   searchPlaceholder,
   placeholderClassName,
+  inputClassName,
 }: FloatingInputProps) {
   const focusBorder =
     accentColor === "teal" ? "focus:border-teal-600" : "focus:border-sky-600";
@@ -160,7 +162,7 @@ export default function FloatingInput({
             maxLength={maxLength}
             readOnly={readOnly || (value !== undefined && !onChange)}
             onChange={onChange ? (e) => onChange(e.target.value) : undefined}
-            className={`${underlineFieldClasses} ${hideNumberSpinnerClasses} placeholder:text-slate-400`}
+            className={`${underlineFieldClasses} ${hideNumberSpinnerClasses} placeholder:text-slate-400 ${inputClassName ?? ""}`}
           />
           {rightSlot && (
             <div className="absolute right-0 bottom-2.5">{rightSlot}</div>

@@ -3,7 +3,15 @@ import {
   ProjectFaqField,
   ProjectPricingField,
 } from "@/components/master/post-property/step-5-pricing-and-additional-details/ProjectPricingFaqField";
-import { getBhkAreaTabs } from "../builder/bhkAreaDetails";
+import { useState } from "react";
+import {
+  getBhkAreaTabs,
+  getCustomUnitAreaTabs,
+  getCustomUnitNameFromTabId,
+  getCustomUnitNames,
+  getCustomUnitTabId,
+  isCustomUnitTabId,
+} from "../builder/bhkAreaDetails";
 import { getBuilderConfig } from "../builder/builderConfig";
 import { validateBuilderPricing } from "../builder/builderValidation";
 import BhkChargesField from "../builder/BhkChargesField";
@@ -38,6 +46,7 @@ export default function PricingOthersStep({ form }: { form: PostPropertyForm }) 
   } = form;
   const { showBuilderFields, isMultiSubType, isRent, builderConfig } = derived;
   const { propertyType } = draft;
+  const [selectedCustomTabId, setSelectedCustomTabId] = useState("");
   // Agent and staff individual listings only; builder projects never ask it
   const showZeroBrokerage = derived.showOwnerContact && !showBuilderFields;
 
@@ -118,33 +127,62 @@ export default function PricingOthersStep({ form }: { form: PostPropertyForm }) 
       .filter((tab) => assuredReturnError(tab.id))
       .map((tab) => tab.id);
 
+    const customTabs = getCustomUnitNames(draft.projectDetails, propertyType).map((name) => ({
+      id: getCustomUnitTabId(name),
+      label: name,
+    }));
+    const activeCustomTab = customTabs.find((tab) => tab.id === selectedCustomTabId);
+
     return (
       <SubTypeDetailsTabs
-        tabs={subForms.tabs}
-        activeId={tabId}
-        onActiveChange={subForms.setActiveId}
+        tabs={[...subForms.tabs, ...customTabs]}
+        activeId={activeCustomTab?.id ?? tabId}
+        onActiveChange={(id) => {
+          setSelectedCustomTabId(isCustomUnitTabId(id) ? id : "");
+          if (!isCustomUnitTabId(id)) {
+            subForms.setActiveId(id);
+          }
+        }}
         errorIds={errorIds}
         title="Other Charges & Remarks"
         description="Open each tab and add the charges for that sub type."
       >
-        <BhkChargesField
-          key={tabId}
-          embedded
-          values={draft.projectDetails}
-          onChange={handlers.changeProjectDetails}
-          chargeTabs={
-            tabConfig.chargesByBhk
-              ? getBhkAreaTabs(draft.projectDetails, propertyType, tabId)
-              : []
-          }
-          pricingOthers={subForms.getPricing(tabId)}
-          onPricingOthersChange={(field, value) =>
-            subForms.changePricing(tabId, field, value)
-          }
-          singleBlock={!tabConfig.chargesByBhk}
-          showAssuredReturn={tabConfig.showAssuredReturn}
-          assuredReturnError={assuredReturnError(tabId)}
-        />
+        {activeCustomTab ? (
+          <BhkChargesField
+            key={activeCustomTab.id}
+            embedded
+            values={draft.projectDetails}
+            onChange={handlers.changeProjectDetails}
+            chargeTabs={getCustomUnitAreaTabs(
+              draft.projectDetails,
+              propertyType,
+              getCustomUnitNameFromTabId(activeCustomTab.id),
+            )}
+            pricingOthers={subForms.getPricing(subForms.firstTabId)}
+            onPricingOthersChange={(field, value) =>
+              subForms.changePricing(subForms.firstTabId, field, value)
+            }
+          />
+        ) : (
+          <BhkChargesField
+            key={tabId}
+            embedded
+            values={draft.projectDetails}
+            onChange={handlers.changeProjectDetails}
+            chargeTabs={
+              tabConfig.chargesByBhk
+                ? getBhkAreaTabs(draft.projectDetails, propertyType, tabId, null)
+                : []
+            }
+            pricingOthers={subForms.getPricing(tabId)}
+            onPricingOthersChange={(field, value) =>
+              subForms.changePricing(tabId, field, value)
+            }
+            singleBlock={!tabConfig.chargesByBhk}
+            showAssuredReturn={tabConfig.showAssuredReturn}
+            assuredReturnError={assuredReturnError(tabId)}
+          />
+        )}
       </SubTypeDetailsTabs>
     );
   };

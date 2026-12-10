@@ -45,6 +45,9 @@ const HERO_GRID =
 const withoutPriceNegotiable = <T extends { label: string }>(rows: T[]) =>
   rows.filter((row) => row.label.toLowerCase() !== "price negotiable");
 
+const withoutCarParking = <T extends { label: string }>(rows: T[]) =>
+  rows.filter((row) => row.label.toLowerCase() !== "car parking");
+
 type PropertyDetailsPageContentProps = {
   details: PropertyDetailsView;
 };
@@ -54,9 +57,15 @@ export function PropertyDetailsPageContent({ details }: PropertyDetailsPageConte
   const isProject = details.kind === "project";
   const isBuilderListing = isProject || listing.postedBy === "builder";
   const companyName = listing.builderName || details.poster.name;
-  const summaryTitle = isProject ? "Project Details" : "Property Details";
+  const summaryTitle = isProject ? "Project Overview" : "Property Details";
   const summaryGroups = isProject
-    ? [{ rows: withoutPriceNegotiable([...details.overviewRows, ...details.pricingRows]) }]
+    ? [
+        {
+          rows: withoutCarParking(
+            withoutPriceNegotiable([...details.overviewRows, ...details.pricingRows]),
+          ),
+        },
+      ]
     : [
         {
           rows: withoutPriceNegotiable([...details.propertyDetailRows, ...details.pricingRows]),

@@ -27,7 +27,10 @@ import {
   lookupBhkCarParking,
   lookupBhkCharges,
 } from "../builder/bhkAreaDetails";
-import { getProjectTypeFromDetails } from "@/components/master/post-property/postPropertyProjectDetails";
+import {
+  getProjectTypeFromDetails,
+  isCustomUnitType,
+} from "@/components/master/post-property/postPropertyProjectDetails";
 import { sanitizeAmountRaw } from "./postPropertyAmount";
 
 // Everything one listing (the single form, or one sub type tab) is built from
@@ -282,7 +285,11 @@ function buildVariants(
   isFirstListing: boolean,
 ): PropertyVariantPayload[] {
   const rows = project.availableSizes
-    .filter((row) => row.unitType === unitTypeLabel || (!row.unitType && isFirstListing))
+    .filter(
+      (row) =>
+        row.unitType === unitTypeLabel ||
+        (isFirstListing && (!row.unitType || isCustomUnitType(propertyType, row.unitType))),
+    )
     .filter((row) => row.bhk || hasValue(toNumber(row.size)) || hasValue(toNumber(row.price)));
 
   return rows.map((row) => {
@@ -302,7 +309,9 @@ function buildVariants(
 
       return {
         label: toText(label),
+        customUnitType: isCustomUnitType(propertyType, row.unitType) ? toText(row.unitType) : undefined,
         size: toNumber(row.size),
+        sizeMax: toNumber(row.sizeMax),
         sizeUnit: toSlug(row.sizeUnit),
         price: toNumber(row.price),
         unitsAvailable: toNumber(row.unitsAvailable),

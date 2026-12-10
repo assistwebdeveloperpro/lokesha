@@ -8,14 +8,25 @@ describe("formatPropertyConfigurationLabel", () => {
     ).toBe("2, 3 BHK Flat/Apartment");
   });
 
-  it("keeps distinct unit types separate", () => {
+  it("lists all BHK numbers first, then every unit type", () => {
     expect(
       formatPropertyConfigurationLabel([
         "2 BHK Flat/Apartment",
         "3 BHK Flat/Apartment",
         "4 BHK Villa",
       ]),
-    ).toBe("2, 3 BHK Flat/Apartment, 4 BHK Villa");
+    ).toBe("2, 3, 4 BHK Flat/Apartment, Villa");
+  });
+
+  it("adds unit types without a BHK, including custom ones", () => {
+    expect(
+      formatPropertyConfigurationLabel([
+        "4 BHK Flat/Apartment",
+        "4 BHK Duplex",
+        "5 BHK Powder Room",
+        "Home Office",
+      ]),
+    ).toBe("4, 5 BHK Flat/Apartment, Duplex, Powder Room, Home Office");
   });
 
   it("keeps 6+ BHK labels", () => {

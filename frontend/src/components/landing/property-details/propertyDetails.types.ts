@@ -12,6 +12,7 @@ export type PropertyDetailsBreadcrumb = {
 export type PropertyDetailsSpecRow = {
   label: string;
   value: string;
+  unit?: string;
 };
 
 export type FloorPlanViewType = "2d" | "3d";

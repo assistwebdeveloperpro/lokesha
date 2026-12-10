@@ -2,15 +2,23 @@ import type { PublicSearchListing } from "./publicSearchListing.types";
 
 const humanizeUnit = (unit: string) => unit.replace(/-/g, " ");
 
-export function formatSearchListingArea(listing: PublicSearchListing): string {
-  const unit = humanizeUnit(listing.carpetAreaUnit);
-  const { carpetAreaMin, carpetAreaMax } = listing;
+export type SearchListingAreaParts = { range: string; unit: string };
 
-  if (carpetAreaMin !== null && carpetAreaMax !== null && carpetAreaMin !== carpetAreaMax) {
-    return `${carpetAreaMin.toLocaleString("en-IN")} ${unit} - ${carpetAreaMax.toLocaleString("en-IN")} ${unit}`;
+// The range and its unit apart, so the unit can be styled smaller
+export function getSearchListingAreaParts(listing: PublicSearchListing): SearchListingAreaParts | null {
+  const { carpetAreaMin, carpetAreaMax } = listing;
+  if (carpetAreaMin === null) return null;
+
+  const unit = humanizeUnit(listing.carpetAreaUnit);
+  const min = carpetAreaMin.toLocaleString("en-IN");
+
+  if (carpetAreaMax !== null && carpetAreaMin !== carpetAreaMax) {
+    return { range: `${min} - ${carpetAreaMax.toLocaleString("en-IN")}`, unit };
   }
-  if (carpetAreaMin !== null) {
-    return `${carpetAreaMin.toLocaleString("en-IN")} ${unit}`;
-  }
-  return "—";
+  return { range: min, unit };
+}
+
+export function formatSearchListingArea(listing: PublicSearchListing): string {
+  const parts = getSearchListingAreaParts(listing);
+  return parts ? `${parts.range} ${parts.unit}` : "—";
 }

@@ -205,13 +205,13 @@ async function insertVariants(trx, { propertyId, dbType, rule, subTypeRow, varia
 
   await writeRepository.insertVariants(
     trx,
-    rows.map(({ id, label, size, sizeUnit, price, unitsAvailable }, index) => ({
+    rows.map(({ id, label, customUnitType, size, sizeMax, sizeUnit, price, unitsAvailable }, index) => ({
       id,
       property_id: propertyId,
       property_type: dbType,
       property_sub_type_id: subTypeRow.id,
       sort_order: index,
-      ...toRow({ label, size, sizeUnit, price, unitsAvailable }),
+      ...toRow({ label, customUnitType, size, sizeMax, sizeUnit, price, unitsAvailable }),
     }))
   );
   await writeRepository.insertVariantTypeRows(

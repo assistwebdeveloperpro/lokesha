@@ -1,5 +1,5 @@
 import { buildSearchListingFacts } from "@/components/landing/property-search/property-list/buildSearchListingFacts";
-import { formatSearchListingArea } from "@/components/landing/property-search/property-list/formatSearchListingArea";
+import { getSearchListingAreaParts } from "@/components/landing/property-search/property-list/formatSearchListingArea";
 import type { PublicSearchListing } from "@/components/landing/property-search/property-list/publicSearchListing.types";
 import { getMergedBuilderConfig } from "@/components/shared/post-property/builder/builderConfig";
 import {
@@ -123,15 +123,20 @@ function floorsAllowedRow(attributes: PublicPropertyAttributes): PropertyDetails
   return floors === null ? null : { label: FLOORS_ALLOWED_LABEL, value: String(floors) };
 }
 
+// The unit is kept apart so the page can show it smaller than the range
+function buildAreaRow(listing: PublicSearchListing): PropertyDetailsSpecRow | null {
+  const parts = typeof listing.carpetAreaMin === "number" ? getSearchListingAreaParts(listing) : null;
+  return parts ? { label: "Area", value: parts.range, unit: parts.unit } : null;
+}
+
 function buildSearchListingDetailRows(
   listing: PublicSearchListing,
   attributes: PublicPropertyAttributes,
 ): PropertyDetailsSpecRow[] {
   const rows: PropertyDetailsSpecRow[] = [];
 
-  if (listing.carpetAreaMin !== null) {
-    rows.push({ label: "Area", value: formatSearchListingArea(listing) });
-  }
+  const areaRow = buildAreaRow(listing);
+  if (areaRow) rows.push(areaRow);
 
   rows.push(...buildSearchListingFacts(listing).map(({ label, value }) => ({ label, value })));
 
@@ -473,12 +478,14 @@ function buildProjectView(dto: PublicPropertyDetails): PropertyDetailsProjectVie
     (stats?.ongoingProjects ?? 0) > 0 ||
     (stats?.completedProjects ?? 0) > 0;
   const plotFloorsAllowed = usesSearchListingDetailRows(listing) ? floorsAllowedRow(dto.attributes) : null;
+  const projectAreaRow = buildAreaRow(listing);
   const overviewRows: PropertyDetailsSpecRow[] = [
     { label: "Avg. Price", value: avgPrice ?? EMPTY_VALUE },
     {
       label: "Configuration",
-      value: formatPropertyConfigurationLabel(bhkConfigurations) || EMPTY_VALUE,
+      value: listing.categoryLabel || formatPropertyConfigurationLabel(bhkConfigurations) || EMPTY_VALUE,
     },
+    ...(projectAreaRow ? [projectAreaRow] : []),
     ...(showsProjectStatus(listing) && projectStatus
       ? [{ label: "Project Status", value: projectStatus }]
       : []),

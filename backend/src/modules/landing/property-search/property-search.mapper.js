@@ -102,6 +102,40 @@ function buildSubtitle(row, bedrooms) {
   return `${configuration}${toSubTypeLabel(row)} for ${transaction} in ${row.locality}, ${row.city}`;
 }
 
+// Square feet in one unit; bigha differs by state, so it is never converted
+const SQFT_PER_UNIT = { "sq-ft": 1, "sq-yd": 9, "sq-m": 10.7639, "sq-km": 10763910.4, acres: 43560, guntha: 1089 };
+
+const roundTo2 = (value) => Math.round(value * 100) / 100;
+
+// Smallest and largest Available Sizes value of all units, in the unit of the first one
+function buildSizeRange(variants) {
+  const sized = variants.filter((variant) => toNumberOrNull(variant.size) !== null || toNumberOrNull(variant.size_max) !== null);
+  const unit = sized[0]?.size_unit;
+  if (!unit) return null;
+
+  const factor = SQFT_PER_UNIT[unit];
+  const values = sized
+    .filter((variant) => variant.size_unit === unit || (factor && SQFT_PER_UNIT[variant.size_unit]))
+    .flatMap((variant) => {
+      const rate = variant.size_unit === unit ? 1 : SQFT_PER_UNIT[variant.size_unit] / factor;
+      return [variant.size, variant.size_max].map(toNumberOrNull).filter((value) => value !== null).map((value) => roundTo2(value * rate));
+    });
+
+  return values.length ? { min: Math.min(...values), max: Math.max(...values), unit } : null;
+}
+
+// All BHKs first, then every unit type, e.g. "4, 5 BHK Flat / Apartment, Duplex, Powder Room"
+function buildConfigurationLabel(variants) {
+  const unitTypes = [
+    ...new Set(
+      variants.map((variant) => trimOrNull(variant.custom_unit_type) ?? trimOrNull(variant.unit_type)).filter(Boolean)
+    ),
+  ];
+  const bhks = uniqueSorted(variants.map(({ bhk }) => (bhk === null ? NaN : Number(bhk))));
+
+  return [bhks.length ? `${bhks.join(", ")} BHK` : "", unitTypes.join(", ")].filter(Boolean).join(" ");
+}
+
 // row is one posted property, extras hold the files and units of all its sub types
 function toListing(row, extras) {
   const inGroup = (item) => row.member_ids.includes(item.property_id);
@@ -114,8 +148,11 @@ function toListing(row, extras) {
   // Owner and agent posts can share a project row for highlights, only builder posts have listing details
   const isBuilder = Boolean(row.is_builder_post);
   const configurationBedrooms = row.property_type === PG_DB_TYPE ? [] : bedrooms;
-  const carpetAreaMin = toNumberOrNull(row.area_min) ?? minOrNull(areas);
-  const carpetAreaUnit = row.area_unit ?? SQFT_UNIT;
+  const groupVariants = extras.variants.filter(({ group_id: groupId }) => groupId === row.group_id);
+  const sizeRange = isBuilder ? buildSizeRange(groupVariants) : null;
+  const carpetAreaMin = sizeRange?.min ?? toNumberOrNull(row.area_min) ?? minOrNull(areas);
+  const carpetAreaMax = sizeRange?.max ?? toNumberOrNull(row.area_max) ?? maxOrNull(areas);
+  const carpetAreaUnit = sizeRange?.unit ?? row.area_unit ?? SQFT_UNIT;
   const imageUrl = pickMainImage(media.filter(({ category }) => category !== BROCHURE_CATEGORY));
 
   return {
@@ -123,7 +160,10 @@ function toListing(row, extras) {
     shortCode: encodeShortCode(row.listing_number),
     title: row.pg_name ?? row.project_name ?? row.society_name ?? row.title,
     subtitle: buildSubtitle(row, configurationBedrooms),
-    categoryLabel: configurationBedrooms.length ? `${configurationBedrooms.join(", ")} BHK ${toSubTypeLabel(row)}` : toSubTypeLabel(row),
+    categoryLabel:
+      (row.property_type !== PG_DB_TYPE &&
+        buildConfigurationLabel(groupVariants)) ||
+      (configurationBedrooms.length ? `${configurationBedrooms.join(", ")} BHK ${toSubTypeLabel(row)}` : toSubTypeLabel(row)),
     imageUrl,
     imageUrls: toGalleryImagePaths(media, imageUrl),
     listingType: row.listing_type,
@@ -138,7 +178,7 @@ function toListing(row, extras) {
       unit: carpetAreaUnit,
     }),
     carpetAreaMin,
-    carpetAreaMax: toNumberOrNull(row.area_max) ?? maxOrNull(areas),
+    carpetAreaMax,
     carpetAreaUnit,
     bedrooms,
     propertySubType: row.sub_type_slug,

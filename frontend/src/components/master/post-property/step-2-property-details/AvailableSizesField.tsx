@@ -1,4 +1,6 @@
 import { Plus, X } from "lucide-react";
+import { useState } from "react";
+import AddCustomUnitTypeModal from "./AddCustomUnitTypeModal";
 import PostPropertyAmountInput from "../step-5-pricing-and-additional-details/PostPropertyAmountInput";
 import PostPropertyFieldSection from "../PostPropertyFieldSection";
 import PostPropertyInput from "../PostPropertyInput";
@@ -8,12 +10,17 @@ import {
   SIZE_UNIT_OPTIONS,
   createAvailableSizeRow,
   getUnitTypeConfig,
+  isCustomUnitType,
   type AvailableSizeRow,
   type ProjectDetailsValues,
 } from "../postPropertyProjectDetails";
 
 const dropdownMenuClassName =
   "absolute left-0 z-50 mt-1 max-h-60 w-full min-w-full overflow-auto rounded-xl border border-slate-200 bg-white py-1 shadow-lg shadow-slate-900/10";
+
+const unitTypeMenuClassName = `${dropdownMenuClassName} w-max! overflow-x-hidden`;
+
+const ADD_CUSTOM_UNIT_TYPE_VALUE = "__add-custom-unit-type__";
 
 const bhkOptions = [
   { value: "", label: "Select BHK" },
@@ -43,14 +50,38 @@ export default function AvailableSizesField({
   ) => void;
 }) {
   const config = getUnitTypeConfig(propertyType, subType);
-  const { unitTypes } = config;
+  const [addedUnitTypes, setAddedUnitTypes] = useState<string[]>([]);
+  const [customModalRowId, setCustomModalRowId] = useState<string | null>(null);
+  const customUnitTypes = [
+    ...new Set([
+      ...addedUnitTypes,
+      ...values.availableSizes
+        .map((row) => row.unitType)
+        .filter((unitType) => isCustomUnitType(propertyType, unitType)),
+    ]),
+  ];
+  const unitTypes = [...config.unitTypes, ...customUnitTypes];
   const showBhk = config.showBhk && !hideBhk;
   const sizeUnitOptions = sizeUnits.map((value) => ({ value, label: value }));
-  const columnCount = 4 + (showBhk ? 1 : 0) + (showUnitsAvailable ? 1 : 0);
-  const fieldTrack = `repeat(${columnCount}, 11.5rem)`;
+  const fieldTrack = [
+    ...(showBhk ? ["11.5rem"] : []),
+    "15rem",
+    "11.5rem",
+    "11.5rem",
+    "11.5rem",
+    ...(showUnitsAvailable ? ["8.5rem"] : []),
+  ].join(" ");
   const unitTypeOptions = [
     { value: "", label: "Select type" },
     ...unitTypes.map((value) => ({ value, label: value })),
+    {
+      value: ADD_CUSTOM_UNIT_TYPE_VALUE,
+      label: (
+        <span className="flex w-full items-center justify-center gap-1.5 whitespace-nowrap rounded-lg border border-dashed border-sky-300 bg-sky-50/40 px-3 py-1.5 text-sm font-semibold text-sky-700 transition hover:border-sky-500 hover:bg-sky-50">
+          <Plus className="h-4 w-4" aria-hidden /> Add Custom Unit Type
+        </span>
+      ),
+    },
   ];
   const rows = values.availableSizes;
   const update = (id: string, patch: Partial<AvailableSizeRow>) =>
@@ -67,7 +98,7 @@ export default function AvailableSizesField({
       <div className="space-y-4">
         {rows.map((row, index) => (
           <div key={row.id} className="flex items-start gap-3">
-            <div className="min-w-0 flex-1 overflow-x-auto overscroll-x-contain [-ms-overflow-style:none] [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
+            <div className="min-w-0 flex-1 overflow-x-auto overscroll-x-contain [-ms-overflow-style:none] scrollbar-none [&::-webkit-scrollbar]:hidden">
               <div
                 className="grid w-max gap-6"
                 style={{ gridTemplateColumns: fieldTrack }}
@@ -92,9 +123,13 @@ export default function AvailableSizesField({
                 variant="underline"
                 staticLabel
                 options={unitTypeOptions}
+                dropdownMenuClassName={unitTypeMenuClassName}
                 value={row.unitType}
-                onChange={(value) => update(row.id, { unitType: value })}
-                dropdownMenuClassName={dropdownMenuClassName}
+                onChange={(value) =>
+                  value === ADD_CUSTOM_UNIT_TYPE_VALUE
+                    ? setCustomModalRowId(row.id)
+                    : update(row.id, { unitType: value })
+                }
               />
               <PostPropertyInput
                 id={`sizeUnit-${row.id}`}
@@ -107,16 +142,38 @@ export default function AvailableSizesField({
                 onChange={(value) => update(row.id, { sizeUnit: value })}
                 dropdownMenuClassName={dropdownMenuClassName}
               />
-              <PostPropertyInput
-                id={`sizeValue-${row.id}`}
-                label={`Size (${row.sizeUnit || "sq ft"})`}
-                placeholder="e.g. 1377"
-                type="number"
-                variant="underline"
-                staticLabel
-                value={row.size}
-                onChange={(value) => update(row.id, { size: value })}
-              />
+              <div className="min-w-0">
+                <span className="mb-1.5 block text-center text-sm font-medium text-slate-700">
+                  {`Size (${row.sizeUnit || "sq ft"})`}
+                </span>
+                <div className="flex items-end gap-2">
+                  <PostPropertyInput
+                    id={`sizeMin-${row.id}`}
+                    ariaLabel="Min size"
+                    placeholder="Min"
+                    inputClassName="text-center"
+                    type="number"
+                    variant="underline"
+                    staticLabel
+                    value={row.size}
+                    onChange={(value) => update(row.id, { size: value })}
+                  />
+                  <span className="pb-2 text-slate-400" aria-hidden>
+                    -
+                  </span>
+                  <PostPropertyInput
+                    id={`sizeMax-${row.id}`}
+                    ariaLabel="Max size"
+                    placeholder="Max"
+                    inputClassName="text-center"
+                    type="number"
+                    variant="underline"
+                    staticLabel
+                    value={row.sizeMax ?? ""}
+                    onChange={(value) => update(row.id, { sizeMax: value })}
+                  />
+                </div>
+              </div>
               <PostPropertyAmountInput
                 id={`sizePrice-${row.id}`}
                 label="Starting Price"
@@ -184,6 +241,16 @@ export default function AvailableSizesField({
           </p>
         ) : null}
       </div>
+      <AddCustomUnitTypeModal
+        isOpen={customModalRowId !== null}
+        existingNames={unitTypes}
+        onClose={() => setCustomModalRowId(null)}
+        onSubmit={(name) => {
+          setAddedUnitTypes((current) => [...current, name]);
+          if (customModalRowId) update(customModalRowId, { unitType: name });
+          setCustomModalRowId(null);
+        }}
+      />
     </PostPropertyFieldSection>
   );
 }

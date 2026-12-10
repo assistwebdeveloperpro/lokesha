@@ -9,7 +9,7 @@ import { SharePropertyButton } from "@/components/landing/property-share/SharePr
 import { SavePropertyButton } from "@/components/landing/saved-properties/SavePropertyButton";
 import { buildPropertyDetailsUrl } from "@/lib/property-search-url/propertyDetailsUrl";
 import { buildSearchListingFacts, formatSearchListingPrice } from "./buildSearchListingFacts";
-import { formatSearchListingArea } from "./formatSearchListingArea";
+import { getSearchListingAreaParts } from "./formatSearchListingArea";
 import { PropertySearchListingImageSlider } from "./PropertySearchListingImageSlider";
 import { getSearchListingMetricIcon } from "./searchListingMetricIcon";
 import type { PublicSearchListing, PublicSearchPromotionBadge } from "./publicSearchListing.types";
@@ -66,9 +66,10 @@ function bedroomLabel(bedrooms: number[]) {
 type SearchListingMetricChipProps = {
   label: string;
   value: string;
+  unit?: string;
 };
 
-function SearchListingMetricChip({ label, value }: SearchListingMetricChipProps) {
+function SearchListingMetricChip({ label, value, unit }: SearchListingMetricChipProps) {
   return (
     <li className="flex min-w-0 flex-col gap-0.5 rounded-lg border border-slate-200 bg-slate-100/20 px-2.5 py-1.5">
       <span className="text-[11px] font-medium leading-tight text-slate-500 sm:text-xs">{label}</span>
@@ -77,7 +78,10 @@ function SearchListingMetricChip({ label, value }: SearchListingMetricChipProps)
           className: "h-3.5 w-3.5 shrink-0 text-sky-600",
           "aria-hidden": true,
         })}
-        <span className="truncate tabular-nums">{value}</span>
+        <span className="truncate tabular-nums" title={unit ? `${value} ${unit}` : value}>
+          {value}
+          {unit ? <span className="ml-1 text-[10px] font-medium text-slate-500 sm:text-xs">{unit}</span> : null}
+        </span>
       </span>
     </li> 
   );
@@ -97,7 +101,7 @@ export function PropertySearchListingCard({ listing }: PropertySearchListingCard
   });
 
   const images = listing.imageUrls?.length ? listing.imageUrls : listing.imageUrl ? [listing.imageUrl] : [];
-  const areaLabel = formatSearchListingArea(listing);
+  const areaParts = getSearchListingAreaParts(listing);
   const bhk = bedroomLabel(listing.bedrooms);
   const facts = buildSearchListingFacts(listing);
   const priceValue = formatSearchListingPrice(listing);
@@ -168,9 +172,11 @@ export function PropertySearchListingCard({ listing }: PropertySearchListingCard
 
           <ul className="mt-3 grid grid-cols-1 gap-2 sm:grid-cols-2 lg:grid-cols-3">
             <SearchListingMetricChip label="Price" value={priceValue} />
-            {bhk ? <SearchListingMetricChip label="Configuration" value={bhk} /> : null}
+            {bhk ? (
+              <SearchListingMetricChip label="Configuration" value={listing.categoryLabel || bhk} />
+            ) : null}
             {listing.carpetAreaMin !== null ? (
-              <SearchListingMetricChip label="Area" value={areaLabel} />
+              <SearchListingMetricChip label="Area" value={areaParts?.range ?? "—"} unit={areaParts?.unit} />
             ) : null}
             {facts.map(({ label, value }) => (
               <SearchListingMetricChip key={`${label}-${value}`} label={label} value={value} />

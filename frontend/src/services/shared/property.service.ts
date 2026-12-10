@@ -109,7 +109,9 @@ export type PayloadFileRef = { path: string; originalName?: string };
 
 export type PropertyVariantPayload = {
   label?: string;
+  customUnitType?: string;
   size?: number;
+  sizeMax?: number;
   sizeUnit?: string;
   price?: number;
   unitsAvailable?: number;

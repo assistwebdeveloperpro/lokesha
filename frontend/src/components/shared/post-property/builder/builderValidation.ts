@@ -30,7 +30,17 @@ export function validateBuilderPricing(
 
 // Rows with nothing filled in are not sent, so they do not count as a size
 export const isAvailableSizeFilled = (row: AvailableSizeRow) =>
-  Boolean(row.bhk || row.size.trim() || row.price.trim());
+  Boolean(row.bhk || row.size.trim() || (row.sizeMax ?? "").trim() || row.price.trim());
+
+// Max alone is not allowed, and max cannot be below min
+export function getSizeRangeError(row: Pick<AvailableSizeRow, "size" | "sizeMax">): string {
+  const min = row.size.trim();
+  const max = (row.sizeMax ?? "").trim();
+
+  if (!max) return "";
+  if (!min) return "Enter min size before max size";
+  return Number(max) < Number(min) ? "Max size cannot be less than min size" : "";
+}
 
 // Every sub type needs at least one size; a row without unit type belongs to the first sub type
 export function validateAvailableSizes(
@@ -49,7 +59,10 @@ export function validateAvailableSizes(
     return hasSize ? [] : [unitType || subType];
   });
 
-  return missing.length > 0
-    ? { availableSizes: `Please add at least one size for: ${missing.join(", ")}` }
-    : {};
+  if (missing.length > 0) {
+    return { availableSizes: `Please add at least one size for: ${missing.join(", ")}` };
+  }
+
+  const rangeError = project.availableSizes.map(getSizeRangeError).find(Boolean);
+  return rangeError ? { availableSizes: rangeError } : {};
 }

@@ -32,7 +32,7 @@ const RESIDENTIAL = {
   bathrooms: intRange(1, 10),
   lifts: intRange(0, 10),
   totalFloors: intRange(0, 50),
-  basementFloors: intRange(0, 3),
+  basementFloors: intRange(0, 4),
   floorNumber: intRange(0, 50),
   ageOfConstruction: oneOf(c.AGE_OF_CONSTRUCTION),
   propertyTransaction: oneOf(c.PROPERTY_TRANSACTION),
@@ -179,7 +179,9 @@ const BUILDER_LISTING = {
 
 const VARIANT = {
   label: text(100),
+  customUnitType: text(60),
   size: area,
+  sizeMax: area,
   sizeUnit: landUnit,
   price,
   unitsAvailable: intRange(0, 100000),

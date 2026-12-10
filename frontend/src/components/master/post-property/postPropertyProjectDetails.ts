@@ -16,6 +16,18 @@ export function getUnitTypeConfig(propertyType: PropertyTypeId, subTypes: string
   };
 }
 
+export const CUSTOM_UNIT_TYPE_MAX_LENGTH = 60;
+
+// A unit type outside every standard sub type label is a user defined one
+export function isCustomUnitType(propertyType: PropertyTypeId, unitType: string): boolean {
+  const name = unitType.trim().toLowerCase();
+  if (!name) return false;
+
+  return !(SUB_TYPES_BY_PROPERTY_TYPE[propertyType] ?? []).some(
+    (option) => option.label.toLowerCase() === name,
+  );
+}
+
 export const BHK_OPTIONS =["1 BHK", "2 BHK", "3 BHK", "4 BHK", "5 BHK", "6+ BHK"];
 
 export type ConfigurationRow = { id: string; unitType: string; bhk: string };
@@ -104,9 +116,20 @@ export type AvailableSizeRow = {
   unitType: string;
   sizeUnit: string;
   size: string;
+  sizeMax: string;
   price: string;
   unitsAvailable: string;
 };
+
+// "1866 - 2035 sq ft" for a range, "1866 sq ft" for a single size
+export function formatSizeRange(row: Pick<AvailableSizeRow, "size" | "sizeMax" | "sizeUnit">): string {
+  const min = (row.size ?? "").trim();
+  const max = (row.sizeMax ?? "").trim();
+  const range = min && max && max !== min ? `${min} - ${max}` : min || max;
+  const unit = (row.sizeUnit ?? "").trim();
+
+  return unit && range ? `${range} ${unit}` : range;
+}
 
 export function getVariantBaseLabel(row: Pick<AvailableSizeRow, "bhk" | "unitType">) {
   return [row.bhk, row.unitType].filter(Boolean).join(" ");
@@ -128,10 +151,8 @@ export function getAvailableSizeLabel(row: AvailableSizeRow, rows: AvailableSize
     return base;
   }
 
-  const size = row.size.trim();
-  if (size) {
-    const unit = row.sizeUnit.trim();
-    const sizeLabel = unit ? `${size} ${unit}` : size;
+  const sizeLabel = formatSizeRange(row);
+  if (sizeLabel) {
     return `${base} (${sizeLabel})`;
   }
 
@@ -298,6 +319,7 @@ export function createAvailableSizeRow(unitType = ""): AvailableSizeRow {
     unitType,
     sizeUnit: SIZE_UNIT_OPTIONS[0],
     size: "",
+    sizeMax: "",
     price: "",
     unitsAvailable: "",
   };

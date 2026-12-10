@@ -327,9 +327,24 @@ async function findCardExtras(memberIds) {
     db("property_variants as v")
       .join("residential_property_variants as rv", "rv.variant_id", "v.id")
       .leftJoin("property_variant_charges as vc", "vc.variant_id", "v.id")
-      .whereIn("v.property_id", memberIds)
+      .leftJoin("property_sub_types as vst", "vst.id", "v.property_sub_type_id")
+      .join("properties as p", "p.id", "v.property_id")
+      .where("p.status", "published")
+      // Every published sub type of the group, so the configuration ignores the active filters
+      .whereRaw(
+        `${GROUP_KEY} in (select coalesce(g.listing_group_id, g.builder_project_id, g.id) from properties g where g.id = any(?))`,
+        [memberIds]
+      )
+      .orderBy("v.property_id", "asc")
+      .orderBy("v.sort_order", "asc")
       .select(
+        db.raw(`${GROUP_KEY} as group_id`),
         "v.property_id",
+        "v.custom_unit_type",
+        "v.size",
+        "v.size_max",
+        "v.size_unit",
+        "vst.name as unit_type",
         "rv.bhk",
         "rv.carpet_area",
         "rv.carpet_area_max",

@@ -201,7 +201,13 @@ export function usePostPropertyForm() {
       withoutHiddenDetailsErrors(
         errors,
         showBuilderFields,
-        showBuilderFields && getBhkAreaTabs(projectDetails, propertyType, subType).length > 0,
+        showBuilderFields &&
+          getBhkAreaTabs(
+            projectDetails,
+            propertyType,
+            subType,
+            propertySubTypes.length > 1 ? null : undefined,
+          ).length > 0,
       ),
     filterPricingErrors: (errors) => withoutHiddenPricingErrors(errors, showBuilderFields),
   });

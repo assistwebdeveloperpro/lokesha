@@ -21,7 +21,7 @@ describe("buildLimelightDetails", () => {
     expect(buildLimelightDetails(project)).toEqual([
       { label: "Configuration", value: "4 BHK Bungalow" },
       { label: "Project Size", value: "86 Units" },
-      { label: "Size", value: "258 sq yd - 409 sq yd" },
+      { label: "Size", value: "258 - 409 sq yd" },
       { label: "Project Area", value: "11,000 Acres" },
     ]);
   });

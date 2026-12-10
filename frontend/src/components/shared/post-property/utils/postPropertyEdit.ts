@@ -12,6 +12,7 @@ import {
   createInitialProjectDetails,
   createInitialSpecifications,
   createRowId,
+  isCustomUnitType,
   type BhkAreaDetails,
   type BhkCharges,
   type BhkCarParking,
@@ -421,7 +422,7 @@ function mapProject(
   const variantEntries = listings.flatMap((item) =>
     (item.variants ?? []).map((variant) => ({
       variant,
-      unitType: subTypeLabelOf(propertyType, item.propertySubType),
+      unitType: text(variant.customUnitType) || subTypeLabelOf(propertyType, item.propertySubType),
     })),
   );
   const availableSizes = variantEntries.map(({ variant, unitType }) => {
@@ -432,6 +433,7 @@ function mapProject(
       bhk,
       sizeUnit: labelOf(LAND_SIZE_UNIT_OPTIONS, variant.sizeUnit) || LAND_SIZE_UNIT_OPTIONS[0],
       size: text(variant.size),
+      sizeMax: text(variant.sizeMax),
       price: text(variant.price),
       unitsAvailable: text(variant.unitsAvailable),
     };
@@ -445,7 +447,9 @@ function mapProject(
     const charges = variant.charges;
     const area = variant.details;
 
-    if (bhk && variantHasAreaDetails(area)) {
+    const hasTab = Boolean(bhk) || isCustomUnitType(propertyType, unitType);
+
+    if (hasTab && variantHasAreaDetails(area)) {
       bhkAreaDetails[key] = {
         carpetAreaMin: text(area?.carpetArea),
         carpetAreaMax: text(area?.carpetAreaMax),
@@ -456,7 +460,7 @@ function mapProject(
       };
     }
 
-    if (charges && bhk) {
+    if (charges && hasTab) {
       bhkCarParking[key] = {
         available: flag(charges.carParkingAvailable),
         count: text(charges.carParkingCount),

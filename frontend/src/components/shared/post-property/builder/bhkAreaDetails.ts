@@ -1,7 +1,9 @@
 import {
   EMPTY_BHK_AREA_DETAILS,
+  formatSizeRange,
   getAvailableSizeLabel,
   getVariantLabel,
+  isCustomUnitType,
   type AvailableSizeRow,
   type BhkAreaDetails,
   type BhkCarParking,
@@ -38,23 +40,24 @@ export function getBhkAreaTabKey(row: AvailableSizeRow, rows: AvailableSizeRow[]
 export function getBhkAreaTabDisplayLabel(
   row: AvailableSizeRow,
   rows: AvailableSizeRow[],
+  isCustom = false,
 ): string {
   const eligible = rows.filter(isAvailableSizeLabelRow);
   const base = getVariantLabel(row);
   const sameBase = eligible.filter((item) => getVariantLabel(item) === base);
+  const name = isCustom ? base : row.bhk;
 
   if (sameBase.length <= 1) {
-    return row.bhk;
+    return name;
   }
 
-  const size = row.size.trim();
-  if (size) {
-    const unit = row.sizeUnit.trim();
-    return unit ? `${row.bhk} (${size} ${unit})` : `${row.bhk} (${size})`;
+  const sizeLabel = formatSizeRange(row);
+  if (sizeLabel) {
+    return `${name} (${sizeLabel})`;
   }
 
   const index = sameBase.findIndex((item) => item.id === row.id);
-  return `${row.bhk} (${index + 1})`;
+  return `${name} (${index + 1})`;
 }
 
 export function lookupBhkAreaDetails(
@@ -81,31 +84,79 @@ export function lookupBhkCarParking(
   return map[getBhkAreaTabKey(row, rows)] ?? map[getVariantLabel(row)] ?? map[row.bhk];
 }
 
-function buildBhkAreaTabs(eligible: AvailableSizeRow[]): BhkAreaTab[] {
+function buildBhkAreaTabs(
+  eligible: AvailableSizeRow[],
+  propertyType?: PropertyTypeId,
+  withUnitType = false,
+): BhkAreaTab[] {
   const tabs = new Map<string, BhkAreaTab>();
 
   for (const row of eligible) {
     const key = getBhkAreaTabKey(row, eligible);
+    const showUnitType =
+      withUnitType || Boolean(propertyType && isCustomUnitType(propertyType, row.unitType));
     tabs.set(key, {
       key,
       bhk: row.bhk,
-      label: getBhkAreaTabDisplayLabel(row, eligible),
+      label: getBhkAreaTabDisplayLabel(row, eligible, showUnitType),
     });
   }
 
   return [...tabs.values()];
 }
 
-export function getProjectBhkVariantTabs(project: ProjectDetailsValues): BhkAreaTab[] {
-  const eligible = project.availableSizes.filter((row) => row.bhk);
-  return buildBhkAreaTabs(eligible);
+export function getProjectBhkVariantTabs(
+  project: ProjectDetailsValues,
+  propertyType?: PropertyTypeId,
+): BhkAreaTab[] {
+  const eligible = project.availableSizes.filter(
+    (row) => row.bhk || (propertyType && isCustomUnitType(propertyType, row.unitType)),
+  );
+  return buildBhkAreaTabs(eligible, propertyType, true);
 }
 
-// One tab per BHK picked in Available Sizes for this sub type
+export const CUSTOM_UNIT_TAB_PREFIX = "custom-unit:";
+
+export const getCustomUnitTabId = (unitType: string) => `${CUSTOM_UNIT_TAB_PREFIX}${unitType}`;
+
+export const isCustomUnitTabId = (id: string) => id.startsWith(CUSTOM_UNIT_TAB_PREFIX);
+
+export const getCustomUnitNameFromTabId = (id: string) => id.slice(CUSTOM_UNIT_TAB_PREFIX.length);
+
+// Custom unit types that get their own Subtype Details tab (residential only)
+export function getCustomUnitNames(
+  project: ProjectDetailsValues,
+  propertyType: PropertyTypeId,
+): string[] {
+  if (propertyType !== "residential") {
+    return [];
+  }
+
+  return [
+    ...new Set(
+      project.availableSizes
+        .map((row) => row.unitType)
+        .filter((unitType) => isCustomUnitType(propertyType, unitType)),
+    ),
+  ];
+}
+
+export function getCustomUnitAreaTabs(
+  project: ProjectDetailsValues,
+  propertyType: PropertyTypeId,
+  unitType: string,
+): BhkAreaTab[] {
+  const eligible = project.availableSizes.filter((row) => row.unitType === unitType);
+  return buildBhkAreaTabs(eligible, propertyType);
+}
+
+// One tab per BHK picked in Available Sizes for this sub type.
+// firstSubType: undefined = single sub type (owns custom unit types), null = none, else the owner.
 export function getBhkAreaTabs(
   project: ProjectDetailsValues,
   propertyType: PropertyTypeId,
   subType: string,
+  firstSubType?: string | null,
 ): BhkAreaTab[] {
   if (propertyType !== "residential" || !getBuilderConfig(propertyType, subType).showBhk) {
     return [];
@@ -113,26 +164,30 @@ export function getBhkAreaTabs(
 
   const unitType =
     SUB_TYPES_BY_PROPERTY_TYPE[propertyType]?.find((option) => option.id === subType)?.label ?? "";
-  const eligible = project.availableSizes.filter(
-    (row) => row.bhk && (!row.unitType || row.unitType === unitType),
+  const ownsCustomUnitTypes = firstSubType === undefined || firstSubType === subType;
+  const eligible = project.availableSizes.filter((row) =>
+    isCustomUnitType(propertyType, row.unitType)
+      ? ownsCustomUnitTypes
+      : row.bhk && (!row.unitType || row.unitType === unitType),
   );
 
-  return buildBhkAreaTabs(eligible);
+  return buildBhkAreaTabs(eligible, propertyType);
 }
 
 export function getBhkParkingTabs(
   project: ProjectDetailsValues,
   propertyType?: PropertyTypeId,
   subType?: string,
+  firstSubType?: string,
 ): BhkAreaTab[] {
   if (propertyType === "residential" && subType) {
-    const tabs = getBhkAreaTabs(project, propertyType, subType);
+    const tabs = getBhkAreaTabs(project, propertyType, subType, firstSubType);
     if (tabs.length > 0) {
       return tabs;
     }
   }
 
-  return getProjectBhkVariantTabs(project);
+  return getProjectBhkVariantTabs(project, propertyType);
 }
 
 const CARPET_OR_SUPER_BUILT_UP_MESSAGE = "Provide either carpet area or super built up area";
@@ -211,16 +266,27 @@ export function validateBhkAreaDetails(
   );
 }
 
-// Sub types whose BHK area tabs are incomplete
+const hasAreaErrors = (project: ProjectDetailsValues, tabs: BhkAreaTab[]) =>
+  Object.keys(validateBhkAreaDetails(project, tabs)).length > 0;
+
+// Tab ids (sub types, plus custom unit types with several sub types) whose area tabs are incomplete
 export function getBhkAreaErrorSubTypes(
   project: ProjectDetailsValues,
   propertyType: PropertyTypeId,
   subTypes: string[],
 ): string[] {
-  return subTypes.filter(
-    (subType) =>
-      Object.keys(
-        validateBhkAreaDetails(project, getBhkAreaTabs(project, propertyType, subType)),
-      ).length > 0,
+  const isMulti = subTypes.length > 1;
+  const subTypeIds = subTypes.filter((subType) =>
+    hasAreaErrors(
+      project,
+      getBhkAreaTabs(project, propertyType, subType, isMulti ? null : undefined),
+    ),
   );
+  const customIds = isMulti
+    ? getCustomUnitNames(project, propertyType)
+        .filter((name) => hasAreaErrors(project, getCustomUnitAreaTabs(project, propertyType, name)))
+        .map(getCustomUnitTabId)
+    : [];
+
+  return [...subTypeIds, ...customIds];
 }

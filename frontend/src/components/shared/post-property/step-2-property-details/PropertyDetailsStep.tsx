@@ -1,6 +1,16 @@
 import AvailableSizesField from "@/components/master/post-property/step-2-property-details/AvailableSizesField";
 import BuilderPropertyDetailsField from "@/components/master/post-property/step-2-property-details/PropertyDetailsField";
-import { getBhkAreaErrorSubTypes } from "../builder/bhkAreaDetails";
+import { useState } from "react";
+import {
+  getBhkAreaErrorSubTypes,
+  getCustomUnitAreaTabs,
+  getCustomUnitNameFromTabId,
+  getCustomUnitNames,
+  getCustomUnitTabId,
+  isCustomUnitTabId,
+  validateBhkAreaDetails,
+} from "../builder/bhkAreaDetails";
+import BhkAreaDetailsField from "../builder/BhkAreaDetailsField";
 import { BuilderProjectBlocks } from "../builder/BuilderFormBlocks";
 import PostPropertyStepCard from "../components/PostPropertyStepCard";
 import type { PostPropertyForm } from "../hooks/usePostPropertyForm";
@@ -18,6 +28,26 @@ export default function PropertyDetailsStep({ form }: { form: PostPropertyForm }
         subForms.tabs.map((tab) => tab.id),
       )
     : [];
+  const [selectedCustomTabId, setSelectedCustomTabId] = useState("");
+  const customTabs = getCustomUnitNames(draft.projectDetails, draft.propertyType).map((name) => ({
+    id: getCustomUnitTabId(name),
+    label: name,
+  }));
+  const allTabs = [...subForms.tabs, ...customTabs];
+  const activeCustomTab = customTabs.find((tab) => tab.id === selectedCustomTabId);
+  const activeCustomAreaTabs = activeCustomTab
+    ? getCustomUnitAreaTabs(
+        draft.projectDetails,
+        draft.propertyType,
+        getCustomUnitNameFromTabId(activeCustomTab.id),
+      )
+    : [];
+  const handleActiveTabChange = (id: string) => {
+    setSelectedCustomTabId(isCustomUnitTabId(id) ? id : "");
+    if (!isCustomUnitTabId(id)) {
+      subForms.setActiveId(id);
+    }
+  };
 
   const renderDetailsFields = () => {
     if (showBuilderFields && isMultiSubType) {
@@ -53,18 +83,29 @@ export default function PropertyDetailsStep({ form }: { form: PostPropertyForm }
             />
           ) : null}
           <SubTypeDetailsTabs
-            tabs={subForms.tabs}
-            activeId={activeTabId}
-            onActiveChange={subForms.setActiveId}
+            tabs={allTabs}
+            activeId={activeCustomTab?.id ?? activeTabId}
+            onActiveChange={handleActiveTabChange}
             errorIds={[...subForms.errorIds.details, ...bhkAreaErrorIds]}
             title="Subtype Details"
             description="You’ve selected multiple subtypes. Switch between the tabs below to enter the details for each subtype separately."
           >
+            {activeCustomTab ? (
+              <BhkAreaDetailsField
+                key={activeCustomTab.id}
+                tabs={activeCustomAreaTabs}
+                values={draft.projectDetails}
+                onChange={handlers.changeProjectDetails}
+                errors={validateBhkAreaDetails(draft.projectDetails, activeCustomAreaTabs)}
+                showErrors={showBhkAreaErrors}
+              />
+            ) : (
             <BuilderPropertyDetailsField
               key={activeTabId}
               listingType={draft.listingType}
               propertyType={draft.propertyType}
               subType={[activeTabId]}
+              firstSubType={null}
               values={subForms.getDetails(activeTabId)}
               onChange={(field, value) =>
                 subForms.changeDetails(activeTabId, field, value)
@@ -84,6 +125,7 @@ export default function PropertyDetailsStep({ form }: { form: PostPropertyForm }
               hideCommon={layout.commonSections}
               showBhkAreaErrors={showBhkAreaErrors}
             />
+            )}
           </SubTypeDetailsTabs>
         </>
       );

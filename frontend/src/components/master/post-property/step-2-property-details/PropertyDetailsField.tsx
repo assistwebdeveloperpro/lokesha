@@ -82,8 +82,10 @@ export default function PropertyDetailsField({
   hideCommon,
   showBhkAreaErrors = false,
   availableSizesError,
+  firstSubType,
 }: {
   availableSizesError?: string;
+  firstSubType?: string | null;
   builderLayout?: boolean;
   showBhkAreaErrors?: boolean;
   hideAvailableSizes?: boolean;
@@ -152,7 +154,7 @@ export default function PropertyDetailsField({
     ) : null;
   const isBhkLayout = builderLayout && propertyType === "residential" && Boolean(builderConfig?.showBhk);
   const bhkAreaTabs = builderLayout
-    ? getBhkAreaTabs(projectDetails, propertyType, subType[0] ?? "")
+    ? getBhkAreaTabs(projectDetails, propertyType, subType[0] ?? "", firstSubType)
     : [];
   const withBuilderSizes = (node: ReactNode) =>
     builderLayout && availableSizes ? (
