@@ -80,6 +80,7 @@ export type PropertyDetailsBase = {
 
 export type PropertyDetailsProjectView = PropertyDetailsBase & {
   kind: "project";
+  isSampleHouseReady: boolean;
   launchDate: string;
   possessionLabel: string;
   reraNumber: string | null;

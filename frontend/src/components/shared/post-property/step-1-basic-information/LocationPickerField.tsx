@@ -161,42 +161,44 @@ export default function LocationPickerField({ latitude, longitude, onChange }: L
   return (
     <div className="space-y-3">
       {readOnly ? null : (
-        <div className="relative">
-          <Search
-            className="pointer-events-none absolute left-0 top-1/2 h-4 w-4 -translate-y-1/2 text-slate-400"
-            aria-hidden
-          />
-          <input
-            type="text"
-            value={query}
-            placeholder="Search society, area, landmark or address"
-            aria-label="Search location on map"
-            onChange={(event) => setQuery(event.target.value)}
-            className="w-full border-0 border-b border-slate-300 bg-transparent py-2.5 pl-6 pr-8 text-sm font-medium text-slate-700 outline-none transition-colors placeholder:text-slate-400 focus:border-slate-300"
-          />
-          {searching ? (
-            <LoaderCircle
-              className="absolute right-0 top-1/2 h-4 w-4 -translate-y-1/2 animate-spin text-sky-600"
+        <div>
+          <div className="relative">
+            <Search
+              className="pointer-events-none absolute left-0 top-1/2 h-4 w-4 -translate-y-1/2 text-slate-400"
               aria-hidden
             />
-          ) : null}
+            <input
+              type="text"
+              value={query}
+              placeholder="Search society, area, landmark or address"
+              aria-label="Search location on map"
+              onChange={(event) => setQuery(event.target.value)}
+              className="w-full border-0 border-b border-slate-300 bg-transparent py-2.5 pl-6 pr-8 text-sm font-medium text-slate-700 outline-none transition-colors placeholder:text-slate-400 focus:border-slate-300"
+            />
+            {searching ? (
+              <LoaderCircle
+                className="absolute right-0 top-1/2 h-4 w-4 -translate-y-1/2 animate-spin text-sky-600"
+                aria-hidden
+              />
+            ) : null}
 
-          {results.length > 0 ? (
-            <ul className="absolute z-1000 mt-1 max-h-60 w-full overflow-auto rounded-xl border border-slate-200 bg-white py-1 shadow-lg shadow-slate-900/10">
-              {results.map((result) => (
-                <li key={result.id}>
-                  <button
-                    type="button"
-                    onClick={() => selectResult(result)}
-                    className="flex w-full items-start gap-2 px-3 py-2 text-left text-sm text-slate-700 hover:bg-sky-50"
-                  >
-                    <MapPin className="mt-0.5 h-4 w-4 shrink-0 text-sky-600" aria-hidden />
-                    <span className="line-clamp-2">{result.name}</span>
-                  </button>
-                </li>
-              ))}
-            </ul>
-          ) : null}
+            {results.length > 0 ? (
+              <ul className="absolute top-full z-1000 mt-1 max-h-60 w-full overflow-auto rounded-xl border border-slate-200 bg-white py-1 shadow-lg shadow-slate-900/10">
+                {results.map((result) => (
+                  <li key={result.id}>
+                    <button
+                      type="button"
+                      onClick={() => selectResult(result)}
+                      className="flex w-full items-start gap-2 px-3 py-2 text-left text-sm text-slate-700 hover:bg-sky-50"
+                    >
+                      <MapPin className="mt-0.5 h-4 w-4 shrink-0 text-sky-600" aria-hidden />
+                      <span className="line-clamp-2">{result.name}</span>
+                    </button>
+                  </li>
+                ))}
+              </ul>
+            ) : null}
+          </div>
           {message ? <p className="mt-1 text-sm text-slate-500">{message}</p> : null}
         </div>
       )}

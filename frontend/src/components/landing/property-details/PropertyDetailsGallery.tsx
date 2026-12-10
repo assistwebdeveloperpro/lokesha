@@ -1,6 +1,6 @@
 "use client";
 
-import { ChevronLeft, ChevronRight, Expand, FileDown, ImageIcon } from "lucide-react";
+import { ChevronLeft, ChevronRight, Expand, FileDown, Home, ImageIcon } from "lucide-react";
 import { useCallback, useState } from "react";
 import { PropertyBrochureButton } from "@/components/landing/property-brochure/PropertyBrochureButton";
 import { PropertyDetailsGalleryFullscreen } from "./PropertyDetailsGalleryFullscreen";
@@ -16,6 +16,7 @@ type PropertyDetailsGalleryProps = {
   showBrochure?: boolean;
   propertyId?: string;
   layout?: "hero" | "full";
+  showSampleHouseBadge?: boolean;
 };
 
 export function PropertyDetailsGallery({
@@ -26,6 +27,7 @@ export function PropertyDetailsGallery({
   showBrochure = false,
   propertyId,
   layout = "full",
+  showSampleHouseBadge = false,
 }: PropertyDetailsGalleryProps) {
   const [activeIndex, setActiveIndex] = useState(0);
   const [isFullscreen, setIsFullscreen] = useState(false);
@@ -97,6 +99,15 @@ export function PropertyDetailsGallery({
               <ChevronRight className="h-5 w-5" />
             </button>
           </>
+        ) : null}
+
+        {showSampleHouseBadge ? (
+          <span className="absolute left-2 top-2 inline-flex items-center gap-1.5 rounded-lg bg-white/95 py-1 pl-1.5 pr-3 text-xs font-semibold text-slate-800 shadow-md ring-1 ring-emerald-500/30 backdrop-blur-sm sm:left-3 sm:top-3">
+            <span className="flex h-5 w-5 items-center justify-center rounded-sm bg-emerald-500 text-white sm:h-6 sm:w-6">
+              <Home className="h-3 w-3 sm:h-3.5 sm:w-3.5" aria-hidden />
+            </span>
+            Sample house ready
+          </span>
         ) : null}
 
         <div className="absolute right-2 top-2 flex gap-2 sm:right-3 sm:top-3">

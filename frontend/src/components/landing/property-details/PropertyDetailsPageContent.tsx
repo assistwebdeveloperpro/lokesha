@@ -124,6 +124,7 @@ export function PropertyDetailsPageContent({ details }: PropertyDetailsPageConte
               subtitle={details.headlineSubtitle}
               showBrochure={listing.hasBrochure}
               propertyId={listing.id}
+              showSampleHouseBadge={details.kind === "project" && details.isSampleHouseReady}
             />
 
             <PropertyDetailsHeroPriceSection listing={listing} />

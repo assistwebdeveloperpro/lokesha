@@ -7,6 +7,7 @@ import {
   type PricingOthersValues,
   type PropertyDetailsValues,
 } from "../config/postPropertyForm.shared";
+import { DEFAULT_STATE } from "@/data/indianStatesCities";
 
 export const INITIAL_ADDRESS_LOCATION: AddressLocationValues = {
   blockNo: "",
@@ -19,7 +20,7 @@ export const INITIAL_ADDRESS_LOCATION: AddressLocationValues = {
   longitude: null,
   pinCode: "",
   city: "",
-  state: "",
+  state: DEFAULT_STATE,
   propertyDescription: "",
 };
 

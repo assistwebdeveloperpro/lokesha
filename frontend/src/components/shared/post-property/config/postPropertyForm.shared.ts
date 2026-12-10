@@ -301,7 +301,7 @@ export function getStepperLineProgress(step: number): number {
 
 export const VISIBLE_FLOOR_NUMBER_COUNT = 7;
 
-export const BASEMENT_FLOOR_OPTIONS = ["None", "1B", "2B", "3B"] as const;
+export const BASEMENT_FLOOR_OPTIONS = ["None", "1B", "2B", "3B", "4B"] as const;
 
 export function formatFloorConfiguration(
   basementFloors: string,
