@@ -185,9 +185,9 @@ function LimelightProjectsResults({
                     key={`${page}-${items[0]?.id ?? "none"}`}
                     className="property-filter-list space-y-4 sm:space-y-5"
                   >
-                    {items.map((project, index) => (
+                    {items.map((project) => (
                       <li key={project.id}>
-                        <PropertySearchListingCard listing={project} featured={index === 0 && page === 1} />
+                        <PropertySearchListingCard listing={project} />
                       </li>
                     ))}
                   </ul>
