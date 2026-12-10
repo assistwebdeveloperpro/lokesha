@@ -136,7 +136,7 @@ export function HeroSearchFilterRow(filters: HeroSearchFilterRowProps) {
             aria-hidden
           />
           <div
-            className={`${BAR_HEIGHT} flex w-full items-center gap-1.5 overflow-hidden bg-white py-2 pl-2 pr-2 scrollbar-none lg:overflow-x-auto lg:pl-10 lg:pr-3 ${
+            className={`${BAR_HEIGHT} flex w-full items-center gap-1.5 overflow-x-auto overflow-y-hidden bg-white py-2 pl-2 pr-2 scrollbar-none lg:pl-10 lg:pr-3 ${
               !showTransaction ? "rounded-l-[7px]" : ""
             }`}
           >

@@ -33,12 +33,12 @@ export function PropertySearchHeaderSearch({
   return (
     <div className="relative">
       <div className="flex h-10 items-stretch overflow-visible rounded-lg bg-white shadow-sm">
-        <div className="relative flex min-w-0 flex-1 items-center">
+        <div className="relative flex min-w-0 flex-1 items-center rounded-l-lg bg-white pl-3">
           <MapPin
-            className="pointer-events-none absolute left-3 h-4 w-4 text-sky-600"
+            className="pointer-events-none h-4 w-4 shrink-0 text-sky-600"
             aria-hidden
           />
-          <div className="flex h-full w-full items-center gap-1.5 overflow-x-auto py-1 pl-9 pr-2 scrollbar-none">
+          <div className="flex h-full min-w-0 flex-1 items-center gap-1.5 overflow-x-auto py-1 pl-2 pr-2 scrollbar-none">
             {searchTags.map((tag) => (
               <span
                 key={searchTagKey(tag)}

@@ -25,11 +25,6 @@ export function PropertyDetailsHeaderActions({
         className="inline-flex h-10 w-10 shrink-0 cursor-pointer items-center justify-center rounded-xl border border-slate-200 bg-white text-slate-600 shadow-sm transition hover:border-sky-200 hover:bg-sky-50/80 hover:text-sky-700"
       />
       <SavePropertyButton propertyId={propertyId} />
-      <PropertyContactButton
-        propertyId={propertyId}
-        postedBy={postedBy}
-        className="shrink-0 cursor-pointer rounded-xl bg-navy-blue px-5 py-2.5 text-sm font-semibold text-white shadow-md shadow-slate-900/15 transition hover:opacity-95"
-      />
       {showBrochure ? (
         <PropertyBrochureButton
           propertyId={propertyId}
@@ -39,6 +34,11 @@ export function PropertyDetailsHeaderActions({
           Brochure
         </PropertyBrochureButton>
       ) : null}
+      <PropertyContactButton
+        propertyId={propertyId}
+        postedBy={postedBy}
+        className="shrink-0 cursor-pointer rounded-xl bg-navy-blue px-5 py-2.5 text-sm font-semibold text-white shadow-md shadow-slate-900/15 transition hover:opacity-95"
+      />
     </div>
   );
 }

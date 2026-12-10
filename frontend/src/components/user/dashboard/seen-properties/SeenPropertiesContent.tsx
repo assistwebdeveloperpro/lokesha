@@ -5,8 +5,7 @@ import { SavePropertyButton } from "@/components/landing/saved-properties/SavePr
 import ListPagination from "@/components/shared/ui/ListPagination";
 import PropertyActivityCard from "../saved-properties/PropertyActivityCard";
 import SavedPropertiesSkeleton from "../saved-properties/SavedPropertiesSkeleton";
-import { SAVED_GRID_CLASS } from "../saved-properties/savedPropertiesShared";
-import SeenPropertiesEmptyState from "./SeenPropertiesEmptyState";
+import { SAVED_GRID_CLASS } from "../saved-properties/savedPropertiesShared";import SeenPropertiesEmptyState from "./SeenPropertiesEmptyState";
 import { SEEN_PAGE_SIZE } from "./seenPropertiesShared";
 import { useSeenProperties } from "./useSeenProperties";
 
@@ -15,7 +14,7 @@ export default function SeenPropertiesContent() {
 
   return (
     <div className="w-full px-0 py-0 sm:px-6 lg:px-6">
-      <header className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
+      <header className="flex items-center justify-between gap-3">
         <div className="flex min-w-0 items-center gap-3">
           <span className="bg-linear-to-r-navy-blue flex h-10 w-10 shrink-0 items-center justify-center rounded-xl text-white shadow-md sm:h-11 sm:w-11">
             <Eye className="h-5 w-5" strokeWidth={1.75} aria-hidden />
@@ -29,10 +28,10 @@ export default function SeenPropertiesContent() {
         </div>
         {!isLoading && !error && (
           <span
-            className="inline-flex w-fit items-center gap-1.5 rounded-full border border-slate-200 bg-white px-3 py-1.5 text-xs font-semibold text-slate-700 shadow-sm sm:px-4 sm:text-sm"
+            className="inline-flex shrink-0 items-center gap-2 rounded-xl border border-sky-100 bg-sky-50/70 py-1 pl-1 pr-3 text-xs font-semibold text-navy-blue shadow-sm sm:pr-4 sm:text-sm"
             aria-label={`${total} recently viewed properties`}
           >
-            <span className="bg-linear-to-r-navy-blue flex h-5 min-w-5 items-center justify-center rounded-full px-1.5 text-[11px] font-bold text-white sm:h-6 sm:min-w-6 sm:text-xs">
+            <span className="bg-linear-to-r-navy-blue flex h-6 min-w-6 items-center justify-center rounded-lg px-1.5 text-xs font-bold tabular-nums text-white shadow-sm sm:h-7 sm:min-w-7 sm:text-sm">
               {total}
             </span>
             <span>Viewed</span>

@@ -318,7 +318,7 @@ export default function FloorPlansField({
   }, [activePlanType, autoTitles, commitRows, values.floorPlans]);
 
   const planTypeHeader = (
-    <div className="mb-5 flex justify-center sm:justify-start">
+    <div className="mb-5 flex justify-start">
       <PlanTypeSwitch value={activePlanType} onChange={setActivePlanType} />
     </div>
   );

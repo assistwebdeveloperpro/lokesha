@@ -41,7 +41,7 @@ export default function SavedPropertiesContent() {
           </div>
         </div>
         {!isLoading && !error && (
-          <div className="flex items-center gap-2 sm:shrink-0 sm:gap-3">
+          <div className="flex items-center justify-between gap-2 sm:shrink-0 sm:justify-start sm:gap-3">
             {canShare && !isSelecting ? (
               <button
                 type="button"
@@ -53,10 +53,10 @@ export default function SavedPropertiesContent() {
               </button>
             ) : null}
             <span
-              className="inline-flex shrink-0 items-center gap-1.5 rounded-full border border-slate-200 bg-white px-3 py-1.5 text-xs font-semibold text-slate-700 shadow-sm sm:px-4 sm:text-sm"
+              className="ml-auto inline-flex shrink-0 items-center gap-2 rounded-xl sm:ml-0 border border-sky-100 bg-sky-50/70 py-1 pl-1 pr-3 text-xs font-semibold text-navy-blue shadow-sm sm:pr-4 sm:text-sm"
               aria-label={`${total} Shortlisted properties`}
             >
-              <span className="bg-linear-to-r-navy-blue flex h-5 min-w-5 items-center justify-center rounded-full px-1.5 text-[11px] font-bold text-white sm:h-6 sm:min-w-6 sm:text-xs">
+              <span className="bg-linear-to-r-navy-blue flex h-6 min-w-6 items-center justify-center rounded-lg px-1.5 text-xs font-bold tabular-nums text-white shadow-sm sm:h-7 sm:min-w-7 sm:text-sm">
                 {total}
               </span>
               <span>Saved</span>

@@ -121,16 +121,18 @@ export function ProjectOverviewField({
               value={values.developerName}
               onChange={(value) => onChange("developerName", value)}
             />
-            <PostPropertyInput
-              id="launchDate"
-              label="Date of Launch"
-              placeholder="Date of Launch"
-              variant="underline"
-              type="date"
-              staticLabel
-              value={values.launchDate}
-              onChange={(value) => onChange("launchDate", value)}
-            />
+            <div className="pt-5 md:pt-0">
+              <PostPropertyInput
+                id="launchDate"
+                label="Date of Launch"
+                placeholder="Date of Launch"
+                variant="underline"
+                type="date"
+                staticLabel
+                value={values.launchDate}
+                onChange={(value) => onChange("launchDate", value)}
+              />
+            </div>
           </div>
 
           <div className="grid gap-4 md:grid-cols-2 md:gap-6">
