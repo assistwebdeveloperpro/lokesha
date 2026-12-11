@@ -34,7 +34,7 @@ export function NewlyLaunchedSection() {
   if (!isVisible || (!isLoading && projects.length === 0)) return null;
 
   return (
-    <section aria-label={SECTION_TITLE} className="w-full">
+    <section aria-label={SECTION_TITLE} className="w-full pt-6 bg-linear-to-b from-sky-50 via-sky-100/60 to-sky-50">
       <div className="mx-auto w-full max-w-360 px-3 py-6 sm:px-6 lg:px-8">
         <header className="flex items-center justify-between gap-4 px-2">
           <h2 className="section-title flex min-w-0 items-center gap-3">

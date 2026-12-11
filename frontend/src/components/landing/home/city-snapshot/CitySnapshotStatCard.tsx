@@ -12,7 +12,7 @@ export function CitySnapshotStatCard({ value, label, href }: CitySnapshotStatCar
   return (
     <Link
       href={href}
-      className="flex h-full flex-col justify-between gap-2 rounded-2xl bg-white p-4 ring-1 ring-slate-200 transition duration-300 hover:-translate-y-0.5 hover:shadow-card-hover hover:ring-sky-200 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-navy-blue motion-reduce:transition-none sm:p-5"
+      className="flex h-full flex-col justify-between gap-2 rounded-2xl bg-white p-4 ring-1 ring-sky-400 transition duration-300 hover:-translate-y-0.5 hover:shadow-card-hover hover:ring-sky-500 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-navy-blue motion-reduce:transition-none sm:p-5"
     >
       <span className="font-display text-2xl font-bold text-sky-600 sm:text-3xl">
         {numberFormatter.format(value)}

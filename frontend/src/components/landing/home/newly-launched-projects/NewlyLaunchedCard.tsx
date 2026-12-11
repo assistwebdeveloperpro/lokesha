@@ -48,9 +48,9 @@ export function NewlyLaunchedCard({ project, isPriority = false }: NewlyLaunched
     <Link
       href={buildLimelightDetailsHref(project)}
       aria-label={`View details of ${project.title}`}
-      className="group relative flex h-full flex-col overflow-hidden rounded-3xl bg-white pb-4 transition duration-300 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-navy-blue motion-reduce:transition-none motion-reduce:hover:translate-y-0"
+      className="group relative flex h-full flex-col overflow-hidden rounded-3xl pb-4 transition duration-300 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-navy-blue motion-reduce:transition-none motion-reduce:hover:translate-y-0"
     >
-      <div className="relative aspect-video w-full shrink-0 overflow-hidden bg-slate-100">
+      <div className="relative aspect-video w-full shrink-0 overflow-hidden rounded-3xl border-2 border-sky-300 bg-slate-100">
         {showImage ? (
           <Image
             src={project.imageUrl as string}

@@ -522,24 +522,33 @@ export default function Header({
     <>
       <header className="sticky top-0 z-50 w-full bg-white">
         {!compact && (
-          <div className="hidden bg-white text-navy-blue md:block">
-            <div className="mx-auto flex h-8 max-w-360 items-center justify-end gap-4 px-3 text-xs sm:h-9 sm:gap-6 sm:px-4 sm:text-sm lg:px-6">
-              <Link
-                href={`mailto:${HEADER_CONTACT.email}`}
-                target="_blank"
-                className="inline-flex items-center gap-1.5 transition hover:text-navy-blue/80"
-              >
-                <Mail className="h-3.5 w-3.5 shrink-0" strokeWidth={2} aria-hidden />
-                <span className="truncate">{HEADER_CONTACT.email}</span>
-              </Link>
-              <Link
-                href={`tel:${HEADER_CONTACT.phoneHref}`}
-                target="_blank"
-                className="inline-flex shrink-0 items-center gap-1.5 transition hover:text-navy-blue/80"
-              >
-                <Phone className="h-3.5 w-3.5 shrink-0" strokeWidth={2} aria-hidden />
-                {HEADER_CONTACT.phoneDisplay}
-              </Link>
+          <div
+            className={`hidden bg-white text-navy-blue transition-[grid-template-rows] duration-300 ease-out md:grid ${
+              scrolled ? "grid-rows-[0fr]" : "grid-rows-[1fr]"
+            }`}
+            aria-hidden={scrolled}
+          >
+            <div className="overflow-hidden">
+              <div className="mx-auto flex h-8 max-w-360 items-center justify-end gap-4 px-3 text-xs sm:h-9 sm:gap-6 sm:px-4 sm:text-sm lg:px-6">
+                <Link
+                  href={`mailto:${HEADER_CONTACT.email}`}
+                  target="_blank"
+                  tabIndex={scrolled ? -1 : undefined}
+                  className="inline-flex items-center gap-1.5 transition hover:text-navy-blue/80"
+                >
+                  <Mail className="h-3.5 w-3.5 shrink-0" strokeWidth={2} aria-hidden />
+                  <span className="truncate">{HEADER_CONTACT.email}</span>
+                </Link>
+                <Link
+                  href={`tel:${HEADER_CONTACT.phoneHref}`}
+                  target="_blank"
+                  tabIndex={scrolled ? -1 : undefined}
+                  className="inline-flex shrink-0 items-center gap-1.5 transition hover:text-navy-blue/80"
+                >
+                  <Phone className="h-3.5 w-3.5 shrink-0" strokeWidth={2} aria-hidden />
+                  {HEADER_CONTACT.phoneDisplay}
+                </Link>
+              </div>
             </div>
           </div>
         )}
@@ -573,8 +582,16 @@ export default function Header({
         />
 
         {/* Desktop primary bar */}
-        <div className="hidden bg-linear-to-b-navy-blue py-1 shadow-md shadow-slate-950/10 lg:block">
-          <div className="mx-auto flex h-13 max-w-360 items-center justify-between gap-3 px-4">
+        <div
+          className={`hidden bg-linear-to-b-navy-blue py-1 shadow-md shadow-slate-950/10 transition-all duration-300 ease-out lg:block ${
+            scrolled ? "rounded-b-[60px]" : "rounded-none"
+          }`}
+        >
+          <div
+            className={`mx-auto flex h-14 max-w-360 items-center justify-between gap-3 transition-[padding] duration-300 ${
+              scrolled ? "px-8" : "px-4"
+            }`}
+          >
             <div className="flex items-center gap-8">
               <Link
                 href="/"

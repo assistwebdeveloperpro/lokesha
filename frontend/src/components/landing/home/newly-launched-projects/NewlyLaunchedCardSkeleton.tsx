@@ -11,9 +11,9 @@ export function NewlyLaunchedCardSkeleton() {
   return (
     <div
       aria-hidden
-      className="flex h-full animate-pulse flex-col overflow-hidden rounded-3xl bg-white pb-4"
+      className="flex h-full animate-pulse flex-col overflow-hidden rounded-3xl pb-4"
     >
-      <div className="relative aspect-video w-full shrink-0 bg-slate-200">
+      <div className="relative aspect-video w-full shrink-0 rounded-3xl border-4 border-sky-600 bg-slate-200">
         <div className="absolute right-4 top-4 h-8 w-36 rounded-lg bg-slate-300" />
       </div>
 
