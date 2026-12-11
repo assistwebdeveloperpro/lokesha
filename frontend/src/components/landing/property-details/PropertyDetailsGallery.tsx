@@ -1,6 +1,7 @@
 "use client";
 
 import { ChevronLeft, ChevronRight, Expand, FileDown, Home, ImageIcon } from "lucide-react";
+import Image from "next/image";
 import { useCallback, useState } from "react";
 import { PropertyBrochureButton } from "@/components/landing/property-brochure/PropertyBrochureButton";
 import { PropertyDetailsGalleryFullscreen } from "./PropertyDetailsGalleryFullscreen";
@@ -68,12 +69,27 @@ export function PropertyDetailsGallery({
       >
         {!imageErrors[activeIndex] ? (
           // eslint-disable-next-line @next/next/no-img-element
-          <img
-            src={activeImage}
-            alt={`${title} – photo ${activeIndex + 1}`}
-            className="absolute inset-0 h-full w-full object-contain object-center"
-            onError={() => setImageErrors((prev) => ({ ...prev, [activeIndex]: true }))}
-          />
+          <>
+            <Image
+              src={activeImage}
+              alt=""
+              aria-hidden
+              fill
+              unoptimized
+              sizes="(min-width: 1024px) 60vw, 100vw"
+              className="scale-110 object-cover object-center opacity-80 blur-sm"
+            />
+            <Image
+              src={activeImage}
+              alt={`${title} – photo ${activeIndex + 1}`}
+              fill
+              unoptimized
+              priority={activeIndex === 0}
+              sizes="(min-width: 1024px) 60vw, 100vw"
+              className="object-contain object-center"
+              onError={() => setImageErrors((prev) => ({ ...prev, [activeIndex]: true }))}
+            />
+          </>
         ) : (
           <div className="flex h-full w-full items-center justify-center text-slate-400">
             <ImageIcon className="h-10 w-10" aria-hidden />
@@ -159,8 +175,7 @@ export function PropertyDetailsGallery({
                 }`}
                 aria-label={isMoreSlot ? `Show ${heroExtraCount} more photos` : `Show photo ${imageIndex + 1}`}
               >
-                {/* eslint-disable-next-line @next/next/no-img-element */}
-                <img src={image} alt="" className="absolute inset-0 h-full w-full bg-slate-100 object-contain object-center" />
+                <Image src={image} alt="" fill unoptimized sizes="120px" className="bg-slate-100 object-cover object-center" />
                 {isMoreSlot ? (
                   <span className="absolute inset-0 flex items-center justify-center bg-slate-900/55 text-xs font-bold text-white sm:text-sm">
                     + {heroExtraCount} More
@@ -186,8 +201,7 @@ export function PropertyDetailsGallery({
               }`}
               aria-label={`Show photo ${index + 1}`}
             >
-              {/* eslint-disable-next-line @next/next/no-img-element */}
-              <img src={image} alt="" className="absolute inset-0 h-full w-full bg-slate-100 object-contain object-center" />
+              <Image src={image} alt="" fill unoptimized sizes="120px" className="bg-slate-100 object-cover object-center" />
             </button>
           ))}
         </div>
