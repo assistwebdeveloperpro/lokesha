@@ -1,6 +1,6 @@
 const { db } = require("../../../../config/db");
 const { PRICE_MIN_SQL, PRICE_MAX_SQL } = require("../../../landing/property-search/property-search.filters");
-const { PG_PROPERTY_TYPE } = require("./pg-top-owners.constants");
+const { PG_PROPERTY_TYPE, ELIGIBLE_LISTED_BY } = require("./pg-top-owners.constants");
 
 const TABLE = "pg_top_owners";
 
@@ -18,7 +18,7 @@ const CARD_COLUMNS = [
   db.raw(`${PRICE_MAX_SQL} as price_max`),
 ];
 
-// Published PG properties of every lister, the only ones that can represent a top owner
+// Published PG properties of owners, agents and staff, the only ones that can represent a top owner
 function eligibleQuery() {
   return db("properties as p")
     .leftJoin("builder_listing_details as bld", "bld.property_id", "p.id")
@@ -27,6 +27,7 @@ function eligibleQuery() {
     .leftJoin("admins as a", "a.id", "p.admin_id")
     .where("p.status", "published")
     .where("p.property_type", PG_PROPERTY_TYPE)
+    .whereIn("p.listed_by", ELIGIBLE_LISTED_BY)
     .whereNull("p.deleted_at");
 }
 

@@ -1,11 +1,12 @@
 const { PRICE_MIN_SQL, PRICE_MAX_SQL } = require("../../../landing/property-search/property-search.filters");
-const { LISTED_BY_FILTERS } = require("./featured-properties.constants");
+const { LISTED_BY_FILTERS, PG_LISTED_BY } = require("./featured-properties.constants");
 const { pgSearchQuerySchema, plotLandSearchQuerySchema } = require("./featured-properties.validation");
 
 // Each key is a stored featured_properties.property_type, adding a type is one entry here
 const FEATURED_TYPES = {
   pg: {
     propertyTypes: ["pg"],
+    eligibleListedBy: PG_LISTED_BY,
     sectionName: "Featured PG",
     eligibleLabel: "published PG properties",
     nameColumn: "pg.pg_name",

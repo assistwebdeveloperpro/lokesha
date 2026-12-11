@@ -232,7 +232,7 @@ Ponda: [
   "Sardarnagar", "Kubernagar", "Naroda Road", "Nava Naroda", "Naroda GIDC",
   "Kathwada", "Ratanpur", "Asarwa", "Shahibaug", "Meghani Nagar", "Vastral", "Ramol", "Hansol", "Odhav", "Vatva", "New Maninagar",
   "Khokhra", "Bapunagar", "Rakhial", "Amraiwadi", "Isanpur", "Narol",
-  "Lambha", "Naroda Patiya", "CTM", "Kalupur", "Gomtipur", "Thakkar Bapa Nagar" ],
+  "Lambha", "Naroda Patiya", "CTM", "Kalupur", "Gomtipur", "Thakkar Bapa Nagar", "GIFT city" ],
 
   Surat: [
     "Vesu", "Adajan", "Piplod", "City Light", "Althan", "Varachha", "Pal",
@@ -268,7 +268,7 @@ Ponda: [
   Gandhinagar: [
     "Sector 21", "Sector 11", "Kudasan", "Sargasan", "Raysan", "Infocity",
     "Sector 26", "Sughad", "Vavol", "Borij", "Pethapur", "Adalaj", "Randesan",
-    "Koba", "Amiyapur", "Urjanagar", "Randheja", "Vasana Hadmatia"
+    "Koba", "Amiyapur", "Urjanagar", "Randheja", "Vasana Hadmatia", "GIFT city"
   ],
   Junagadh: [
     "Bilkha Road", "Zanzarda Road", "Sardarbag", "Joshipura", "Kalwa Chowk",

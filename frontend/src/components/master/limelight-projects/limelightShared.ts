@@ -60,6 +60,19 @@ export const LISTED_BY_OPTIONS: DropdownOption[] = [
   { value: "lokesha_staff", label: "Lokesha Staff" },
 ];
 
+export const BUILDER_STAFF_ADMIN_LISTED_BY_OPTIONS: DropdownOption[] = [
+  ...LISTED_BY_OPTIONS,
+  { value: "admin", label: "Admin" },
+];
+
+export const PG_LISTED_BY_OPTIONS: DropdownOption[] = [
+  { value: ALL, label: "All" },
+  { value: "buyer_owner_tenant", label: "Owner" },
+  { value: "agent", label: "Agent" },
+  { value: "lokesha_staff", label: "Lokesha Staff" },
+  { value: "admin", label: "Admin" },
+];
+
 export const ALL_ROLES_LISTED_BY_OPTIONS: DropdownOption[] = [
   { value: ALL, label: "All" },
   { value: "buyer_owner_tenant", label: "Owner" },

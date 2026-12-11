@@ -30,10 +30,13 @@ function propertyCardQuery(config, baseQuery) {
 
 // Published properties of every lister, the only ones that can be made featured
 function eligibleQuery(config) {
-  return propertyCardQuery(config, db("properties as p"))
+  const query = propertyCardQuery(config, db("properties as p"))
     .where("p.status", "published")
     .whereIn("p.property_type", config.propertyTypes)
     .whereNull("p.deleted_at");
+
+  if (config.eligibleListedBy) query.whereIn("p.listed_by", config.eligibleListedBy);
+  return query;
 }
 
 function applyFilters(query, config, filters) {

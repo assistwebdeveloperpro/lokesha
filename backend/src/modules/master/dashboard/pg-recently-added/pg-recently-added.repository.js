@@ -1,6 +1,6 @@
 const { db } = require("../../../../config/db");
 const { PRICE_MIN_SQL, PRICE_MAX_SQL } = require("../../../landing/property-search/property-search.filters");
-const { PG_PROPERTY_TYPE, LISTED_BY_FILTERS } = require("./pg-recently-added.constants");
+const { PG_PROPERTY_TYPE, LISTED_BY_FILTERS, ELIGIBLE_LISTED_BY } = require("./pg-recently-added.constants");
 
 const TABLE = "pg_recently_added";
 
@@ -29,6 +29,7 @@ function eligibleQuery() {
     .leftJoin("admins as a", "a.id", "p.admin_id")
     .where("p.status", "published")
     .where("p.property_type", PG_PROPERTY_TYPE)
+    .whereIn("p.listed_by", ELIGIBLE_LISTED_BY)
     .whereNull("p.deleted_at");
 }
 

@@ -13,7 +13,11 @@ import { pgFeaturedApi, pgRecentlyAddedApi, pgTopOwnersApi } from "@/services/ma
 import { plotLandFeaturedApi, plotLandRecentlyAddedApi } from "@/services/master/adminPlotLandSelection.service";
 import type { DropdownOption } from "@/components/shared/CustomDropdown";
 import type { LimelightTab } from "./LimelightCategoryTabs";
-import { ALL_ROLES_LISTED_BY_OPTIONS } from "./limelightShared";
+import {
+  ALL_ROLES_LISTED_BY_OPTIONS,
+  BUILDER_STAFF_ADMIN_LISTED_BY_OPTIONS,
+  PG_LISTED_BY_OPTIONS,
+} from "./limelightShared";
 
 // Everything that differs between the admin screens that pick landing page projects
 export type ProjectSelectionConfig = {
@@ -161,6 +165,7 @@ export const RECENTLY_ADDED_SELECTION: ProjectSelectionConfig = {
   currentTitle: "Selected Recently Added Projects",
   icon: Clock,
   showListedByFilter: true,
+  listedByOptions: BUILDER_STAFF_ADMIN_LISTED_BY_OPTIONS,
   showCategoryTabs: true,
   tabs: ["commercial", "plot-land"],
   plotLandConfig: PLOT_LAND_RECENTLY_ADDED_SELECTION,
@@ -174,7 +179,7 @@ export const PG_RECENTLY_ADDED_SELECTION: ProjectSelectionConfig = {
   currentTitle: "Selected Recently Added PG/Hostels",
   icon: Clock,
   showListedByFilter: true,
-  listedByOptions: ALL_ROLES_LISTED_BY_OPTIONS,
+  listedByOptions: PG_LISTED_BY_OPTIONS,
   itemName: "PG",
   searchPlaceholder: "Search PG name or listing number",
   hideProjectFilters: true,
