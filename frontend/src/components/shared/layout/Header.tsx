@@ -2,7 +2,7 @@
 
 import { ChevronDown, Heart, Home, HousePlus, Mail, Menu, Phone, User } from "lucide-react";
 import Link from "next/link";
-import { useRouter } from "next/navigation";
+import { usePathname, useRouter } from "next/navigation";
 import { useCallback, useEffect, useRef, useState, type ReactNode } from "react";
 import { useAuth } from "@/hooks/useAuth";
 import { useToast } from "@/components/shared/ui/ToastProvider";
@@ -500,6 +500,8 @@ export default function Header({
   const { showToast } = useToast();
   const [sidebarOpen, setSidebarOpen] = useState(false);
   const scrolled = useHeaderScrolled();
+  const pathname = usePathname();
+  const isShaped = scrolled && pathname === "/";
   const openSidebar = useCallback(() => setSidebarOpen(true), []);
   useEffect(() => {
     if (sidebarOpen) {
@@ -584,12 +586,12 @@ export default function Header({
         {/* Desktop primary bar */}
         <div
           className={`hidden bg-linear-to-b-navy-blue py-1 shadow-md shadow-slate-950/10 transition-all duration-300 ease-out lg:block ${
-            scrolled ? "rounded-b-[60px]" : "rounded-none"
+            isShaped ? "rounded-b-[60px]" : "rounded-none"
           }`}
         >
           <div
             className={`mx-auto flex h-14 max-w-360 items-center justify-between gap-3 transition-[padding] duration-300 ${
-              scrolled ? "px-8" : "px-4"
+              isShaped ? "px-8" : "px-4"
             }`}
           >
             <div className="flex items-center gap-8">

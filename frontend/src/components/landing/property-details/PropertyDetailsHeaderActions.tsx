@@ -28,7 +28,7 @@ export function PropertyDetailsHeaderActions({
       <PropertyContactButton
         propertyId={propertyId}
         postedBy={postedBy}
-        className="shrink-0 cursor-pointer rounded-xl bg-navy-blue px-5 py-2.5 text-sm font-semibold text-white shadow-md shadow-slate-900/15 transition hover:opacity-95"
+        className="shrink-0 cursor-pointer rounded-xl bg-navy-blue max-sm:hidden px-5 py-2.5 text-sm font-semibold text-white shadow-md shadow-slate-900/15 transition hover:opacity-95"
       />
       {showBrochure ? (
         <PropertyBrochureButton

@@ -24,6 +24,7 @@ import { PropertyDetailsGallery } from "./PropertyDetailsGallery";
 import { PropertyDetailsHeaderActions } from "./PropertyDetailsHeaderActions";
 import { PropertyDetailsMap } from "./PropertyDetailsMap";
 import { PropertyDetailsMapPlaceholder } from "./PropertyDetailsMapPlaceholder";
+import { PropertyDetailsMobileStickyBar } from "./PropertyDetailsMobileStickyBar";
 import { PropertyDetailsNearbyPlaces } from "./PropertyDetailsNearbyPlaces";
 import { PropertyDetailsProjectUsps } from "./PropertyDetailsProjectUsps";
 import { PropertyDetailsSection } from "./PropertyDetailsSection";
@@ -37,6 +38,7 @@ import {
   hasPropertyDetailsText,
 } from "./propertyDetailsSectionVisibility";
 import type { PropertyDetailsView } from "./propertyDetails.types";
+import { useIsHeaderStuck } from "./useIsHeaderStuck";
 
 const PAGE_CONTAINER = "mx-auto w-full max-w-360 px-2 sm:px-4 lg:px-6";
 const HERO_GRID =
@@ -54,6 +56,7 @@ type PropertyDetailsPageContentProps = {
 
 export function PropertyDetailsPageContent({ details }: PropertyDetailsPageContentProps) {
   const { listing } = details;
+  const { sentinelRef, isStuck } = useIsHeaderStuck();
   const isProject = details.kind === "project";
   const isBuilderListing = isProject || listing.postedBy === "builder";
   const companyName = listing.builderName || details.poster.name;
@@ -82,13 +85,20 @@ export function PropertyDetailsPageContent({ details }: PropertyDetailsPageConte
   const showFaqsSection = hasPropertyDetailsFaqs(details.faqs);
 
   return (
-    <div className="bg-slate-50/60 pb-10">
+    <div className="bg-slate-50/60 pb-24 sm:pb-10">
       <PropertyViewTracker propertyId={listing.id} />
       <div className={`${PAGE_CONTAINER} pt-3 sm:pt-4`}>
         <PropertyDetailsBreadcrumbs items={details.breadcrumbs} />
+      </div>
 
-        <div className="mt-3 flex flex-col gap-3 lg:mt-4 lg:flex-row lg:items-start lg:justify-between lg:gap-6">
-          <header className="min-w-0 flex-1 space-y-1.5">
+      <div ref={sentinelRef} aria-hidden className="h-px" />
+      <div className="w-full sm:sticky sm:top-16 sm:z-30 sm:bg-slate-50 lg:top-15">
+        <div
+          className={`${PAGE_CONTAINER} flex flex-col gap-3 transition-[padding] duration-150 ${
+            isStuck ? "sm:-mb-12 sm:py-6" : "sm:py-0"
+          } lg:flex-row lg:items-center lg:justify-between lg:gap-6`}
+        >
+          <header className="min-w-0 flex-1 space-y-1">
             <div className="flex flex-wrap items-center gap-x-3 gap-y-1.5">
               <h1 className="font-display text-xl font-bold leading-tight text-navy-blue sm:text-2xl lg:text-2xl">
                 {details.headlineTitle}
@@ -122,7 +132,11 @@ export function PropertyDetailsPageContent({ details }: PropertyDetailsPageConte
             showBrochure={listing.hasBrochure}
           />
         </div>
+      </div>
 
+      <PropertyDetailsMobileStickyBar postedBy={details.poster.postedBy} propertyId={listing.id} />
+
+      <div className={PAGE_CONTAINER}>
         <div className={`mt-3 sm:mt-4 ${HERO_GRID}`}>
           <div className="min-w-0 space-y-3">
             <PropertyDetailsGallery
