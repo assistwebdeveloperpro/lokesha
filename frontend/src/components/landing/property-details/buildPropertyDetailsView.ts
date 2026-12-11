@@ -216,12 +216,12 @@ const formatProjectArea = (projectAreaSqYd: string | number | null | undefined) 
 
 const bedroomSummary = (bedrooms: number[]) => (bedrooms.length ? bedrooms.join(", ") : EMPTY_VALUE);
 
-const subTypeLabel = (propertyType: string, slug: string) =>
+export const subTypeLabel = (propertyType: string, slug: string) =>
   SUB_TYPES_BY_PROPERTY_TYPE[propertyType as PropertyTypeId]?.find((item) => item.id === slug)?.label ??
   humanize(slug) ??
   slug;
 
-const transactionLabel = (listing: PublicSearchListing) => (listing.listingType === "sale" ? "Sale" : "Rent");
+export const transactionLabel = (listing: PublicSearchListing) => (listing.listingType === "sale" ? "Sale" : "Rent");
 
 // Plot and land listings share the merged "plot-land" search category
 const toLandingCategory = (propertyType: string): LandingCategory =>
