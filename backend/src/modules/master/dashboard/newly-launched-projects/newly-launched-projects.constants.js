@@ -5,7 +5,8 @@ const NEWLY_LAUNCHED_PROPERTY_TYPES = ["residential", "commercial"];
 
 const LISTED_BY_FILTERS = {
   builder: ["builder"],
-  lokesha_staff: ["lokesha_staff", "admin"],
+  lokesha_staff: ["lokesha_staff"],
+  admin: ["admin"],
 };
 
 // Launch date of a property is the day it went live, falling back to the day it was created

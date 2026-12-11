@@ -58,10 +58,6 @@ export const LISTED_BY_OPTIONS: DropdownOption[] = [
   { value: ALL, label: "All" },
   { value: "builder", label: "Builder" },
   { value: "lokesha_staff", label: "Lokesha Staff" },
-];
-
-export const BUILDER_STAFF_ADMIN_LISTED_BY_OPTIONS: DropdownOption[] = [
-  ...LISTED_BY_OPTIONS,
   { value: "admin", label: "Admin" },
 ];
 

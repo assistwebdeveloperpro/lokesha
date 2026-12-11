@@ -21,7 +21,7 @@ describe("buildConditions", () => {
   it("maps Lokesha staff to both staff roles", () => {
     const [condition] = buildConditions({ listedBy: "lokesha_staff" });
 
-    expect(condition.bindings).toEqual(["lokesha_staff", "admin"]);
+    expect(condition.bindings).toEqual(["lokesha_staff"]);
   });
 
   it("builds one condition per filter that is set", () => {

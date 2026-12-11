@@ -5,7 +5,8 @@ const POPULAR_PROPERTY_TYPES = ["residential", "commercial"];
 
 const LISTED_BY_FILTERS = {
   builder: ["builder"],
-  lokesha_staff: ["lokesha_staff", "admin"],
+  lokesha_staff: ["lokesha_staff"],
+  admin: ["admin"],
 };
 
 const POSSESSION_STATUSES = ["pre-launch", "under-construction", "ready-to-move"];
