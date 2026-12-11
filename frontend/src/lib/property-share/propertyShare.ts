@@ -24,9 +24,8 @@ const propertyLines = ({ title, location, shortCode }: ShareProperty) => [
 ];
 
 export function buildWhatsAppMessage(properties: ShareProperty[]): string {
-  if (properties.length === 1) {
-    return ["Check out this property on Lokesha:", ...propertyLines(properties[0])].join("\n");
-  }
+  // A lone link lets WhatsApp render the OG preview card as the message
+  if (properties.length === 1) return buildShortUrl(properties[0].shortCode);
 
   const items = properties.map(
     (property, index) => `${index + 1}. ${propertyLines(property).join("\n")}`,

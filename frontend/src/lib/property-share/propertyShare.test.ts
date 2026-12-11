@@ -25,12 +25,10 @@ describe("property share links", () => {
     expect(buildShortUrl("Al65")).toMatch(/\/p_detail\/Al65$/);
   });
 
-  it("prefills a whatsapp message with title, location and url", () => {
+  it("prefills a single whatsapp share with only the url", () => {
     const text = decodeURIComponent(buildWhatsAppShareUrl([first]).split("text=")[1]);
 
-    expect(text).toContain("3 BHK Flat");
-    expect(text).toContain("Bopal, Ahmedabad");
-    expect(text).toContain("/p_detail/Al65");
+    expect(text).toBe(buildShortUrl("Al65"));
   });
 
   it("numbers every property in a multi share message", () => {
