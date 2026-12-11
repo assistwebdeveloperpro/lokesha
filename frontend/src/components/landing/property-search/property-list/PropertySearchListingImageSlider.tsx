@@ -1,8 +1,11 @@
 "use client";
 
 import { Building2, ChevronLeft, ChevronRight } from "lucide-react";
-import { useState, type MouseEvent } from "react";
+import { useRef, useState, type MouseEvent, type PointerEvent } from "react";
 import { getAssetUrl } from "@/services/apiClient";
+
+const SWIPE_THRESHOLD_PX = 50;
+const DRAG_CLICK_GUARD_PX = 5;
 
 type PropertySearchListingImageSliderProps = {
   images: string[];
@@ -38,20 +41,74 @@ function SlideImage({ src, alt }: { src: string; alt: string }) {
 
 export function PropertySearchListingImageSlider({ images, alt }: PropertySearchListingImageSliderProps) {
   const [activeIndex, setActiveIndex] = useState(0);
+  const [dragOffset, setDragOffset] = useState(0);
+  const [isDragging, setIsDragging] = useState(false);
+  const containerRef = useRef<HTMLDivElement>(null);
+  const startXRef = useRef(0);
+  const hasDraggedRef = useRef(false);
   const hasMultipleImages = images.length > 1;
+
+  const clampIndex = (index: number) => Math.min(Math.max(index, 0), images.length - 1);
 
   // The slider sits inside the details link, so the buttons must not navigate
   const handleStep = (step: number) => (event: MouseEvent<HTMLButtonElement>) => {
     event.preventDefault();
     event.stopPropagation();
-    setActiveIndex((current) => Math.min(Math.max(current + step, 0), images.length - 1));
+    setActiveIndex((current) => clampIndex(current + step));
+  };
+
+  const handlePointerDown = (event: PointerEvent<HTMLDivElement>) => {
+    if (!hasMultipleImages || (event.pointerType === "mouse" && event.button !== 0)) return;
+    if ((event.target as HTMLElement).closest("button")) return;
+    startXRef.current = event.clientX;
+    hasDraggedRef.current = false;
+    setIsDragging(true);
+    event.currentTarget.setPointerCapture(event.pointerId);
+  };
+
+  const handlePointerMove = (event: PointerEvent<HTMLDivElement>) => {
+    if (!isDragging) return;
+    const delta = event.clientX - startXRef.current;
+    if (Math.abs(delta) > DRAG_CLICK_GUARD_PX) hasDraggedRef.current = true;
+    const isAtEdge = (activeIndex === 0 && delta > 0) || (activeIndex === images.length - 1 && delta < 0);
+    setDragOffset(isAtEdge ? delta / 3 : delta);
+  };
+
+  const handlePointerEnd = (event: PointerEvent<HTMLDivElement>) => {
+    if (!isDragging) return;
+    const width = containerRef.current?.offsetWidth ?? 0;
+    const threshold = Math.min(SWIPE_THRESHOLD_PX, width / 4);
+    if (dragOffset <= -threshold) setActiveIndex((current) => clampIndex(current + 1));
+    else if (dragOffset >= threshold) setActiveIndex((current) => clampIndex(current - 1));
+    setIsDragging(false);
+    setDragOffset(0);
+    event.currentTarget.releasePointerCapture(event.pointerId);
+  };
+
+  // Swallow the click that follows a drag so the details link is not opened
+  const handleClickCapture = (event: MouseEvent<HTMLDivElement>) => {
+    if (!hasDraggedRef.current) return;
+    event.preventDefault();
+    event.stopPropagation();
+    hasDraggedRef.current = false;
   };
 
   return (
-    <div className="group/slider h-full w-full overflow-hidden lg:absolute lg:inset-0">
+    <div
+      ref={containerRef}
+      onPointerDown={handlePointerDown}
+      onPointerMove={handlePointerMove}
+      onPointerUp={handlePointerEnd}
+      onPointerCancel={handlePointerEnd}
+      onClickCapture={handleClickCapture}
+      onMouseDown={(event) => hasMultipleImages && event.preventDefault()}
+      className={`group/slider h-full w-full touch-pan-y overflow-hidden lg:absolute lg:inset-0 ${
+        hasMultipleImages ? (isDragging ? "cursor-grabbing" : "cursor-grab") : ""
+      }`}
+    >
       <div
-        className="flex h-full w-full transition-transform duration-500 ease-in-out"
-        style={{ transform: `translateX(-${activeIndex * 100}%)` }}
+        className={`flex h-full w-full ${isDragging ? "" : "transition-transform duration-500 ease-in-out"}`}
+        style={{ transform: `translateX(calc(-${activeIndex * 100}% + ${dragOffset}px))` }}
       >
         {images.map((image) => (
           <SlideImage key={image} src={image} alt={alt} />
