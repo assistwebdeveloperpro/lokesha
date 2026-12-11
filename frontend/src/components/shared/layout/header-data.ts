@@ -8,8 +8,8 @@ export const MAIN_NAV_ITEMS = [
   { label: "Buy", href: "#" },
   { label: "Rent", href: "#" },
   { label: "Sell", href: "#" },
-  { label: "Home Loans", href: "#" },
-  { label: "Home Interiors", href: "#" },
+  { label: "About us", href: "#" },
+  { label: "Contact Us", href: "#" },
   { label: "Lokesha Advice", href: "#", badge: "NEW" as const },
   { label: "Help", href: "#" },
 ];
@@ -19,6 +19,18 @@ export type HeaderMenuLink = {
   href: string;
   badge?: "NEW";
 };
+
+export type SellMenuLink = {
+  label: string;
+  href: string;
+  badge?: "FREE";
+  requireLogin?: boolean;
+};
+
+export const SELL_MENU_LINKS: SellMenuLink[] = [
+  { label: "Post Property", href: "/post-property", badge: "FREE" },
+  { label: "My Dashboard", href: "/user/dashboard", requireLogin: true },
+];
 
 export const GUEST_ACTIVITY_LINKS: HeaderMenuLink[] = [
   { label: "Requested Properties", href: "#", badge: "NEW" },

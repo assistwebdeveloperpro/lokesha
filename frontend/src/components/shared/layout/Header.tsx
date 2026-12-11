@@ -15,6 +15,7 @@ import {
   HEADER_CONTACT,
   MAIN_NAV_ITEMS,
   SAVED_PROPERTIES_HREF,
+  SELL_MENU_LINKS,
 } from "./header-data";
 import { useSavedPropertiesCount } from "@/components/landing/saved-properties/savedPropertiesStore";
 import MobileSidebar from "@/components/shared/layout/MobileSidebar";
@@ -28,10 +29,18 @@ import {
 } from "@/components/shared/layout/ResponsiveHeaderBars";
 import { useHeaderScrolled } from "@/components/shared/layout/useHeaderScrolled";
 
-function FreeBadge({ className = "" }: { className?: string }) {
+function FreeBadge({
+  className = "",
+  size = "sm",
+}: {
+  className?: string;
+  size?: "sm" | "md";
+}) {
+  const sizeClass = size === "md" ? "px-1.5 py-1 text-[11px]" : "px-1 py-0.5 text-[9px]";
+
   return (
     <span
-      className={`inline-flex items-center rounded px-1 py-0.5 text-[9px] font-bold uppercase leading-none tracking-wide text-slate-900 bg-amber-400 ${className}`}
+      className={`inline-flex items-center rounded font-bold uppercase leading-none tracking-wide text-slate-900 bg-amber-400 ${sizeClass} ${className}`}
     >
       FREE
     </span>
@@ -383,10 +392,63 @@ function DesktopUserMenu({
   );
 }
 
+function SellMenu({ onNavigate }: { onNavigate: () => void }) {
+  const router = useRouter();
+  const { isLoggedIn } = useAuth();
+  const itemClass =
+    "flex w-full cursor-pointer items-center gap-2 rounded-lg px-3 py-2 text-left text-sm font-medium whitespace-nowrap text-slate-700 transition hover:bg-sky-50 hover:text-sky-700";
+
+  return (
+    <div
+      role="menu"
+      aria-label="Sell"
+      className="absolute left-0 top-full z-50 w-56 rounded-b-2xl rounded-tr-2xl border border-gray-300 bg-white p-3 shadow-2xl shadow-slate-900/25"
+    >
+      <ul className="space-y-0.5">
+        {SELL_MENU_LINKS.map((link) => {
+          const content = (
+            <>
+              {link.label}
+              {link.badge === "FREE" && <FreeBadge size="sm" />}
+            </>
+          );
+
+          if (link.requireLogin) {
+            return (
+              <li key={link.label}>
+                <button
+                  type="button"
+                  role="menuitem"
+                  onClick={() => {
+                    onNavigate();
+                    router.push(isLoggedIn ? link.href : "/login");
+                  }}
+                  className={itemClass}
+                >
+                  {content}
+                </button>
+              </li>
+            );
+          }
+
+          return (
+            <li key={link.label}>
+              <Link href={link.href} role="menuitem" onClick={onNavigate} className={itemClass}>
+                {content}
+              </Link>
+            </li>
+          );
+        })}
+      </ul>
+    </div>
+  );
+}
+
 function MainNavItem({ item }: { item: (typeof MAIN_NAV_ITEMS)[number] }) {
   const [open, setOpen] = useState(false);
   const buildColumns = NAV_MEGA_MENU_BUILDERS[item.label];
-  const hasMegaMenu = Boolean(buildColumns);
+  const isSell = item.label === "Sell";
+  const hasMegaMenu = Boolean(buildColumns) || isSell;
 
   return (
     <div
@@ -418,6 +480,7 @@ function MainNavItem({ item }: { item: (typeof MAIN_NAV_ITEMS)[number] }) {
           onNavigate={() => setOpen(false)}
         />
       )}
+      {isSell && open && <SellMenu onNavigate={() => setOpen(false)} />}
     </div>
   );
 }
