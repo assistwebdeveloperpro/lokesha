@@ -85,7 +85,7 @@ export function PropertyDetailsPageContent({ details }: PropertyDetailsPageConte
     <div className="bg-slate-50/60 pb-10">
       <PropertyViewTracker propertyId={listing.id} />
       <div className={`${PAGE_CONTAINER} pt-3 sm:pt-4`}>
-        {!isBuilderListing ? <PropertyDetailsBreadcrumbs items={details.breadcrumbs} /> : null}
+        <PropertyDetailsBreadcrumbs items={details.breadcrumbs} />
 
         <div className="mt-3 flex flex-col gap-3 lg:mt-4 lg:flex-row lg:items-start lg:justify-between lg:gap-6">
           <header className="min-w-0 flex-1 space-y-1.5">

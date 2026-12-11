@@ -71,7 +71,7 @@ export function PropertyDetailsGallery({
           <img
             src={activeImage}
             alt={`${title} – photo ${activeIndex + 1}`}
-            className="absolute inset-0 h-full w-full object-cover object-center"
+            className="absolute inset-0 h-full w-full object-contain object-center"
             onError={() => setImageErrors((prev) => ({ ...prev, [activeIndex]: true }))}
           />
         ) : (
@@ -160,7 +160,7 @@ export function PropertyDetailsGallery({
                 aria-label={isMoreSlot ? `Show ${heroExtraCount} more photos` : `Show photo ${imageIndex + 1}`}
               >
                 {/* eslint-disable-next-line @next/next/no-img-element */}
-                <img src={image} alt="" className="absolute inset-0 h-full w-full object-cover object-center" />
+                <img src={image} alt="" className="absolute inset-0 h-full w-full bg-slate-100 object-contain object-center" />
                 {isMoreSlot ? (
                   <span className="absolute inset-0 flex items-center justify-center bg-slate-900/55 text-xs font-bold text-white sm:text-sm">
                     + {heroExtraCount} More
@@ -187,7 +187,7 @@ export function PropertyDetailsGallery({
               aria-label={`Show photo ${index + 1}`}
             >
               {/* eslint-disable-next-line @next/next/no-img-element */}
-              <img src={image} alt="" className="absolute inset-0 h-full w-full object-cover object-center" />
+              <img src={image} alt="" className="absolute inset-0 h-full w-full bg-slate-100 object-contain object-center" />
             </button>
           ))}
         </div>
