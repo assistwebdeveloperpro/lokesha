@@ -54,7 +54,7 @@ export function HelpCenterSection() {
             type="button"
             aria-pressed={category === "all"}
             onClick={() => setCategory("all")}
-            className={`rounded-full px-4 py-2 text-xs font-semibold ring-1 transition sm:text-sm ${
+            className={`rounded-full px-4 py-2 text-xs font-semibold ring-1 transition sm:text-sm hover:cursor-pointer ${
               category === "all"
                 ? "bg-navy-blue text-white ring-navy-blue"
                 : "bg-white text-slate-600 ring-slate-200 hover:ring-sky-300"
@@ -71,7 +71,7 @@ export function HelpCenterSection() {
                 type="button"
                 aria-pressed={isActive}
                 onClick={() => setCategory(isActive ? "all" : id)}
-                className={`inline-flex items-center gap-1.5 rounded-full px-4 py-2 text-xs font-semibold ring-1 transition sm:text-sm ${
+                className={`inline-flex items-center gap-1.5 rounded-full px-4 py-2 text-xs font-semibold ring-1 hover:cursor-pointer transition sm:text-sm ${
                   isActive
                     ? "bg-navy-blue text-white ring-navy-blue"
                     : "bg-white text-slate-600 ring-slate-200 hover:ring-sky-300"
