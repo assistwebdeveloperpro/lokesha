@@ -35,11 +35,11 @@ export function HelpHeroSection() {
           Find quick answers about searching, posting and managing your account, or talk to our
           team directly.
         </p>
-        <ul className="mt-6 flex flex-wrap justify-center gap-2 sm:gap-3">
+        <ul className="-mx-1 -mb-2 mt-4 flex w-[calc(100%+0.5rem)] flex-nowrap justify-center-safe gap-2 overflow-x-auto overscroll-x-contain px-1 py-2 [-ms-overflow-style:none] scrollbar-none sm:gap-3 [&::-webkit-scrollbar]:hidden">
           {HERO_HIGHLIGHTS.map(({ label, icon: Icon }) => (
             <li
               key={label}
-              className="inline-flex items-center gap-1.5 rounded-full bg-white/80 px-3.5 py-1.5 text-xs font-medium text-slate-700 shadow-sm ring-1 ring-sky-100 backdrop-blur sm:text-sm"
+              className="inline-flex shrink-0 items-center gap-1.5 whitespace-nowrap rounded-full bg-white/80 px-3.5 py-1.5 text-xs font-medium text-slate-700 shadow-sm ring-1 ring-sky-100 backdrop-blur sm:text-sm"
             >
               <Icon className="h-4 w-4 text-sky-500" aria-hidden />
               {label}

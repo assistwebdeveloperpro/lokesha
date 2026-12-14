@@ -52,11 +52,11 @@ export function ContactHeroSection() {
           Have a query or need assistance? Our team is just a message away.
         </p>
 
-        <ul className="mt-8 flex flex-wrap items-center justify-center gap-3 sm:gap-4">
+        <ul className="-mx-1 -mb-2 mt-6 flex w-[calc(100%+0.5rem)] flex-nowrap items-center justify-center-safe gap-3 overflow-x-auto overscroll-x-contain px-1 py-2 [-ms-overflow-style:none] scrollbar-none sm:gap-4 [&::-webkit-scrollbar]:hidden">
           {HIGHLIGHTS.map(({ label, icon: Icon }) => (
             <li
               key={label}
-              className="inline-flex items-center gap-2.5 rounded-full bg-white py-1.5 pr-4 pl-1.5 text-xs font-medium text-slate-700 shadow-md shadow-sky-900/5 ring-1 ring-sky-100 sm:text-sm"
+              className="inline-flex shrink-0 items-center gap-2.5 whitespace-nowrap rounded-full bg-white py-1.5 pr-4 pl-1.5 text-xs font-medium text-slate-700 shadow-md shadow-sky-900/5 ring-1 ring-sky-100 sm:text-sm"
             >
               <span className="flex h-7 w-7 items-center justify-center rounded-full bg-linear-to-br from-sky-500 to-sky-400 text-white">
                 <Icon className="h-3.5 w-3.5" aria-hidden />
