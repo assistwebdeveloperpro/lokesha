@@ -13,7 +13,7 @@ export const metadata: Metadata = buildPageMetadata({
 
 export default function AdvicePage() {
   return (
-    <div className="flex min-h-full w-full flex-1 shrink-0 flex-col bg-white font-sans">
+    <div className="flex w-full flex-1 flex-col bg-white font-sans">
       <Header fixed />
       <main className="w-full flex-1">
         <AdviceContent />

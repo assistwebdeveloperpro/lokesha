@@ -38,7 +38,7 @@ export default async function AdviceArticlePage({ params }: AdviceArticlePagePro
   if (!guide) notFound();
 
   return (
-    <div className="flex min-h-full w-full flex-1 shrink-0 flex-col bg-white font-sans">
+    <div className="flex w-full flex-1 flex-col bg-white font-sans">
       <Header fixed />
       <main className="w-full flex-1">
         <AdviceArticleContent guide={guide} />

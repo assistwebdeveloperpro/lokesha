@@ -1,0 +1,46 @@
+import { HEADER_CONTACT } from "@/components/shared/layout/header-data";
+
+export const FOOTER_BRAND = {
+  name: "Lokesha",
+  unitOf: "A Unit of Magesture Technology LLP.",
+  description:
+    "Lokesha is a trusted real estate platform connecting buyers, sellers, owners, agents, and builders through seamless property solutions, making property discovery and transactions simpler, faster, and more efficient.",
+} as const;
+
+export const FOOTER_CONTACT = {
+  email: HEADER_CONTACT.email,
+  phoneDisplay: HEADER_CONTACT.phoneDisplay,
+  phoneHref: HEADER_CONTACT.phoneHref,
+} as const;
+
+export type FooterLink = {
+  label: string;
+  href: string;
+};
+
+export const COMPANY_LINKS: FooterLink[] = [
+  { label: "About us", href: "/about-us" },
+  { label: "Contact us", href: "/contact-us" },
+  { label: "Privacy policy", href: "#" },
+];
+
+export const EXPLORE_LINKS: FooterLink[] = [
+  { label: "Sitemap", href: "#" },
+  { label: "Blogs", href: "#" },
+  { label: "Share requirement", href: "#" },
+  { label: "Give us your feedback", href: "#" },
+];
+
+export type SocialLink = {
+  label: "Facebook" | "Instagram" | "Twitter" | "YouTube";
+  href: string;
+};
+
+export const SOCIAL_LINKS: SocialLink[] = [
+  { label: "Facebook", href: "#" },
+  { label: "Instagram", href: "#" },
+  { label: "Twitter", href: "#" },
+  { label: "YouTube", href: "#" },
+];
+
+export const FOOTER_COPYRIGHT = "Copyright © 2026 Lokesha. Designed and Developed by Magesture Technology LLP.";
