@@ -448,7 +448,7 @@ function MainNavItem({ item }: { item: (typeof MAIN_NAV_ITEMS)[number] }) {
   const [open, setOpen] = useState(false);
   const buildColumns = NAV_MEGA_MENU_BUILDERS[item.label];
   const isSell = item.label === "Sell";
-  const isAboutUs = item.label === "About us";
+  const hideChevron = item.label === "About us" || item.label === "Contact Us";
   const hasMegaMenu = Boolean(buildColumns) || isSell;
 
   return (
@@ -469,7 +469,7 @@ function MainNavItem({ item }: { item: (typeof MAIN_NAV_ITEMS)[number] }) {
       >
         {item.label}
         {item.badge && <NewBadge />}
-        {!isAboutUs && (
+        {!hideChevron && (
           <ChevronDown
             className={`h-3.5 w-3.5 transition-transform ${open ? "rotate-180 text-sky-500" : "text-slate-400"}`}
             aria-hidden

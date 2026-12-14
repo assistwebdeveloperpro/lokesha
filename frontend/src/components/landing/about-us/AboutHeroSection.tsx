@@ -21,8 +21,8 @@ export function AboutHeroSection() {
         className="pointer-events-none absolute -right-32 -bottom-32 h-96 w-96 rounded-full bg-sky-200/50 blur-3xl"
         aria-hidden
       />
-      <div className="relative mx-auto grid w-full max-w-360 items-center gap-12 px-3 py-14 sm:px-6 sm:py-16 lg:grid-cols-[5fr_6fr] lg:gap-16 lg:px-8 lg:py-24">
-        <div className="relative mx-auto w-full max-w-sm pt-6 pb-10 lg:max-w-md">
+      <div className="relative mx-auto grid w-full max-w-360 items-center gap-12 px-3 py-14 sm:px-6 sm:py-16 lg:grid-cols-[6fr_5fr] lg:gap-16 lg:px-8 lg:py-24">
+        <div className="relative mx-auto w-full max-w-sm pt-6 pb-10 lg:max-w-xl">
           <div
             className="absolute top-0 left-0 h-[88%] w-[88%] rounded-t-[999px] rounded-b-3xl border-2 border-sky-300"
             aria-hidden
@@ -34,7 +34,7 @@ export function AboutHeroSection() {
               width={570}
               height={591}
               priority
-              sizes="(min-width: 1024px) 28vw, 80vw"
+              sizes="(min-width: 1024px) 40vw, 80vw"
               className="h-auto w-full object-cover"
             />
           </div>

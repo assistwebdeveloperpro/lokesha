@@ -238,7 +238,9 @@ export default function MobileSidebar({
                         </span>
                       )}
                     </span>
-                    <ChevronRight className="h-4 w-4 text-slate-400" aria-hidden />
+                    {item.label !== "About us" && item.label !== "Contact Us" && (
+                      <ChevronRight className="h-4 w-4 text-slate-400" aria-hidden />
+                    )}
                   </Link>
                 )}
               </li>
