@@ -448,6 +448,7 @@ function MainNavItem({ item }: { item: (typeof MAIN_NAV_ITEMS)[number] }) {
   const [open, setOpen] = useState(false);
   const buildColumns = NAV_MEGA_MENU_BUILDERS[item.label];
   const isSell = item.label === "Sell";
+  const isAboutUs = item.label === "About us";
   const hasMegaMenu = Boolean(buildColumns) || isSell;
 
   return (
@@ -468,10 +469,12 @@ function MainNavItem({ item }: { item: (typeof MAIN_NAV_ITEMS)[number] }) {
       >
         {item.label}
         {item.badge && <NewBadge />}
-        <ChevronDown
-          className={`h-3.5 w-3.5 transition-transform ${open ? "rotate-180 text-sky-500" : "text-slate-400"}`}
-          aria-hidden
-        />
+        {!isAboutUs && (
+          <ChevronDown
+            className={`h-3.5 w-3.5 transition-transform ${open ? "rotate-180 text-sky-500" : "text-slate-400"}`}
+            aria-hidden
+          />
+        )}
       </Link>
       {buildColumns && open && (
         <NavMegaMenu
@@ -485,13 +488,30 @@ function MainNavItem({ item }: { item: (typeof MAIN_NAV_ITEMS)[number] }) {
   );
 }
 
+function useElementHeight<T extends HTMLElement>() {
+  const ref = useRef<T>(null);
+  const [height, setHeight] = useState(0);
+
+  useEffect(() => {
+    const node = ref.current;
+    if (!node) return;
+    const observer = new ResizeObserver(() => setHeight(node.offsetHeight));
+    observer.observe(node);
+    return () => observer.disconnect();
+  }, []);
+
+  return { ref, height };
+}
+
 type HeaderProps = {
+  fixed?: boolean;
   compact?: boolean;
   showCitySelector?: boolean;
   searchSlot?: ReactNode;
 };
 
 export default function Header({
+  fixed = false,
   compact = false,
   showCitySelector = false,
   searchSlot,
@@ -500,6 +520,7 @@ export default function Header({
   const { showToast } = useToast();
   const [sidebarOpen, setSidebarOpen] = useState(false);
   const scrolled = useHeaderScrolled();
+  const { ref: headerRef, height: headerHeight } = useElementHeight<HTMLElement>();
   const pathname = usePathname();
   const isShaped = scrolled && pathname === "/";
   const openSidebar = useCallback(() => setSidebarOpen(true), []);
@@ -522,7 +543,10 @@ export default function Header({
 
   return (
     <>
-      <header className="sticky top-0 z-50 w-full bg-white">
+      <header
+        ref={headerRef}
+        className={`top-0 z-50 w-full bg-white ${fixed ? "fixed inset-x-0" : "sticky"}`}
+      >
         {!compact && (
           <div
             className={`hidden bg-white text-navy-blue transition-[grid-template-rows] duration-300 ease-out md:grid ${
@@ -652,6 +676,7 @@ export default function Header({
           </nav>
         )}
       </header>
+      {fixed && <div aria-hidden className="shrink-0" style={{ height: headerHeight }} />}
 
       <MobileSidebar
         open={sidebarOpen}

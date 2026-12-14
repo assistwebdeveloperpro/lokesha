@@ -8,7 +8,7 @@ export const MAIN_NAV_ITEMS = [
   { label: "Buy", href: "#" },
   { label: "Rent", href: "#" },
   { label: "Sell", href: "#" },
-  { label: "About us", href: "#" },
+  { label: "About us", href: "/about-us" },
   { label: "Contact Us", href: "#" },
   { label: "Lokesha Advice", href: "#", badge: "NEW" as const },
   { label: "Help", href: "#" },
