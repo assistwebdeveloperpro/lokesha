@@ -1,6 +1,7 @@
 "use client";
 
 import { Building2, ChevronLeft, ChevronRight } from "lucide-react";
+import Image from "next/image";
 import { useRef, useState, type MouseEvent, type PointerEvent } from "react";
 import { getAssetUrl } from "@/services/apiClient";
 
@@ -27,15 +28,17 @@ function SlideImage({ src, alt }: { src: string; alt: string }) {
   }
 
   return (
-    // eslint-disable-next-line @next/next/no-img-element
-    <img
-      src={getAssetUrl(src)}
-      alt={alt}
-      loading="lazy"
-      draggable={false}
-      onError={() => setHasError(true)}
-      className="h-full w-full shrink-0 select-none object-cover"
-    />
+    <div className="relative h-full w-full shrink-0">
+      <Image
+        src={getAssetUrl(src)}
+        alt={alt}
+        fill
+        sizes="(min-width: 1024px) 320px, 100vw"
+        draggable={false}
+        onError={() => setHasError(true)}
+        className="select-none object-cover"
+      />
+    </div>
   );
 }
 

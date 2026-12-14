@@ -1,6 +1,7 @@
 "use client";
 
 import { AlertTriangle, ImagePlus, Loader2, Play, RotateCw, Upload } from "lucide-react";
+import Image from "next/image";
 import { useEffect, useRef, useState } from "react";
 import type { PropertyMedia } from "@/services/shared/property.service";
 import type { MediaUploader } from "../utils/mediaUploader";
@@ -115,11 +116,13 @@ function MediaThumbnail({
           <ImagePlus className="h-8 w-8 text-slate-400" aria-hidden />
         </div>
       ) : (
-        // eslint-disable-next-line @next/next/no-img-element
-        <img
+        <Image
           src={media.previewUrl}
           alt={`Uploaded media ${index + 1}`}
-          className="h-full w-full object-cover"
+          fill
+          sizes="(min-width: 768px) 20vw, 33vw"
+          unoptimized
+          className="object-cover"
         />
       )}
       {onRetry ? <UploadStatusOverlay media={media} onRetry={onRetry} /> : null}

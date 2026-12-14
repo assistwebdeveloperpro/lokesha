@@ -5,6 +5,7 @@ import Image from "next/image";
 import { useCallback, useState } from "react";
 import { PropertyBrochureButton } from "@/components/landing/property-brochure/PropertyBrochureButton";
 import { PropertyDetailsGalleryFullscreen } from "./PropertyDetailsGalleryFullscreen";
+import { useGallerySwipe } from "./useGallerySwipe";
 import type { PropertyDetailsImageCategory } from "./propertyDetails.types";
 
 const HERO_THUMB_SLOTS = 5;
@@ -48,6 +49,8 @@ export function PropertyDetailsGallery({
     setActiveIndex((index) => (index + 1) % safeImages.length);
   }, [safeImages.length]);
 
+  const swipe = useGallerySwipe({ onPrev: goPrev, onNext: goNext });
+
   if (safeImages.length === 0) {
     return (
       <div className="flex aspect-16/10 items-center justify-center rounded-xl border border-slate-200 bg-slate-100 text-slate-400">
@@ -63,12 +66,14 @@ export function PropertyDetailsGallery({
   const galleryBody = (
     <div className="relative overflow-hidden rounded-xl border border-slate-200/90 bg-slate-100 shadow-md shadow-slate-900/10 ring-1 ring-slate-900/5">
       <div
-        className={`relative w-full ${
+        onPointerDown={swipe.onPointerDown}
+        onPointerUp={swipe.onPointerUp}
+        onPointerCancel={swipe.onPointerCancel}
+        className={`relative w-full ${swipe.className} ${
           isHero ? "aspect-4/3 sm:aspect-16/10" : "aspect-16/10 sm:aspect-21/9 lg:aspect-5/2"
         }`}
       >
         {!imageErrors[activeIndex] ? (
-          // eslint-disable-next-line @next/next/no-img-element
           <>
             <Image
               src={activeImage}
@@ -82,6 +87,7 @@ export function PropertyDetailsGallery({
             <Image
               src={activeImage}
               alt={`${title} – photo ${activeIndex + 1}`}
+              draggable={false}
               fill
               unoptimized
               priority={activeIndex === 0}

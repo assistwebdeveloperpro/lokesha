@@ -1,6 +1,7 @@
 "use client";
 
 import { Expand, ImageOff, X } from "lucide-react";
+import Image from "next/image";
 import { useCallback, useEffect, useId, useState } from "react";
 import type { FloorPlanViewType, PropertyDetailsFloorPlan } from "./propertyDetails.types";
 
@@ -119,8 +120,9 @@ function FloorPlanPreviewDialog({
           </button>
         </div>
         <div className="flex min-h-0 flex-1 items-center justify-center bg-[#f3f6fa] p-4 sm:p-6">
-          {/* eslint-disable-next-line @next/next/no-img-element */}
-          <img src={preview.src} alt={preview.alt} className="max-h-[72vh] w-full object-contain" />
+          <div className="relative h-[72vh] w-full">
+            <Image src={preview.src} alt={preview.alt} fill sizes="(min-width: 1024px) 896px, 100vw" className="object-contain" />
+          </div>
         </div>
       </div>
     </div>
@@ -162,13 +164,16 @@ function FloorPlanColumnCard({
       >
         <span className="flex min-h-56 w-full items-center justify-center rounded-lg border border-slate-200 bg-white px-3 py-4 shadow-[inset_0_0_0_6px_#f8fafc] sm:min-h-64">
           {imageUrl ? (
-            // eslint-disable-next-line @next/next/no-img-element
-            <img
-              src={imageUrl}
-              alt={alt}
-              onError={() => setFailedImageUrl(imageUrl)}
-              className="max-h-52 w-full object-contain sm:max-h-60"
-            />
+            <span className="relative block h-52 w-full sm:h-60">
+              <Image
+                src={imageUrl}
+                alt={alt}
+                fill
+                sizes="(min-width: 1024px) 33vw, (min-width: 640px) 50vw, 100vw"
+                onError={() => setFailedImageUrl(imageUrl)}
+                className="object-contain"
+              />
+            </span>
           ) : (
             <span className="flex flex-col items-center gap-2 px-4 text-center text-sm text-slate-400">
               <ImageOff className="h-6 w-6" aria-hidden />

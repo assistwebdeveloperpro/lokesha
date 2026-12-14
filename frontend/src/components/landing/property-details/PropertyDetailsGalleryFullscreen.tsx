@@ -1,12 +1,14 @@
 "use client";
 
 import { ChevronLeft, ChevronRight, X } from "lucide-react";
+import Image from "next/image";
 import { useCallback, useEffect, useState } from "react";
 import {
   orderGalleryImagesForCategory,
   resolveGalleryCategoryForImage,
   type PropertyDetailsGalleryCategory,
 } from "./propertyDetailsGallery.utils";
+import { useGallerySwipe } from "./useGallerySwipe";
 
 const TAB_SCROLLER =
   "flex w-full gap-2 overflow-x-auto overflow-y-hidden overscroll-x-contain scroll-smooth [-ms-overflow-style:none] [scrollbar-width:none] [&::-webkit-scrollbar]:hidden";
@@ -77,6 +79,8 @@ function GalleryFullscreenContent({
     setSlideIndex((index) => (index + 1) % slides.length);
   }, [slides.length]);
 
+  const swipe = useGallerySwipe({ onPrev: goPrev, onNext: goNext });
+
   useEffect(() => {
     const onKeyDown = (event: KeyboardEvent) => {
       if (event.key === "Escape") onClose();
@@ -140,17 +144,26 @@ function GalleryFullscreenContent({
         ) : null}
       </div>
 
-      <div className="relative flex min-h-0 w-full flex-1 items-center justify-center">
+      <div
+        onPointerDown={swipe.onPointerDown}
+        onPointerUp={swipe.onPointerUp}
+        onPointerCancel={swipe.onPointerCancel}
+        className={`relative flex min-h-0 w-full flex-1 items-center justify-center ${swipe.className}`}
+      >
         <div className={`${IMAGE_STAGE} px-2 sm:px-3 lg:px-4 xl:px-6`}>
           {activeImage && !imageErrors[slideIndex] ? (
-            // eslint-disable-next-line @next/next/no-img-element
-            <img
-              key={activeImage}
-              src={activeImage}
-              alt={`${title} – photo ${slideIndex + 1}`}
-              className="mx-auto block max-h-full max-w-full object-contain"
-              onError={() => setImageErrors((prev) => ({ ...prev, [slideIndex]: true }))}
-            />
+            <div className="relative h-full w-full">
+              <Image
+                key={activeImage}
+                src={activeImage}
+                alt={`${title} – photo ${slideIndex + 1}`}
+                fill
+                sizes="100vw"
+                draggable={false}
+                className="object-contain"
+                onError={() => setImageErrors((prev) => ({ ...prev, [slideIndex]: true }))}
+              />
+            </div>
           ) : (
             <p className="text-center text-sm text-slate-400">Unable to load this photo.</p>
           )}

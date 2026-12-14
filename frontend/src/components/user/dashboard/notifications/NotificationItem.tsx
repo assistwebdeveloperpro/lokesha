@@ -1,6 +1,7 @@
 "use client";
 
 import { Check, XCircle } from "lucide-react";
+import Image from "next/image";
 import { useState } from "react";
 import { getAssetUrl } from "@/services/apiClient";
 import type { UserNotification } from "@/services/shared/userNotifications.service";
@@ -73,12 +74,12 @@ export default function NotificationItem({
         }
         className={`flex gap-3 px-4 py-4 ${isActivatable ? "cursor-pointer transition hover:bg-slate-50" : ""}`}
       >
-      <div className="h-16 w-16 shrink-0 overflow-hidden rounded-lg border border-slate-200 bg-slate-100">
-        {/* eslint-disable-next-line @next/next/no-img-element */}
-        <img
+      <div className="relative h-16 w-16 shrink-0 overflow-hidden rounded-lg border border-slate-200 bg-slate-100">
+        <Image
           src={imageSrc}
           alt={notification.title}
-          loading="lazy"
+          fill
+          sizes="64px"
           onError={() => setHasImageError(true)}
           className="h-full w-full object-cover"
         />

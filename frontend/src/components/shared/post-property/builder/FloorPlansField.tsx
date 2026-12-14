@@ -1,6 +1,7 @@
 "use client";
 
 import { ImagePlus, Loader2, Plus, RotateCw, X } from "lucide-react";
+import Image from "next/image";
 import { useCallback, useEffect, useLayoutEffect, useRef, useState } from "react";
 import {
   createRowId,
@@ -135,10 +136,12 @@ function FloorPlanRowItem({
   );
 
   const previewThumb = row.previewUrl ? (
-    // eslint-disable-next-line @next/next/no-img-element
-    <img
+    <Image
       src={row.previewUrl}
       alt={row.label || "Floor plan"}
+      width={64}
+      height={64}
+      unoptimized
       className="h-16 w-16 rounded-lg border border-slate-200 object-cover"
     />
   ) : (

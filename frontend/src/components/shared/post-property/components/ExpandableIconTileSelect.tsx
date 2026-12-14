@@ -1,6 +1,6 @@
 "use client";
 
-import type { StaticImageData } from "next/image";
+import Image, { type StaticImageData } from "next/image";
 import { ChevronUp } from "lucide-react";
 import { useState } from "react";
 import PostPropertyFieldSection from "./PostPropertyFieldSection";
@@ -73,10 +73,11 @@ export default function ExpandableIconTileSelect({
             className={tileClassName(isSelected)}
           >
             <span className="flex h-10 w-10 shrink-0 items-center justify-center overflow-hidden sm:h-11 sm:w-11">
-              {/* eslint-disable-next-line @next/next/no-img-element */}
-              <img
+              <Image
                 src={imageSrc}
                 alt=""
+                width={40}
+                height={40}
                 className={`h-10 w-10 object-contain transition-transform duration-300 ${
                   isSelected ? "scale-110" : "group-hover:scale-105"
                 }`}

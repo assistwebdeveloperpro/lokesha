@@ -1,6 +1,7 @@
 "use client";
 
 import { Archive, Building2, Pencil, RotateCcw, Trash2 } from "lucide-react";
+import Image from "next/image";
 import Link from "next/link";
 import { useState } from "react";
 import { getAssetUrl } from "@/services/apiClient";
@@ -60,11 +61,11 @@ export default function PropertyCard({ property, isBusy, onDelete, onStatusActio
     >
       <div className="relative aspect-16/10 overflow-hidden bg-slate-100">
         {showImage ? (
-          // eslint-disable-next-line @next/next/no-img-element
-          <img
+          <Image
             src={getAssetUrl(property.mainImage as string)}
             alt={property.title}
-            loading="lazy"
+            fill
+            sizes="(min-width: 1280px) 25vw, (min-width: 640px) 50vw, 100vw"
             onError={() => setHasImageError(true)}
             className="h-full w-full object-cover transition duration-300 group-hover:scale-105"
           />

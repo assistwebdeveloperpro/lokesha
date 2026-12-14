@@ -1,6 +1,7 @@
 "use client";
 
 import { ImagePlus, Loader2, RotateCw, X } from "lucide-react";
+import Image from "next/image";
 import { useEffect, useRef } from "react";
 import PostPropertyFieldSection from "../components/PostPropertyFieldSection";
 import { ACCEPTED_IMAGE_EXTENSIONS } from "../config/postPropertyForm.shared";
@@ -134,11 +135,13 @@ export default function BrochureImagesField({
             className="relative aspect-square w-full overflow-hidden rounded-lg border border-slate-200 bg-white"
           >
             {image.previewUrl ? (
-              // eslint-disable-next-line @next/next/no-img-element
-              <img
+              <Image
                 src={image.previewUrl}
                 alt={`Brochure image ${index + 1}`}
-                className="h-full w-full object-cover"
+                fill
+                sizes="(min-width: 768px) 20vw, 33vw"
+                unoptimized
+                className="object-cover"
               />
             ) : (
               <span className="flex h-full w-full items-center justify-center bg-slate-100">

@@ -3,6 +3,7 @@ import {
   SUB_TYPES_BY_PROPERTY_TYPE,
   type PropertyTypeId,
 } from "../config/postPropertyForm.shared";
+import Image from "next/image";
 import { usePostPropertyReadOnly } from "../config/postPropertyReadOnly";
 import PostPropertyFieldSection from "../components/PostPropertyFieldSection";
 import { postPropertyTileClass } from "../config/postPropertyForm.styles";
@@ -50,10 +51,11 @@ export default function PropertyTypeField({
               className={`flex min-h-32 w-full flex-col items-center justify-center gap-2.5 rounded-xl border px-3 py-5 text-center sm:min-h-34 sm:gap-3 sm:px-4 sm:py-6 ${postPropertyTileClass(isSelected)}`}
             >
               <span className="flex h-14 w-14 items-center justify-center overflow-hidden sm:h-16 sm:w-16">
-                {/* eslint-disable-next-line @next/next/no-img-element */}
-                <img
+                <Image
                   src={imageSrc}
                   alt=""
+                  width={40}
+                  height={40}
                   className={`h-10 w-10 object-contain transition-transform duration-300 ease-out ${
                     isSelected ? "scale-125" : "group-hover:scale-110"
                   }`}

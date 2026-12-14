@@ -1,6 +1,7 @@
 "use client";
 
 import { Building2 } from "lucide-react";
+import Image from "next/image";
 import { useState } from "react";
 import { getAssetUrl } from "@/services/apiClient";
 
@@ -15,16 +16,16 @@ export function ShareThumbnail({ imageUrl, alt, className = "h-16 w-16" }: Share
 
   return (
     <span
-      className={`flex shrink-0 items-center justify-center overflow-hidden rounded-lg bg-linear-to-br from-indigo-50 to-sky-100 text-indigo-600 ${className}`}
+      className={`relative flex shrink-0 items-center justify-center overflow-hidden rounded-lg bg-linear-to-br from-indigo-50 to-sky-100 text-indigo-600 ${className}`}
     >
       {imageUrl && !hasError ? (
-        // eslint-disable-next-line @next/next/no-img-element
-        <img
+        <Image
           src={getAssetUrl(imageUrl)}
           alt={alt}
-          loading="lazy"
+          fill
+          sizes="64px"
           draggable={false}
-          className="h-full w-full object-cover"
+          className="object-cover"
           onError={() => setHasError(true)}
         />
       ) : (

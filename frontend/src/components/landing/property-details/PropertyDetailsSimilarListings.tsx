@@ -1,4 +1,5 @@
 import { Home } from "lucide-react";
+import Image from "next/image";
 import Link from "next/link";
 import PropertyListPrice from "@/components/user/dashboard/manage-properties/PropertyListPrice";
 import { buildPropertyDetailsUrl } from "@/lib/property-search-url/propertyDetailsUrl";
@@ -42,12 +43,12 @@ export function PropertyDetailsSimilarListings({
               <Link href={href} className="block cursor-pointer">
                 <div className="relative aspect-16/10 bg-slate-100">
                   {listing.imageUrl ? (
-                    // eslint-disable-next-line @next/next/no-img-element
-                    <img
+                    <Image
                       src={listing.imageUrl}
                       alt={listing.title}
-                      className="h-full w-full object-cover"
-                      loading="lazy"
+                      fill
+                      sizes="(min-width: 1024px) 25vw, (min-width: 640px) 50vw, 67vw"
+                      className="object-cover"
                     />
                   ) : null}
                 </div>

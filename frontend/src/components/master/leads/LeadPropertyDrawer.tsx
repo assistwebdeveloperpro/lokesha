@@ -19,6 +19,7 @@ import {
   X,
   type LucideIcon,
 } from "lucide-react";
+import Image from "next/image";
 import Link from "next/link";
 import { useEffect, useRef, useState, type ReactNode } from "react";
 import { copyToClipboard } from "@/components/landing/property-share/copyToClipboard";
@@ -157,11 +158,12 @@ function ImageSlider({ media, title }: Pick<ReviewDetailResponse, "media"> & { t
     <div className="space-y-2.5">
       <div className="relative aspect-video overflow-hidden rounded-2xl bg-slate-100 ring-1 ring-slate-200/90">
         {active && !failed.has(active.id) ? (
-          // eslint-disable-next-line @next/next/no-img-element
-          <img
+          <Image
             key={active.id}
             src={getAssetUrl(active.path)}
             alt={`${title} photo ${activeIndex + 1}`}
+            fill
+            sizes="(min-width: 640px) 512px, 100vw"
             onError={() => markFailed(active.id)}
             className="h-full w-full object-cover"
           />
@@ -199,12 +201,11 @@ function ImageSlider({ media, title }: Pick<ReviewDetailResponse, "media"> & { t
                 aria-label={`Show photo ${index + 1}`}
                 aria-current={index === activeIndex}
                 onClick={() => setActiveIndex(index)}
-                className={`block h-14 w-20 cursor-pointer overflow-hidden rounded-xl bg-slate-100 transition ${
+                className={`relative block h-14 w-20 cursor-pointer overflow-hidden rounded-xl bg-slate-100 transition ${
                   index === activeIndex ? "ring-2 ring-sky-500 ring-offset-1" : "opacity-70 ring-1 ring-slate-200 hover:opacity-100"
                 }`}
               >
-                {/* eslint-disable-next-line @next/next/no-img-element */}
-                <img src={getAssetUrl(image.path)} alt="" loading="lazy" className="h-full w-full object-cover" />
+                <Image src={getAssetUrl(image.path)} alt="" fill sizes="80px" className="object-cover" />
               </button>
             </li>
           ))}

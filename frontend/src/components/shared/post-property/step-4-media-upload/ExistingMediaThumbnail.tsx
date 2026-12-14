@@ -1,4 +1,5 @@
 import { Play } from "lucide-react";
+import Image from "next/image";
 import { getAssetUrl } from "@/services/apiClient";
 import type { PropertyMedia } from "@/services/shared/property.service";
 import MediaRemoveButton from "./MediaRemoveButton";
@@ -24,8 +25,13 @@ export default function ExistingMediaThumbnail({
           </span>
         </div>
       ) : (
-        // eslint-disable-next-line @next/next/no-img-element
-        <img src={src} alt={`Saved media ${index + 1}`} className="h-full w-full object-cover" />
+        <Image
+          src={src}
+          alt={`Saved media ${index + 1}`}
+          fill
+          sizes="(min-width: 768px) 20vw, 33vw"
+          className="object-cover"
+        />
       )}
       {onRemove ? (
         <MediaRemoveButton label={`Remove saved media ${index + 1}`} onRemove={onRemove} />

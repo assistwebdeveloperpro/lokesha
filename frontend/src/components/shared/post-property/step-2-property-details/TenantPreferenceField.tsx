@@ -1,3 +1,4 @@
+import Image from "next/image";
 import PostPropertyFieldSection from "../components/PostPropertyFieldSection";
 import {
   TENANT_PREFERENCE_OPTIONS,
@@ -62,10 +63,11 @@ export default function TenantPreferenceField({
                     aria-hidden
                   />
                 ) : (
-                  // eslint-disable-next-line @next/next/no-img-element
-                  <img
+                  <Image
                     src={imageSrc}
                     alt=""
+                    width={40}
+                    height={40}
                     className={`h-10 w-10 object-contain transition-transform duration-300 ease-out ${
                       isSelected ? "scale-125" : "group-hover:scale-110"
                     }`}
