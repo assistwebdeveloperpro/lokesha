@@ -10,7 +10,6 @@ import {
   GUEST_ACTIVITY_LINKS,
   GUEST_SECONDARY_LINKS,
   LOGGED_IN_ACTIVITY_LINKS,
-  LOGGED_IN_PREMIUM_LINK,
   LOGGED_IN_PROFILE_LINK,
   HEADER_CONTACT,
   MAIN_NAV_ITEMS,
@@ -143,8 +142,6 @@ function GuestDropdown({ onClose }: { onClose: () => void }) {
         ))}
       </ul>
 
-      <div className="mx-4 border-t border-slate-200" />
-
       <ul>
         {GUEST_SECONDARY_LINKS.map((link) => (
           <li key={link.label}>
@@ -242,13 +239,6 @@ function LoggedInDropdown({
         Hi, {userName}
       </p>
 
-      <ProfileMenuLink
-        href={LOGGED_IN_PREMIUM_LINK.href}
-        label={LOGGED_IN_PREMIUM_LINK.label}
-        badge={LOGGED_IN_PREMIUM_LINK.badge}
-        onClose={onClose}
-      />
-
       <MenuSectionDivider label="My Activity" />
 
       <ul>
@@ -262,19 +252,14 @@ function LoggedInDropdown({
             />
           </li>
         ))}
+        <li>
+          <ProfileMenuLink
+            href={LOGGED_IN_PROFILE_LINK.href}
+            label={LOGGED_IN_PROFILE_LINK.label}
+            onClose={onClose}
+          />
+        </li>
       </ul>
-
-      <div className="mx-4 border-t border-slate-200" />
-
-      <div className="py-3">
-        <ProfileMenuLink
-          href={LOGGED_IN_PROFILE_LINK.href}
-          label={LOGGED_IN_PROFILE_LINK.label}
-          onClose={onClose}
-        />
-      </div>
-
-      <div className="mx-4 border-t border-slate-200" />
 
       <div className="p-4 pt-2">
         <button

@@ -41,7 +41,7 @@ export function HelpSupportSection() {
             </p>
           </div>
 
-          <ul className="relative mt-8 grid gap-3 sm:grid-cols-3 sm:gap-4">
+          <ul className="relative mt-8 grid gap-3 sm:grid-cols-2 lg:grid-cols-3 sm:gap-4">
             {SUPPORT_CHANNELS.map(({ title, detail, href, icon: Icon }) => (
               <li key={title}>
                 <Link

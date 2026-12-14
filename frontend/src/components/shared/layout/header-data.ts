@@ -54,12 +54,6 @@ export const LOGGED_IN_PROFILE_LINK: HeaderMenuLink = {
 
 export const SAVED_PROPERTIES_HREF = "/user/activities/shortlisted-properties";
 
-export const LOGGED_IN_PREMIUM_LINK: HeaderMenuLink = {
-  label: "Lokesha Prime",
-  href: "#",
-  badge: "NEW",
-};
-
 export const LOGGED_IN_ACTIVITY_LINKS: HeaderMenuLink[] = [
   { label: "My Dashboard", href: "/user/dashboard" },
   { label: "Manage Properties", href: "/user/properties/manage-properties" },

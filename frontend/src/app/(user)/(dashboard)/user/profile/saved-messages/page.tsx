@@ -8,6 +8,7 @@ import {
   CircleAlert,
   ClipboardList,
   HardHat,
+  MessageSquare,
   RotateCcw,
   Save,
   Users,
@@ -235,20 +236,22 @@ export default function SavedMessagesPage() {
   return (
     <section aria-labelledby="saved-messages-heading" className="sm:px-6 w-full max-w-4xl">
       <div className="mb-6 flex w-full flex-col gap-4 sm:flex-row sm:items-start sm:justify-between">
-        <div className="min-w-0">
-          <p className="text-[11px] font-semibold uppercase tracking-[0.14em] text-sky-600">
-            Quick contact
-          </p>
-          <h1
-            id="saved-messages-heading"
-            className="mt-1 font-display text-xl font-bold text-slate-900 sm:text-2xl"
-          >
-            Saved Messages
-          </h1>
-          <p className="profile-description mt-1.5">
-            Create reusable messages for property, requirement, agent, and builder listings so you
-            can respond quickly without retyping every time.
-          </p>
+        <div className="flex min-w-0 items-start gap-3">
+          <span className="bg-linear-to-r-navy-blue flex h-11 w-11 shrink-0 items-center justify-center rounded-xl text-white shadow-md">
+            <MessageSquare className="h-5 w-5" strokeWidth={1.75} aria-hidden />
+          </span>
+          <div className="min-w-0">
+            <h1
+              id="saved-messages-heading"
+              className="font-display text-lg font-bold text-slate-800 lg:text-xl"
+            >
+              Saved Messages
+            </h1>
+            <p className="text-sm text-slate-500">
+              Create reusable messages for property, requirement, agent, and builder listings so
+              you can respond quickly without retyping every time.
+            </p>
+          </div>
         </div>
         <Link
           href="/user/profile/account-details"

@@ -1,7 +1,7 @@
 "use client";
 
 import Link from "next/link";
-import { ArrowLeft } from "lucide-react";
+import { ArrowLeft, KeyRound } from "lucide-react";
 import { useEffect, useState } from "react";
 import { useRouter } from "next/navigation";
 import { useAuth } from "@/hooks/useAuth";
@@ -273,19 +273,19 @@ export default function EditLoginDetailsPage() {
   return (
     <section aria-labelledby="edit-login-details-heading" className="sm:px-6 w-full max-w-4xl">
       <div className="mb-5 flex flex-col gap-4 sm:mb-6 sm:flex-row sm:items-start sm:justify-between">
-        <div>
-          <p className="text-[11px] font-semibold uppercase tracking-[0.14em] text-sky-600">
-            Account settings
-          </p>
-          <h1
-            id="edit-login-details-heading"
-            className="mt-1 font-display text-xl font-bold text-slate-900 sm:text-2xl"
-          >
-            Edit Login Details
-          </h1>
-          <p className="profile-description mt-1.5">
-            Update your login and contact information.
-          </p>
+        <div className="flex items-center gap-3">
+          <span className="bg-linear-to-r-navy-blue flex h-11 w-11 shrink-0 items-center justify-center rounded-xl text-white shadow-md">
+            <KeyRound className="h-5 w-5" strokeWidth={1.75} aria-hidden />
+          </span>
+          <div>
+            <h1
+              id="edit-login-details-heading"
+              className="font-display text-lg font-bold text-slate-800 lg:text-xl"
+            >
+              Edit Login Details
+            </h1>
+            <p className="text-sm text-slate-500">Update your login and contact information.</p>
+          </div>
         </div>
         <Link
           href="/user/profile/account-details"

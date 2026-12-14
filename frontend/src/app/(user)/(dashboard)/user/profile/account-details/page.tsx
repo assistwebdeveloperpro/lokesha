@@ -1,6 +1,7 @@
 "use client";
 
 import Link from "next/link";
+import { UserRound } from "lucide-react";
 import { useEffect, useState } from "react";
 import AddWhatsappModal from "@/components/user/dashboard/profile/AddWhatsappModal";
 import { useToast } from "@/components/shared/ui/ToastProvider";
@@ -171,20 +172,20 @@ export default function AccountDetailsPage() {
 
   return (
     <section aria-labelledby="profile-details-heading" className=" sm:px-6 w-full max-w-4xl">
-      <div className="mb-5 sm:mb-6">
-        <p className="text-[11px] font-semibold uppercase tracking-[0.14em] text-sky-600">
-          Account settings
-        </p>
-        <h1
-          id="profile-details-heading"
-          className="mt-1 font-display text-xl font-bold text-slate-900 sm:text-2xl"
-        >
-          Profile Details
-        </h1>
-        <p className="profile-description mt-1.5 ">
-          View and manage your account information.
-        </p>
-      </div>
+      <header className="mb-5 flex items-center gap-3 sm:mb-6">
+        <span className="bg-linear-to-r-navy-blue flex h-11 w-11 shrink-0 items-center justify-center rounded-xl text-white shadow-md">
+          <UserRound className="h-5 w-5" strokeWidth={1.75} aria-hidden />
+        </span>
+        <div>
+          <h1
+            id="profile-details-heading"
+            className="font-display text-lg font-bold text-slate-800 lg:text-xl"
+          >
+            Profile Details
+          </h1>
+          <p className="text-sm text-slate-500">View and manage your account information.</p>
+        </div>
+      </header>
 
       {error && (
         <p className="mb-4 rounded-lg border border-red-200 bg-red-50 px-4 py-2.5 text-sm text-red-600">
