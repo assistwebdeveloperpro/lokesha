@@ -448,8 +448,8 @@ function MainNavItem({ item }: { item: (typeof MAIN_NAV_ITEMS)[number] }) {
   const [open, setOpen] = useState(false);
   const buildColumns = NAV_MEGA_MENU_BUILDERS[item.label];
   const isSell = item.label === "Sell";
-  const hideChevron = item.label === "About us" || item.label === "Contact Us";
   const hasMegaMenu = Boolean(buildColumns) || isSell;
+  const hideChevron = !hasMegaMenu;
 
   return (
     <div

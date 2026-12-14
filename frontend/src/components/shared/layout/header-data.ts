@@ -11,8 +11,8 @@ export const MAIN_NAV_ITEMS = [
   { label: "Sell", href: "#" },
   { label: "About us", href: "/about-us" },
   { label: "Contact Us", href: "/contact-us" },
-  { label: "Lokesha Advice", href: "#", badge: "NEW" as const },
-  { label: "Help", href: "#" },
+  { label: "Lokesha Advice", href: "/advice", badge: "NEW" as const },
+  { label: "Help", href: "/help" },
 ];
 
 export type HeaderMenuLink = {

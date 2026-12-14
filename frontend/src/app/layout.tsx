@@ -1,4 +1,5 @@
 import type { Metadata, Viewport } from "next";
+import { Archivo } from "next/font/google";
 import localFont from "next/font/local";
 import Script from "next/script";
 import { RecentSearchesSync } from "@/components/landing/recent-searches/RecentSearchesSync";
@@ -26,13 +27,10 @@ const geistMono = localFont({
   display: "swap",
 });
 
-const plusJakarta = localFont({
-  src: [
-    { path: "./fonts/plus-jakarta-sans-600.woff2", weight: "600" },
-    { path: "./fonts/plus-jakarta-sans-700.woff2", weight: "700" },
-    { path: "./fonts/plus-jakarta-sans-800.woff2", weight: "800" },
-  ],
-  variable: "--font-plus-jakarta",
+const archivo = Archivo({
+  subsets: ["latin"],
+  weight: ["600", "700"],
+  variable: "--font-archivo",
   display: "swap",
 });
 
@@ -77,7 +75,7 @@ export default function RootLayout({
   return (
     <html
       lang="en"
-      className={`${inter.variable} ${geistMono.variable} ${plusJakarta.variable} h-full antialiased`}
+      className={`${inter.variable} ${geistMono.variable} ${archivo.variable} h-full antialiased`}
       suppressHydrationWarning
     >
       <body

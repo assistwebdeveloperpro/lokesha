@@ -34,6 +34,11 @@ body {
   height: 100%;
 }
 
+.font-heading {
+  font-family: var(--font-archivo), system-ui, sans-serif;
+  letter-spacing: -0.02em;
+}
+
 .font-display {
   font-family: var(--font-display), system-ui, sans-serif;
   letter-spacing: -0.025em;
