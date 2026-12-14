@@ -42,7 +42,7 @@ export default function UsersTableSkeleton() {
     <div className="overflow-x-auto rounded-2xl border border-slate-200/90 bg-white shadow-sm scrollbar-hidden" aria-busy>
       <div className={USER_TABLE_MIN_WIDTH_CLASS}>
         <div
-          className={`border-b border-slate-200 bg-slate-50 px-5 py-3.5 text-[11px] font-bold uppercase tracking-wider text-slate-500 ${USER_GRID_CLASS}`}
+          className={`border-b border-slate-200 bg-slate-50 px-5 py-3.5 text-sm font-bold text-slate-500 ${USER_GRID_CLASS}`}
           aria-hidden
         >
           {USER_TABLE_COLUMNS.map((column, index) => (

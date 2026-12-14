@@ -144,7 +144,7 @@ export default function BrochureDownloadsTable({ downloads, page }: BrochureDown
       <div className="overflow-x-auto rounded-2xl border border-slate-200/90 scrollbar-hidden bg-white shadow-sm">
         <div className={BROCHURE_DOWNLOAD_TABLE_MIN_WIDTH_CLASS}>
           <div
-            className={`border-b border-slate-200 bg-slate-50 px-5 py-3.5 text-[11.5px] font-bold uppercase tracking-wider text-slate-600 ${BROCHURE_DOWNLOAD_GRID_CLASS}`}
+            className={`border-b border-slate-200 bg-slate-50 px-5 py-3.5 text-sm font-bold text-slate-600 ${BROCHURE_DOWNLOAD_GRID_CLASS}`}
             aria-hidden
           >
             {BROCHURE_DOWNLOAD_COLUMNS.map((column) => (

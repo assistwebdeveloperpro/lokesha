@@ -94,7 +94,7 @@ export default function TransactionsTable({ transactions, onRefund }: Transactio
     <div className="overflow-x-auto rounded-2xl border border-slate-200/90 bg-white shadow-sm scrollbar-hidden">
       <div className={TRANSACTION_TABLE_MIN_WIDTH_CLASS}>
         <div
-          className={`border-b border-slate-200 bg-slate-50 px-5 py-3.5 text-[11px] font-bold uppercase tracking-wider text-slate-500 ${TRANSACTION_GRID_CLASS}`}
+          className={`border-b border-slate-200 bg-slate-50 px-5 py-3.5 text-sm font-bold text-slate-600 ${TRANSACTION_GRID_CLASS}`}
         >
           {TRANSACTION_TABLE_COLUMNS.map((column) => (
             <span key={column}>{column}</span>

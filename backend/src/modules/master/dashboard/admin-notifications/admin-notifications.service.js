@@ -12,6 +12,7 @@ function toNotification(row, images) {
     message: row.message,
     propertyId: row.property_id,
     leadId: row.lead_id,
+    contactEnquiryId: row.contact_enquiry_id,
     image: pickMainImage(images),
     isRead: row.read_at !== null,
     createdAt: row.created_at,
@@ -47,6 +48,11 @@ async function notifyLeadReceived(trx, { propertyId, leadId, leadName }) {
     trx,
     templates.leadReceived({ propertyId, leadId, title: property?.title ?? "A property", leadName })
   );
+}
+
+// Runs in the enquiry transaction, so admins hear only about an enquiry that was saved
+async function notifyContactEnquiryReceived(trx, { enquiryId, fullName }) {
+  await repository.insertNotification(trx, templates.contactEnquiryReceived({ enquiryId, fullName }));
 }
 
 async function listNotifications({ status, page, limit }) {
@@ -91,6 +97,7 @@ module.exports = {
   notifyPropertyPending,
   notifySubscriptionPurchased,
   notifyLeadReceived,
+  notifyContactEnquiryReceived,
   listNotifications,
   getUnreadCount,
   markAsRead,

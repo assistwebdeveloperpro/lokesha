@@ -3,6 +3,7 @@ const NOTIFICATION_TYPES = {
   propertyResubmitted: "property_resubmitted",
   subscriptionPurchased: "subscription_purchased",
   leadReceived: "lead_received",
+  contactEnquiryReceived: "contact_enquiry_received",
 };
 
 function propertySubmitted({ propertyId, title }) {
@@ -42,10 +43,21 @@ function leadReceived({ propertyId, leadId, title, leadName }) {
   };
 }
 
+function contactEnquiryReceived({ enquiryId, fullName }) {
+  return {
+    type: NOTIFICATION_TYPES.contactEnquiryReceived,
+    title: "New contact enquiry",
+    message: `${fullName} has contacted you from the contact us page.`,
+    property_id: null,
+    contact_enquiry_id: enquiryId,
+  };
+}
+
 module.exports = {
   NOTIFICATION_TYPES,
   propertySubmitted,
   propertyResubmitted,
   subscriptionPurchased,
   leadReceived,
+  contactEnquiryReceived,
 };

@@ -128,7 +128,7 @@ type CardTileProps = { title: string; icon?: ReactNode; className?: string; chil
 function CardTile({ title, icon, className = "", children }: CardTileProps) {
   return (
     <div className={`min-w-0 rounded-xl bg-slate-50 p-2.5 ring-1 ring-slate-200/70 ${className}`}>
-      <p className="mb-1.5 flex items-center gap-1.5 text-[10px] font-bold uppercase tracking-wider text-slate-700">
+      <p className="mb-1.5 flex items-center gap-1.5 text-xs font-bold text-slate-700">
         {icon}
         {title}
       </p>
@@ -202,7 +202,7 @@ export default function PropertyRequirementsTable({ requirements }: PropertyRequ
       <div className="hidden overflow-x-auto rounded-2xl border border-slate-200/90 scrollbar-hidden bg-white shadow-sm lg:block">
         <div className={REQUIREMENT_TABLE_MIN_WIDTH_CLASS}>
           <div
-            className={`border-b border-slate-200 bg-slate-50 px-5 py-3.5 text-[11.5px] font-bold uppercase tracking-wider text-slate-600 ${REQUIREMENT_GRID_CLASS}`}
+            className={`border-b border-slate-200 bg-slate-50 px-5 py-3.5 text-sm font-bold text-slate-600 ${REQUIREMENT_GRID_CLASS}`}
             aria-hidden
           >
             {REQUIREMENT_COLUMNS.map((column) => (

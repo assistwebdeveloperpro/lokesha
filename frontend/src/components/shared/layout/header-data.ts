@@ -2,6 +2,7 @@ export const HEADER_CONTACT = {
   email: "sales@lokesha.com",
   phoneDisplay: "+91 6359329813",
   phoneHref: "+916359329813",
+  address: "807, Magesture Technology LLP, nr. Bopal Aproach, Bopal, Ahmedabad, Gujarat 380058",
 } as const;
 
 export const MAIN_NAV_ITEMS = [
@@ -9,7 +10,7 @@ export const MAIN_NAV_ITEMS = [
   { label: "Rent", href: "#" },
   { label: "Sell", href: "#" },
   { label: "About us", href: "/about-us" },
-  { label: "Contact Us", href: "#" },
+  { label: "Contact Us", href: "/contact-us" },
   { label: "Lokesha Advice", href: "#", badge: "NEW" as const },
   { label: "Help", href: "#" },
 ];

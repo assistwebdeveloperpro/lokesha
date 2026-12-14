@@ -1,5 +1,14 @@
 import type { ComponentType } from "react";
-import { Building2, ClipboardList, FileDown, LayoutDashboard, LayoutTemplate, Package, Users } from "lucide-react";
+import {
+  Building2,
+  ClipboardList,
+  FileDown,
+  LayoutDashboard,
+  LayoutTemplate,
+  MessageSquareText,
+  Package,
+  Users,
+} from "lucide-react";
 
 export type MasterDashboardNavChild = {
   label: string;
@@ -31,6 +40,7 @@ export const masterDashboardNavItems: MasterDashboardNavItem[] = [
   { label: "Leads", href: "/backend/leads", icon: Users },
   { label: "Brochure Downloads", href: "/backend/brochure-downloads", icon: FileDown },
   { label: "Property Requirements", href: "/backend/property-requirements", icon: ClipboardList },
+  { label: "Contact Page Enquiries", href: "/backend/contact-enquiries", icon: MessageSquareText },
   {
     label: "Homepage Management",
     href: "/backend/landing-page-sections/limelight-projects",

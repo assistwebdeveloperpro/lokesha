@@ -81,7 +81,7 @@ export default function UsersTable({ users, onView }: UsersTableProps) {
     <div className="overflow-x-auto rounded-2xl border border-slate-200/90 bg-white shadow-md scrollbar-hidden">
       <div className={USER_TABLE_MIN_WIDTH_CLASS}>
         <div
-          className={`border-b border-slate-200 bg-linear-to-b from-slate-50 to-slate-100/70 px-5 py-4 text-[12px] font-bold uppercase tracking-wider text-slate-600 ${USER_GRID_CLASS}`}
+          className={`border-b border-slate-200 bg-slate-50 px-5 py-3.5 text-sm font-bold text-slate-600 ${USER_GRID_CLASS}`}
         >
           {USER_TABLE_COLUMNS.map((column, index) => (
             <span key={index}>{column}</span>
