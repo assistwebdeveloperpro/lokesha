@@ -6,9 +6,8 @@ import { usePathname, useRouter } from "next/navigation";
 import { useCallback, useEffect, useRef, useState, type ReactNode } from "react";
 import { useAuth } from "@/hooks/useAuth";
 import { useToast } from "@/components/shared/ui/ToastProvider";
+import { setPostLoginRedirect } from "@/lib/postLoginRedirect";
 import {
-  GUEST_ACTIVITY_LINKS,
-  GUEST_SECONDARY_LINKS,
   LOGGED_IN_ACTIVITY_LINKS,
   LOGGED_IN_PROFILE_LINK,
   HEADER_CONTACT,
@@ -129,26 +128,11 @@ function GuestDropdown({ onClose }: { onClose: () => void }) {
       <MenuSectionDivider label="My Activity" />
 
       <ul>
-        {GUEST_ACTIVITY_LINKS.map((link) => (
+        {[...LOGGED_IN_ACTIVITY_LINKS, LOGGED_IN_PROFILE_LINK].map((link) => (
           <li key={link.label}>
             <ProfileMenuLink
               href={link.href}
               label={link.label}
-              badge={link.badge}
-              onClose={onClose}
-              requireLogin
-            />
-          </li>
-        ))}
-      </ul>
-
-      <ul>
-        {GUEST_SECONDARY_LINKS.map((link) => (
-          <li key={link.label}>
-            <ProfileMenuLink
-              href={link.href}
-              label={link.label}
-              badge={link.badge}
               onClose={onClose}
               requireLogin
             />
@@ -206,6 +190,7 @@ function ProfileMenuLink({
         type="button"
         onClick={() => {
           onClose();
+          setPostLoginRedirect(href);
           router.push("/login");
         }}
         className={`${className} cursor-pointer text-left`}

@@ -33,20 +33,6 @@ export const SELL_MENU_LINKS: SellMenuLink[] = [
   { label: "My Dashboard", href: "/user/dashboard", requireLogin: true },
 ];
 
-export const GUEST_ACTIVITY_LINKS: HeaderMenuLink[] = [
-  { label: "Requested Properties", href: "#", badge: "NEW" },
-  { label: "Lokesha Diary", href: "#", badge: "NEW" },
-  { label: "Contacted Properties", href: "#" },
-  { label: "Viewed Properties", href: "#" },
-  { label: "Shortlisted Properties", href: "#" },
-  { label: "Searches", href: "#" },
-];
-
-export const GUEST_SECONDARY_LINKS: HeaderMenuLink[] = [
-  { label: "Recommendations", href: "#" },
-  { label: "My Profile", href: "/user/profile/account-details" },
-];
-
 export const LOGGED_IN_PROFILE_LINK: HeaderMenuLink = {
   label: "My Profile",
   href: "/user/profile/account-details",
@@ -57,6 +43,6 @@ export const SAVED_PROPERTIES_HREF = "/user/activities/shortlisted-properties";
 export const LOGGED_IN_ACTIVITY_LINKS: HeaderMenuLink[] = [
   { label: "My Dashboard", href: "/user/dashboard" },
   { label: "Manage Properties", href: "/user/properties/manage-properties" },
-  { label: "Manage Subscriptions", href: "/user/subscription/subscribed-services" },
-  { label: "My activities", href: "/user/activities/contacted-properties" },
+  { label: "Manage Subscription", href: "/user/subscription/subscribed-services" },
+  { label: "My Activities", href: "/user/activities/contacted-properties" },
 ];

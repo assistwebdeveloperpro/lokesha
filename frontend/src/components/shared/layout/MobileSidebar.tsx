@@ -6,9 +6,8 @@ import { useRouter } from "next/navigation";
 import { useEffect } from "react";
 import { useIsClient } from "@/hooks/useIsClient";
 import { createPortal } from "react-dom";
+import { setPostLoginRedirect } from "@/lib/postLoginRedirect";
 import {
-  GUEST_ACTIVITY_LINKS,
-  GUEST_SECONDARY_LINKS,
   LOGGED_IN_ACTIVITY_LINKS,
   LOGGED_IN_PROFILE_LINK,
   MAIN_NAV_ITEMS,
@@ -25,6 +24,8 @@ type MobileSidebarProps = {
   displayInitial: string;
   onLogout: () => void;
 };
+
+const ACCOUNT_LINKS = [...LOGGED_IN_ACTIVITY_LINKS, LOGGED_IN_PROFILE_LINK];
 
 function SectionTitle({
   title,
@@ -81,8 +82,9 @@ export default function MobileSidebar({
     return () => document.removeEventListener("keydown", handleEscape);
   }, [open, onClose]);
 
-  const handleGuestMenuClick = () => {
+  const handleGuestMenuClick = (href: string) => {
     onClose();
+    setPostLoginRedirect(href);
     router.push("/login");
   };
 
@@ -191,66 +193,30 @@ export default function MobileSidebar({
 
             <SectionTitle title="My Account" icon={UserRound} />
 
-            {isLoggedIn && (
-              <>
-                {LOGGED_IN_ACTIVITY_LINKS.map((link) => (
-                  <li key={link.label} className="border-b border-slate-100">
-                    <Link
-                      href={link.href}
-                      onClick={onClose}
-                      className="flex items-center justify-between px-4 py-3.5 text-sm text-slate-800"
-                    >
-                      {link.label}
-                    </Link>
-                  </li>
-                ))}
-              </>
-            )}
-
-            {!isLoggedIn && (
-              <>
-                {GUEST_ACTIVITY_LINKS.map((link) => (
-                  <li key={link.label} className="border-b border-slate-100">
-                    <button
-                      type="button"
-                      onClick={handleGuestMenuClick}
-                      className="flex w-full cursor-pointer items-center px-4 py-3.5 text-left text-sm text-slate-800"
-                    >
-                      {link.label}
-                      {link.badge && (
-                        <span className="ml-2 inline-flex items-center rounded px-1.5 py-0.5 text-[10px] font-bold uppercase leading-none text-slate-900 bg-amber-400">
-                          {link.badge}
-                        </span>
-                      )}
-                    </button>
-                  </li>
-                ))}
-
-                {GUEST_SECONDARY_LINKS.map((link) => (
-                  <li key={link.label} className="border-b border-slate-100">
-                    <button
-                      type="button"
-                      onClick={handleGuestMenuClick}
-                      className="flex w-full cursor-pointer items-center px-4 py-3.5 text-left text-sm text-slate-800"
-                    >
-                      {link.label}
-                    </button>
-                  </li>
-                ))}
-              </>
-            )}
-
-            {isLoggedIn && (
-              <>
-                <li className="border-b border-slate-100">
+            {ACCOUNT_LINKS.map((link) => (
+              <li key={link.label} className="border-b border-slate-100">
+                {isLoggedIn ? (
                   <Link
-                    href={LOGGED_IN_PROFILE_LINK.href}
+                    href={link.href}
                     onClick={onClose}
                     className="flex items-center justify-between px-4 py-3.5 text-sm text-slate-800"
                   >
-                    {LOGGED_IN_PROFILE_LINK.label}
+                    {link.label}
                   </Link>
-                </li>
+                ) : (
+                  <button
+                    type="button"
+                    onClick={() => handleGuestMenuClick(link.href)}
+                    className="flex w-full cursor-pointer items-center px-4 py-3.5 text-left text-sm text-slate-800"
+                  >
+                    {link.label}
+                  </button>
+                )}
+              </li>
+            ))}
+
+            {isLoggedIn && (
+              <>
                 <li className="border-b border-slate-100">
                   <button
                     type="button"
