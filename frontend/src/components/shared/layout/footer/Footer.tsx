@@ -114,7 +114,7 @@ export default function Footer() {
               </span>
             </Link>
             <p className="text-sm font-medium tracking-wide text-sky-300">
-              {FOOTER_BRAND.unitOf}
+              {FOOTER_BRAND.tagline}
             </p>
             <p className="max-w-md text-[15px] leading-relaxed text-slate-400">
               {FOOTER_BRAND.description}

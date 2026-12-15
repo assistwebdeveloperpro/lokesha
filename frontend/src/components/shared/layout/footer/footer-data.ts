@@ -2,7 +2,7 @@ import { HEADER_CONTACT } from "@/components/shared/layout/header-data";
 
 export const FOOTER_BRAND = {
   name: "Lokesha",
-  unitOf: "A Unit of Magesture Technology LLP.",
+  tagline: "Your trusted partner in property.",
   description:
     "Lokesha is a trusted real estate platform connecting buyers, sellers, owners, agents, and builders through seamless property solutions, making property discovery and transactions simpler, faster, and more efficient.",
 } as const;

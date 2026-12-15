@@ -2,7 +2,7 @@ export const HEADER_CONTACT = {
   email: "sales@lokesha.com",
   phoneDisplay: "+91 6359329813",
   phoneHref: "+916359329813",
-  address: "807, Magesture Technology LLP, nr. Bopal Aproach, Bopal, Ahmedabad, Gujarat 380058",
+  address: "807, Lokesha Realty, nr. Bopal Aproach, Bopal, Ahmedabad, Gujarat 380058",
 } as const;
 
 export const MAIN_NAV_ITEMS = [
