@@ -1,7 +1,7 @@
 import Link from "next/link";
 
 const footerLinks = [
-  { label: "Sitemap", href: "#" },
+  { label: "Sitemap", href: "/sitemap" },
   { label: "About Us", href: "/about-us" },
   { label: "Terms & Conditions", href: "#" },
   { label: "Privacy", href: "#" },

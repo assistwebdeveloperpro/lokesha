@@ -53,6 +53,7 @@ const popularProjectsRoutes = require("./modules/landing/popular-projects/popula
 const adminPopularProjectsRoutes = require("./modules/master/dashboard/popular-projects/popular-projects.routes");
 const topLocalitiesRoutes = require("./modules/landing/top-localities/top-localities.routes");
 const citySnapshotRoutes = require("./modules/landing/city-snapshot/city-snapshot.routes");
+const sitemapRoutes = require("./modules/landing/sitemap/sitemap.routes");
 const newlyLaunchedProjectsRoutes = require("./modules/landing/newly-launched-projects/newly-launched-projects.routes");
 const adminNewlyLaunchedProjectsRoutes = require("./modules/master/dashboard/newly-launched-projects/newly-launched-projects.routes");
 const recentlyAddedProjectsRoutes = require("./modules/landing/recently-added-projects/recently-added-projects.routes");
@@ -132,6 +133,7 @@ app.use("/api/pg-featured", pgFeaturedRoutes);
 app.use("/api/pg-top-owners", pgTopOwnersRoutes);
 app.use("/api/top-localities", topLocalitiesRoutes);
 app.use("/api/city-snapshot", citySnapshotRoutes);
+app.use("/api/sitemap", sitemapRoutes);
 
 app.use("/api/master/auth", adminAuthRoutes);
 app.use("/api/master/post-property", adminPostPropertyRoutes);
