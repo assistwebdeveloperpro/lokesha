@@ -21,7 +21,7 @@ export type FooterLink = {
 export const COMPANY_LINKS: FooterLink[] = [
   { label: "About us", href: "/about-us" },
   { label: "Contact us", href: "/contact-us" },
-  { label: "Privacy policy", href: "#" },
+  { label: "Privacy policy", href: "/privacy-policy" },
 ];
 
 export const EXPLORE_LINKS: FooterLink[] = [
