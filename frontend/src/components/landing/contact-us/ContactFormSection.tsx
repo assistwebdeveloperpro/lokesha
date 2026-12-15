@@ -236,7 +236,7 @@ export function ContactFormSection() {
                 inputMode="numeric"
                 autoComplete="tel-national"
                 maxLength={10}
-                placeholder="10 digit mobile number"
+                placeholder="Enter mobile number"
                 value={values.mobileNumber}
                 onChange={handleChange("mobileNumber")}
                 className={fieldClass("mobileNumber")}

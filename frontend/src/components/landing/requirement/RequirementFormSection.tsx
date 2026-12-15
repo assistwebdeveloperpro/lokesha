@@ -116,7 +116,7 @@ function RadioOption({ name, value, label, checked, onChange, large = false }: R
         value={value}
         checked={checked}
         onChange={onChange}
-        className={`shrink-0 cursor-pointer ${large ? "h-5 w-5" : "h-4 w-4"}`}
+        className={`shrink-0 cursor-pointer ${large ? "h-5 w-5" : "h-3 w-3"}`}
       />
       {label}
     </label>
@@ -300,11 +300,14 @@ export function RequirementFormSection() {
   };
 
   return (
-    <section aria-labelledby="requirement-form-title" className="relative w-full px-3 py-10 sm:px-6 lg:py-16">
-      <div className="mx-auto w-full max-w-5xl rounded-3xl border border-sky-100 bg-white p-6 shadow-xl shadow-slate-900/10 sm:p-8">
-        <h1 id="requirement-form-title" className="text-2xl leading-tight font-bold text-sky-400 sm:text-3xl">
+    <>
+      <section
+        aria-labelledby="requirement-form-title"
+        className="min-w-0 rounded-3xl border border-sky-100 bg-white p-6 shadow-xl shadow-slate-900/10 sm:p-8"
+      >
+        <h2 id="requirement-form-title" className="text-2xl leading-tight font-bold text-sky-400 sm:text-3xl">
           Share Your Requirements
-        </h1>
+        </h2>
 
         <form onSubmit={handleSubmit} noValidate className="mt-6 grid gap-5 sm:grid-cols-2">
           <div role="radiogroup" aria-label="Requirement type" className="flex items-center gap-8 sm:col-span-2">
@@ -606,7 +609,7 @@ export function RequirementFormSection() {
             </button>
           </div>
         </form>
-      </div>
+      </section>
 
       {otpSession ? (
         <RequirementOtpModal
@@ -617,6 +620,6 @@ export function RequirementFormSection() {
           onVerified={handleVerified}
         />
       ) : null}
-    </section>
+    </>
   );
 }
