@@ -55,6 +55,12 @@ async function notifyContactEnquiryReceived(trx, { enquiryId, fullName }) {
   await repository.insertNotification(trx, templates.contactEnquiryReceived({ enquiryId, fullName }));
 }
 
+// Runs in the requirement transaction, so admins hear only about a requirement that was saved
+async function notifyRequirementReceived(trx, { userId, city }) {
+  const user = await trx("users").where({ id: userId }).first("name");
+  await repository.insertNotification(trx, templates.requirementReceived({ userName: user?.name ?? "A user", city }));
+}
+
 async function listNotifications({ status, page, limit }) {
   const [rows, total, unreadCount] = await Promise.all([
     repository.findAll({ status, page, limit }),
@@ -98,6 +104,7 @@ module.exports = {
   notifySubscriptionPurchased,
   notifyLeadReceived,
   notifyContactEnquiryReceived,
+  notifyRequirementReceived,
   listNotifications,
   getUnreadCount,
   markAsRead,

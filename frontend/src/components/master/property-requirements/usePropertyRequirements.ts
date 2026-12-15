@@ -28,6 +28,7 @@ function toQuery(filters: PropertyRequirementFilters, page: number): AdminProper
     listingType: allToUndefined(filters.listingType),
     propertyType: allToUndefined(filters.propertyType),
     subType: allToUndefined(filters.subType),
+    constructionStatus: allToUndefined(filters.constructionStatus),
     city: allToUndefined(filters.city),
     locality: allToUndefined(filters.locality),
     dateFrom: allToUndefined(filters.dateFrom),

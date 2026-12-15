@@ -23,10 +23,7 @@ export default function PropertyRequirementsContent() {
           <span className="bg-linear-to-r-navy-blue flex h-11 w-11 items-center justify-center rounded-xl text-white shadow-md">
             <ClipboardList className="h-5 w-5" strokeWidth={1.75} aria-hidden />
           </span>
-          <div>
-            <h1 className="font-display text-lg font-bold text-slate-800 sm:text-xl">Property Requirements</h1>
-            <p className="text-xs text-slate-500 sm:text-sm">Requirements shared by users from the property search page</p>
-          </div>
+          <h1 className="font-display text-lg font-bold text-slate-800 sm:text-xl">Property Requirements</h1>
         </div>
         {!isLoading && !error ? (
           <span className="inline-flex items-center rounded-full bg-sky-50 px-3 py-1 text-xs font-semibold sm:px-3.5 sm:py-1.5 sm:text-sm text-sky-700 ring-1 ring-sky-200">

@@ -4,6 +4,7 @@ const NOTIFICATION_TYPES = {
   subscriptionPurchased: "subscription_purchased",
   leadReceived: "lead_received",
   contactEnquiryReceived: "contact_enquiry_received",
+  requirementReceived: "requirement_received",
 };
 
 function propertySubmitted({ propertyId, title }) {
@@ -53,8 +54,18 @@ function contactEnquiryReceived({ enquiryId, fullName }) {
   };
 }
 
+function requirementReceived({ userName, city }) {
+  return {
+    type: NOTIFICATION_TYPES.requirementReceived,
+    title: "New property requirement",
+    message: `${userName} shared a property requirement for ${city}.`,
+    property_id: null,
+  };
+}
+
 module.exports = {
   NOTIFICATION_TYPES,
+  requirementReceived,
   propertySubmitted,
   propertyResubmitted,
   subscriptionPurchased,

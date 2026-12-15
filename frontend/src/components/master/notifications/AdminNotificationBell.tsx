@@ -22,7 +22,11 @@ const SUBSCRIPTION_PURCHASED_TYPE = "subscription_purchased";
 const LEAD_RECEIVED_TYPE = "lead_received";
 const CONTACT_ENQUIRY_RECEIVED_TYPE = "contact_enquiry_received";
 
+const PROPERTY_REQUIREMENTS_PATH = "/backend/property-requirements";
+const REQUIREMENT_RECEIVED_TYPE = "requirement_received";
+
 function getAdminNotificationHref(notification: UserNotification) {
+  if (notification.type === REQUIREMENT_RECEIVED_TYPE) return PROPERTY_REQUIREMENTS_PATH;
   if (notification.type === LEAD_RECEIVED_TYPE) return getLeadsHref(notification.leadId);
   if (notification.type === CONTACT_ENQUIRY_RECEIVED_TYPE) return getContactEnquiriesHref(notification.contactEnquiryId);
   if (notification.type === SUBSCRIPTION_PURCHASED_TYPE) return TRANSACTIONS_PATH;

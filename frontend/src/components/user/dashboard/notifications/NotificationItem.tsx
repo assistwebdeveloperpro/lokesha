@@ -33,6 +33,7 @@ const TYPE_IMAGES: Record<string, string> = {
   subscription_ending_soon: `${IMAGE_DIR}/alert.svg`,
   subscription_ended: `${IMAGE_DIR}/alert.svg`,
   contact_enquiry_received: `${IMAGE_DIR}/enquiry.svg`,
+  requirement_received: `${IMAGE_DIR}/enquiry.svg`,
 };
 
 export default function NotificationItem({

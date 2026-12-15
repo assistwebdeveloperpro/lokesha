@@ -27,7 +27,7 @@ export const COMPANY_LINKS: FooterLink[] = [
 export const EXPLORE_LINKS: FooterLink[] = [
   { label: "Sitemap", href: "#" },
   { label: "Blogs", href: "#" },
-  { label: "Share requirement", href: "#" },
+  { label: "Share requirement", href: "/requirement" },
   { label: "Give us your feedback", href: "#" },
 ];
 

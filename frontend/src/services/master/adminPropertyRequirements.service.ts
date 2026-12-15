@@ -9,6 +9,14 @@ export type AdminPropertyRequirement = {
   subTypes: string[];
   localities: string[];
   city: string;
+  budgetMin: number | null;
+  budgetMax: number | null;
+  constructionStatus: string | null;
+  areaMin: number | null;
+  areaMax: number | null;
+  bedrooms: number | null;
+  submittedAs: string | null;
+  whatsappUpdates: boolean;
   createdAt: string;
 };
 
@@ -19,6 +27,7 @@ export type AdminPropertyRequirementsQuery = {
   listingType?: string;
   propertyType?: string;
   subType?: string;
+  constructionStatus?: string;
   city?: string;
   locality?: string;
   dateFrom?: string;

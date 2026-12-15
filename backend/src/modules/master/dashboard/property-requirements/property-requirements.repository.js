@@ -15,10 +15,14 @@ function applySearch(query, search) {
   });
 }
 
-function applyFilters(query, { search, listingType, propertyType, subType, city, locality, dateFrom, dateTo }) {
+function applyFilters(
+  query,
+  { search, listingType, propertyType, subType, constructionStatus, city, locality, dateFrom, dateTo },
+) {
   if (listingType) query.where("r.listing_type", listingType);
   if (propertyType) query.where("r.property_type", propertyType);
   if (subType) query.whereRaw("? = any(r.sub_types)", [subType]);
+  if (constructionStatus) query.where("r.construction_status", constructionStatus);
   if (city) query.where("r.city", "ilike", `%${escapeIlikePattern(city)}%`);
   if (locality) {
     query.whereRaw("array_to_string(r.localities, ', ') ilike ?", [`%${escapeIlikePattern(locality)}%`]);
@@ -51,6 +55,14 @@ async function findRequirements(filters) {
       "r.localities",
       "r.city",
       "r.requirement",
+      "r.budget_min",
+      "r.budget_max",
+      "r.construction_status",
+      "r.area_min",
+      "r.area_max",
+      "r.bedrooms",
+      "r.submitted_as",
+      "r.whatsapp_updates",
       "r.created_at",
       "u.name as user_name",
       "u.email as user_email",

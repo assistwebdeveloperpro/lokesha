@@ -11,7 +11,13 @@ import {
   LISTING_TYPE_LABEL,
   LISTING_TYPE_STYLE,
 } from "@/components/master/leads/leadsShared";
+import { formatPriceAmount } from "@/components/user/dashboard/manage-properties/managePropertiesShared";
 import {
+  formatAreaValue,
+  formatBedrooms,
+  formatRange,
+  getConstructionStatusLabel,
+  getSubmittedAsLabel,
   getPropertyTypeLabel,
   getSubTypeLabel,
   REQUIREMENT_COLUMNS,
@@ -43,6 +49,48 @@ function SubTypeChips({ subTypes }: { subTypes: string[] }) {
   );
 }
 
+function BudgetAndArea({ requirement }: RequirementItemProps) {
+  const budget = formatRange(requirement.budgetMin, requirement.budgetMax, formatPriceAmount);
+  const area = formatRange(requirement.areaMin, requirement.areaMax, formatAreaValue);
+  if (!budget && !area) return <span className="text-sm text-slate-400">-</span>;
+
+  return (
+    <div className="min-w-0 space-y-1">
+      {budget ? <p className="text-sm font-semibold text-slate-900">{budget}</p> : null}
+      {area ? <p className="text-xs font-medium text-slate-600">{area}</p> : null}
+    </div>
+  );
+}
+
+function EmptyValue() {
+  return <span className="text-sm text-slate-400">-</span>;
+}
+
+function ConstructionStatusChip({ children }: { children: ReactNode }) {
+  return (
+    <span className="inline-flex w-fit items-center rounded-md bg-amber-50 px-2 py-0.5 text-xs font-semibold text-amber-700 ring-1 ring-amber-200">
+      {children}
+    </span>
+  );
+}
+
+function Preferences({ requirement }: RequirementItemProps) {
+  if (!requirement.submittedAs && !requirement.whatsappUpdates) return null;
+
+  return (
+    <div className="flex flex-wrap items-center gap-1.5">
+      {requirement.submittedAs ? (
+        <span className={chipClassName}>Submitted as: {getSubmittedAsLabel(requirement.submittedAs)}</span>
+      ) : null}
+      {requirement.whatsappUpdates ? (
+        <span className="inline-flex w-fit items-center rounded-md bg-emerald-50 px-2 py-0.5 text-[11px] font-semibold text-emerald-700 ring-1 ring-emerald-200">
+          WhatsApp updates
+        </span>
+      ) : null}
+    </div>
+  );
+}
+
 function UserDetails({ user }: { user: AdminPropertyRequirement["user"] }) {
   return (
     <div className="flex min-w-0 items-start gap-3">
@@ -52,7 +100,7 @@ function UserDetails({ user }: { user: AdminPropertyRequirement["user"] }) {
       >
         {getInitials(user.name)}
       </span>
-      <div className="min-w-0 space-y-1.5">
+      <div className="min-w-0 space-y-2">
         <p className="truncate text-sm font-bold text-slate-900">{user.name}</p>
         <p className="flex items-center gap-2 text-xs font-medium text-slate-600">
           <span className={iconBubbleClassName("bg-emerald-50 text-emerald-600")}>
@@ -73,30 +121,15 @@ function UserDetails({ user }: { user: AdminPropertyRequirement["user"] }) {
   );
 }
 
-function Location({ localities, city }: Pick<AdminPropertyRequirement, "localities" | "city">) {
-  const text = [localities.join(", "), city].filter(Boolean).join(", ");
-
-  return (
-    <p className="flex items-start gap-2 text-xs font-medium text-slate-600">
-      <span className={`${iconBubbleClassName("bg-rose-50 text-rose-500")} mt-0.5`}>
-        <MapPin className="h-3 w-3" aria-hidden />
-      </span>
-      <span className="min-w-0 wrap-break-word" title={text}>
-        {text}
-      </span>
-    </p>
-  );
-}
-
 function RequirementRow({ requirement }: RequirementItemProps) {
   return (
     <li
-      className={`border-b border-slate-100 px-5 py-4 transition last:border-b-0 hover:bg-slate-50 ${REQUIREMENT_GRID_CLASS}`}
+      className={`border-b border-slate-100 px-6 py-5 transition last:border-b-0 even:bg-slate-50/50 hover:bg-sky-50/40 ${REQUIREMENT_GRID_CLASS}`}
     >
       <UserDetails user={requirement.user} />
 
       <p
-        className="line-clamp-4 min-w-0 whitespace-pre-line wrap-break-word text-sm text-slate-700"
+        className="line-clamp-4 min-w-0 whitespace-pre-line wrap-break-word text-sm leading-relaxed text-slate-700"
         title={requirement.requirement}
       >
         {requirement.requirement}
@@ -106,18 +139,64 @@ function RequirementRow({ requirement }: RequirementItemProps) {
         <ListingTypeChip listingType={requirement.listingType} />
       </div>
 
-      <div className="min-w-0 space-y-1.5">
-        <p className="text-sm font-semibold text-slate-900">{getPropertyTypeLabel(requirement.propertyType)}</p>
-        <SubTypeChips subTypes={requirement.subTypes} />
+      <p className="min-w-0 text-sm font-semibold text-slate-900">{getPropertyTypeLabel(requirement.propertyType)}</p>
+
+      <div className="min-w-0">
+        {requirement.subTypes.length > 0 ? (
+          <div className="flex flex-wrap gap-2">
+            {requirement.subTypes.map((subType) => (
+              <span key={subType} className={chipClassName}>
+                {getSubTypeLabel(subType)}
+              </span>
+            ))}
+          </div>
+        ) : (
+          <EmptyValue />
+        )}
       </div>
 
       <div className="min-w-0">
-        <Location localities={requirement.localities} city={requirement.city} />
+        <span className="text-sm font-medium text-slate-800">
+          {requirement.bedrooms !== null ? formatBedrooms(requirement.bedrooms) : <EmptyValue />}
+        </span>
+      </div>
+
+      <div className="min-w-0">
+        {requirement.constructionStatus ? (
+          <ConstructionStatusChip>{getConstructionStatusLabel(requirement.constructionStatus)}</ConstructionStatusChip>
+        ) : (
+          <EmptyValue />
+        )}
+      </div>
+
+      <p className="min-w-0 text-sm font-semibold text-slate-900">
+        {formatRange(requirement.budgetMin, requirement.budgetMax, formatPriceAmount) ?? <EmptyValue />}
+      </p>
+
+      <p className="min-w-0 text-sm font-medium text-slate-800">
+        {formatRange(requirement.areaMin, requirement.areaMax, formatAreaValue) ?? <EmptyValue />}
+      </p>
+
+      <p
+        className="line-clamp-3 min-w-0 wrap-break-word text-sm font-medium leading-relaxed text-slate-800"
+        title={requirement.localities.join(", ")}
+      >
+        {requirement.localities.length > 0 ? requirement.localities.join(", ") : <EmptyValue />}
+      </p>
+
+      <p className="min-w-0 wrap-break-word text-sm font-medium text-slate-800">{requirement.city || <EmptyValue />}</p>
+
+      <div className="min-w-0">
+        {requirement.submittedAs ? (
+          <span className="text-sm font-medium text-slate-800">{getSubmittedAsLabel(requirement.submittedAs)}</span>
+        ) : (
+          <EmptyValue />
+        )}
       </div>
 
       <div className="min-w-0">
         <p className="text-sm font-medium text-slate-800">{formatRelativeTime(requirement.createdAt)}</p>
-        <p className="mt-0.5 text-xs text-slate-500">{formatAbsoluteTime(requirement.createdAt)}</p>
+        <p className="mt-1 text-xs text-slate-500">{formatAbsoluteTime(requirement.createdAt)}</p>
       </div>
     </li>
   );
@@ -181,6 +260,18 @@ function RequirementCard({ requirement }: RequirementItemProps) {
             <SubTypeChips subTypes={requirement.subTypes} />
           </CardTile>
         ) : null}
+        <CardTile title="Budget & Area" className="col-span-2">
+          <BudgetAndArea requirement={requirement} />
+        </CardTile>
+        {requirement.constructionStatus ? (
+          <CardTile title="Construction Status">{getConstructionStatusLabel(requirement.constructionStatus)}</CardTile>
+        ) : null}
+        {requirement.bedrooms !== null ? <CardTile title="Bedrooms">{formatBedrooms(requirement.bedrooms)}</CardTile> : null}
+        {requirement.submittedAs || requirement.whatsappUpdates ? (
+          <CardTile title="Preferences" className="col-span-2">
+            <Preferences requirement={requirement} />
+          </CardTile>
+        ) : null}
         <CardTile title="Locality" icon={<MapPin className={tileIconClassName} aria-hidden />}>
           <span className="wrap-break-word">{requirement.localities.join(", ")}</span>
         </CardTile>
@@ -202,7 +293,7 @@ export default function PropertyRequirementsTable({ requirements }: PropertyRequ
       <div className="hidden overflow-x-auto rounded-2xl border border-slate-200/90 scrollbar-hidden bg-white shadow-sm lg:block">
         <div className={REQUIREMENT_TABLE_MIN_WIDTH_CLASS}>
           <div
-            className={`border-b border-slate-200 bg-slate-50 px-5 py-3.5 text-sm font-bold text-slate-600 ${REQUIREMENT_GRID_CLASS}`}
+            className={`border-b border-slate-200 bg-slate-50 px-6 py-2.5 text-sm font-bold tracking-wide text-slate-600 ${REQUIREMENT_GRID_CLASS}`}
             aria-hidden
           >
             {REQUIREMENT_COLUMNS.map((column) => (

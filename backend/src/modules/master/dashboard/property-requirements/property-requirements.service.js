@@ -1,6 +1,9 @@
 const repository = require("./property-requirements.repository");
 
-const toRequirement = (row) => ({
+// Postgres returns bigint as a string
+const toNumberOrNull = (value) => (value === null ? null : Number(value));
+
+const toRequirement =(row) => ({
   id: row.id,
   user: { name: row.user_name, email: row.user_email, mobile: row.user_mobile },
   requirement: row.requirement,
@@ -9,6 +12,14 @@ const toRequirement = (row) => ({
   subTypes: row.sub_types,
   localities: row.localities,
   city: row.city,
+  budgetMin: toNumberOrNull(row.budget_min),
+  budgetMax: toNumberOrNull(row.budget_max),
+  constructionStatus: row.construction_status,
+  areaMin: row.area_min,
+  areaMax: row.area_max,
+  bedrooms: row.bedrooms,
+  submittedAs: row.submitted_as,
+  whatsappUpdates: row.whatsapp_updates,
   createdAt: row.created_at,
 });
 

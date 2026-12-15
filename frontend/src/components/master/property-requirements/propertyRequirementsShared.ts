@@ -1,5 +1,6 @@
 import type { DropdownOption } from "@/components/shared/CustomDropdown";
 import {
+  CONSTRUCTION_STATUS_OPTIONS,
   PROPERTY_TYPES,
   SUB_TYPES_BY_PROPERTY_TYPE,
   type PropertySubTypeOption,
@@ -15,6 +16,7 @@ export type PropertyRequirementFilters = {
   listingType: string;
   propertyType: string;
   subType: string;
+  constructionStatus: string;
   city: string;
   locality: string;
   dateFrom: string;
@@ -26,6 +28,7 @@ export const DEFAULT_REQUIREMENT_FILTERS: PropertyRequirementFilters = {
   listingType: "all",
   propertyType: "all",
   subType: "all",
+  constructionStatus: "all",
   city: "",
   locality: "",
   dateFrom: "",
@@ -61,18 +64,54 @@ const PROPERTY_TYPE_LABEL = new Map<string, string>(PROPERTY_TYPES.map(({ id, la
 
 export const getPropertyTypeLabel = (id: string): string => PROPERTY_TYPE_LABEL.get(id) ?? humanize(id);
 
+const CONSTRUCTION_STATUS_LABEL = new Map<string, string>(CONSTRUCTION_STATUS_OPTIONS.map(({ id, label }) => [id, label]));
+
+export const REQUIREMENT_CONSTRUCTION_STATUS_OPTIONS: DropdownOption[] = [
+  ALL_OPTION,
+  ...CONSTRUCTION_STATUS_OPTIONS.map(({ id, label }) => ({ value: id, label })),
+];
+
+export const getConstructionStatusLabel =(id: string): string => CONSTRUCTION_STATUS_LABEL.get(id) ?? humanize(id);
+
+// Shows "min - max", or a single side as "From" / "Up to", and null when neither is set
+export function formatRange(min: number | null, max: number | null, format: (value: number) => string): string | null {
+  if (min !== null && max !== null) return min === max ? format(min) : `${format(min)} - ${format(max)}`;
+  if (min !== null) return `From ${format(min)}`;
+  if (max !== null) return `Up to ${format(max)}`;
+  return null;
+}
+
+const SUBMITTED_AS_LABEL: Record<string, string> = {
+  buyer_owner_tenant: "Buyer / Owner / Tenant",
+  agent: "Agent",
+  builder: "Builder",
+};
+
+export const getSubmittedAsLabel = (id: string): string => SUBMITTED_AS_LABEL[id] ?? humanize(id);
+
+export const formatBedrooms = (count: number): string => `${count} BHK`;
+
+export const formatAreaValue = (value: number): string => `${value.toLocaleString("en-IN")} sq.ft.`;
+
 export const REQUIREMENT_COLUMNS = [
   "User Details",
   "Requirement",
   "Listing Type",
   "Property Type",
-  "Locality & City",
+  "Sub Type",
+  "Bedrooms",
+  "Construc. Status",
+  "Budget",
+  "Area",
+  "Locality",
+  "City",
+  "Submitted As",
   "Date",
 ] as const;
 
-// Shared by header, rows and skeleton so the columns always line up
+// One field per column with fixed widths, shared by header, rows and skeleton so they line up
 export const REQUIREMENT_GRID_CLASS =
-  "grid grid-cols-[minmax(0,1.4fr)_minmax(0,2fr)_minmax(0,0.8fr)_minmax(0,1.2fr)_minmax(0,1.2fr)_minmax(0,0.9fr)] items-center gap-3";
+  "grid grid-cols-[260px_280px_100px_130px_180px_90px_150px_170px_150px_180px_120px_170px_140px] items-start gap-x-8";
 
-// Keeps the desktop column widths, narrower screens switch to cards instead
-export const REQUIREMENT_TABLE_MIN_WIDTH_CLASS = "min-w-[1050px]";
+// Total of the fixed columns, gaps and padding; the table scrolls horizontally past the screen width
+export const REQUIREMENT_TABLE_MIN_WIDTH_CLASS = "min-w-[2560px]";

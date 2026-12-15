@@ -25,7 +25,7 @@ function UserSkeleton() {
 
 function SkeletonRow() {
   return (
-    <li className={`border-b border-slate-100 px-5 py-4 last:border-b-0 ${REQUIREMENT_GRID_CLASS}`}>
+    <li className={`border-b border-slate-100 px-6 py-5 last:border-b-0 ${REQUIREMENT_GRID_CLASS}`}>
       <UserSkeleton />
       <div className="space-y-2">
         <div className={`${bar} h-3 w-full`} />
@@ -33,14 +33,15 @@ function SkeletonRow() {
         <div className={`${bar} h-3 w-2/3`} />
       </div>
       <div className={`${bar} h-5 w-14 rounded-md`} />
-      <div className="space-y-2">
-        <div className={`${bar} h-4 w-20`} />
-        <div className={`${bar} h-5 w-24 rounded-md`} />
-      </div>
-      <div className="flex items-center gap-2">
-        <span className={`${bar} h-5 w-5 shrink-0 rounded-full`} />
-        <div className={`${bar} h-3 w-2/3`} />
-      </div>
+      <div className={`${bar} h-4 w-20`} />
+      <div className={`${bar} h-5 w-24 rounded-md`} />
+      <div className={`${bar} h-4 w-12`} />
+      <div className={`${bar} h-4 w-24`} />
+      <div className={`${bar} h-4 w-28`} />
+      <div className={`${bar} h-4 w-24`} />
+      <div className={`${bar} h-4 w-28`} />
+      <div className={`${bar} h-4 w-16`} />
+      <div className={`${bar} h-5 w-28 rounded-md`} />
       <div className="space-y-2">
         <div className={`${bar} h-4 w-16`} />
         <div className={`${bar} h-3 w-24`} />
@@ -60,7 +61,7 @@ function SkeletonCard() {
         </div>
       </div>
       <div className="grid grid-cols-2 gap-2">
-        {[false, false, true, true, false, false, false, false].map((isWide, index) => (
+        {[false, false, true, true, true, false, false, false, false].map((isWide, index) => (
           <div
             key={index}
             className={`space-y-2 rounded-xl bg-slate-50 p-2.5 ring-1 ring-slate-200/70 ${isWide ? "col-span-2" : ""}`}
@@ -80,7 +81,7 @@ export default function PropertyRequirementsTableSkeleton() {
       <div className="hidden overflow-x-auto rounded-2xl border border-slate-200/90 scrollbar-hidden bg-white shadow-sm lg:block">
         <div className={REQUIREMENT_TABLE_MIN_WIDTH_CLASS}>
           <div
-            className={`border-b border-slate-200 bg-slate-50 px-5 py-3.5 text-sm font-bold text-slate-500 ${REQUIREMENT_GRID_CLASS}`}
+            className={`border-b border-slate-200 bg-slate-50 px-6 py-2.5 text-xs font-bold tracking-wide text-slate-600 ${REQUIREMENT_GRID_CLASS}`}
             aria-hidden
           >
             {REQUIREMENT_COLUMNS.map((column) => (

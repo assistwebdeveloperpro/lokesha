@@ -133,7 +133,7 @@ function nextTransaction(
   return allowed.includes(current) ? current : allowed[0];
 }
 
-function RequirementLocalityField({
+export function RequirementLocalityField({
   city,
   localities,
   hasError,
@@ -265,7 +265,7 @@ function RequirementLocalityField({
   );
 }
 
-function RequirementSubtypeField({
+export function RequirementSubtypeField({
   options,
   selected,
   onChange,

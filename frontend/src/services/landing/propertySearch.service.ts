@@ -114,6 +114,14 @@ export type PropertyRequirementPayload = {
   city: string;
   localities: string[];
   subTypes: string[];
+  budgetMin?: number | null;
+  budgetMax?: number | null;
+  constructionStatus?: string | null;
+  areaMin?: number | null;
+  areaMax?: number | null;
+  bedrooms?: number | null;
+  submittedAs?: "buyer_owner_tenant" | "agent" | "builder" | null;
+  whatsappUpdates?: boolean;
   requirement: string;
 };
 

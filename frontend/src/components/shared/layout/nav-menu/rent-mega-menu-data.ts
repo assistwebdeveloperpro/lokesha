@@ -129,7 +129,7 @@ export function buildRentMegaMenuColumns(city: string): MegaMenuColumn[] {
           label: `Localities in ${city}`,
           href: buildTopLocalitiesHref(city, { category: "all", listingType: "rent-lease" }),
         },
-        { label: "Share your requirement", href: "#" },
+        { label: "Share your requirement", href: "/requirement" },
       ],
     },
   ];

@@ -1,6 +1,6 @@
 "use client";
 
-import { Filter, Search, X } from "lucide-react";
+import { Search, X } from "lucide-react";
 import { useEffect, useMemo, useState, type CSSProperties } from "react";
 import CustomDropdown, { type DropdownOption } from "@/components/shared/CustomDropdown";
 import { LEAD_LISTING_TYPE_OPTIONS } from "@/components/master/leads/leadsShared";
@@ -8,6 +8,7 @@ import { getDropdownFilterStyle } from "@/components/shared/ui/filterWidth";
 import {
   DEFAULT_REQUIREMENT_FILTERS,
   getSubTypeOptions,
+  REQUIREMENT_CONSTRUCTION_STATUS_OPTIONS,
   REQUIREMENT_PROPERTY_TYPE_OPTIONS,
   REQUIREMENT_SEARCH_MIN_CHARS,
   type PropertyRequirementFilters,
@@ -66,7 +67,7 @@ export default function PropertyRequirementsFilterBar({ applied, onApply }: Prop
   };
 
   const renderDropdown = (
-    key: "listingType" | "propertyType" | "subType",
+    key: "listingType" | "propertyType" | "subType" | "constructionStatus",
     label: string,
     options: DropdownOption[],
     onChange: (value: string) => void,
@@ -91,16 +92,6 @@ export default function PropertyRequirementsFilterBar({ applied, onApply }: Prop
 
   return (
     <div className="mt-4 overflow-hidden rounded-2xl border border-slate-200/80 bg-linear-to-br from-white via-slate-50/80 to-sky-50/40 p-3 sm:mt-6 sm:p-5 shadow-[0_1px_3px_rgba(15,23,42,.06),0_8px_24px_rgba(15,23,42,.04)]">
-      <div className="mb-4 flex items-center gap-2.5">
-        <span className="bg-linear-to-r-navy-blue flex h-9 w-9 shrink-0 items-center justify-center rounded-xl text-white shadow-md">
-          <Filter className="h-4 w-4" aria-hidden />
-        </span>
-        <div>
-          <h2 className="font-display text-base font-bold text-slate-900 sm:text-lg">Filters</h2>
-          <p className="text-xs text-slate-500 sm:text-sm">Narrow requirements by user, property, location, or date</p>
-        </div>
-      </div>
-
       <div className="flex flex-wrap items-start gap-3 sm:gap-4">
         <div className="min-w-0 w-full sm:min-w-72 sm:flex-1">
           <label htmlFor="requirements-filter-search" className={labelClassName}>
@@ -135,6 +126,9 @@ export default function PropertyRequirementsFilterBar({ applied, onApply }: Prop
           onApply({ ...applied, propertyType: next, subType: "all" }),
         )}
         {renderDropdown("subType", "Sub type", subTypeOptions, (next) => onApply({ ...applied, subType: next }))}
+        {renderDropdown("constructionStatus", "Construction status", REQUIREMENT_CONSTRUCTION_STATUS_OPTIONS, (next) =>
+          onApply({ ...applied, constructionStatus: next }),
+        )}
       </div>
 
       <div className="mt-4 grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-4">
