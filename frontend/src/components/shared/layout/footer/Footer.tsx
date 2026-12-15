@@ -95,7 +95,7 @@ export default function Footer() {
   ];
 
   return (
-    <footer className="relative mt-auto shrink-0 overflow-hidden rounded-t-4xl bg-navy-blue font-sans text-slate-300">
+    <footer className="relative mt-auto shrink-0 overflow-hidden bg-navy-blue font-sans text-slate-300">
       <div
         className="absolute inset-x-0 top-0 h-px bg-linear-to-r from-transparent via-sky-400/70 to-transparent"
         aria-hidden
