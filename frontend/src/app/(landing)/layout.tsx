@@ -6,9 +6,9 @@ export default function LandingLayout({
   children: React.ReactNode;
 }>) {
   return (
-    <>
-      {children}
+    <div className="flex min-h-dvh w-full flex-1 flex-col">
+      <div className="flex flex-1 flex-col">{children}</div>
       <Footer />
-    </>
+    </div>
   );
 }

@@ -15,9 +15,9 @@ export const metadata: Metadata = buildPageMetadata({
 
 export default function PostPropertyPage() {
   return (
-    <div className="post-property-page-bg w-full font-sans">
+    <div className="post-property-page-bg flex w-full flex-1 flex-col font-sans">
       <Header />
-      <main className="mx-auto w-full max-w-360 px-3 py-6 sm:px-6 lg:px-8">
+      <main className="mx-auto w-full max-w-360 flex-1 px-3 py-6 sm:px-6 lg:px-8">
         <RequireAuth>
           <Suspense>
             <PostPropertyContent />
