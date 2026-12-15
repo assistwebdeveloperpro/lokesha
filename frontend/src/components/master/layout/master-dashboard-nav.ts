@@ -7,6 +7,7 @@ import {
   LayoutTemplate,
   MessageSquareText,
   Package,
+  Star,
   Users,
 } from "lucide-react";
 
@@ -41,6 +42,7 @@ export const masterDashboardNavItems: MasterDashboardNavItem[] = [
   { label: "Brochure Downloads", href: "/backend/brochure-downloads", icon: FileDown },
   { label: "Property Requirements", href: "/backend/property-requirements", icon: ClipboardList },
   { label: "Contact Page Enquiries", href: "/backend/contact-enquiries", icon: MessageSquareText },
+  { label: "Customer Reviews", href: "/backend/customer-reviews", icon: Star },
   {
     label: "Homepage Management",
     href: "/backend/landing-page-sections/limelight-projects",

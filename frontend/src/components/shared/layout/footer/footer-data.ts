@@ -28,7 +28,7 @@ export const EXPLORE_LINKS: FooterLink[] = [
   { label: "Sitemap", href: "#" },
   { label: "Blogs", href: "#" },
   { label: "Share requirement", href: "/requirement" },
-  { label: "Give us your feedback", href: "#" },
+  { label: "Give us your review", href: "/review" },
 ];
 
 export type SocialLink = {

@@ -32,7 +32,7 @@ function FooterColumn({ title, children }: { title: string; children: ReactNode 
 
 function FooterLinkList({ links }: { links: FooterLink[] }) {
   return (
-    <ul className="space-y-3">
+    <ul className="space-y-1">
       {links.map((link) => (
         <li key={link.label}>
           <Link href={link.href} className={linkClass}>
