@@ -19,7 +19,6 @@ import { useToast } from "@/components/shared/ui/ToastProvider";
 const OTP_LENGTH = 4;
 
 type AdminVerifyFormProps = {
-  mobile: string;
   email: string;
   resendSeconds: number;
   onBack: () => void;
@@ -33,7 +32,6 @@ function formatTimer(seconds: number) {
 }
 
 export default function AdminVerifyForm({
-  mobile,
   email,
   resendSeconds,
   onBack,
@@ -108,7 +106,7 @@ export default function AdminVerifyForm({
     setIsSubmitting(true);
     try {
       const { token } = await adminVerifyOtp({
-        mobile_number: mobile.replace(/\D/g, ""),
+        email,
         otp: otp.join(""),
       });
       setAdminSession(token);
@@ -145,7 +143,7 @@ export default function AdminVerifyForm({
         description={
           <>
             Enter the 4-digit code sent to{" "}
-            <span className="font-semibold text-slate-800">{email || "your registered email"}</span>.
+            <span className="font-semibold text-slate-800">{email}</span>.
           </>
         }
       />

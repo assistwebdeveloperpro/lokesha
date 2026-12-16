@@ -160,6 +160,7 @@ export default function Footer() {
                   <li key={social.label}>
                     <Link
                       href={social.href}
+                      {...(social.href.startsWith("http") && { target: "_blank", rel: "noopener noreferrer" })}
                       aria-label={social.label}
                       className="flex h-9 w-9 items-center justify-center rounded-full bg-white/5 text-slate-300 ring-1 ring-white/10 transition hover:-translate-y-0.5 hover:bg-sky-400 hover:text-navy-blue hover:ring-sky-300"
                     >

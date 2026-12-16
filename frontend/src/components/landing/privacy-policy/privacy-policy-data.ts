@@ -47,7 +47,7 @@ export const PRIVACY_SECTIONS: PolicySection[] = [
     blocks: [
       {
         type: "paragraph",
-        text: 'Lokesha is owned and operated by Magesture Technologies LLP, a limited liability partnership registered in India. This policy applies to the Lokesha website (Lokesha.com) and the Lokesha app for Android and iOS (together, the "Platform").',
+        text: 'Lokesha is owned and operated by Lokesha Realty, a limited liability partnership registered in India. This policy applies to the Lokesha website (Lokesha.com) and the Lokesha app for Android and iOS (together, the "Platform").',
       },
       {
         type: "callout",

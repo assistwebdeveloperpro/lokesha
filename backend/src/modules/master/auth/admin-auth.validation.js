@@ -1,18 +1,21 @@
 const Joi = require("joi");
 
-const mobileNumber = Joi.string()
-  .pattern(/^[0-9]{10,15}$/)
+const email = Joi.string()
+  .trim()
+  .lowercase()
+  .email({ tlds: { allow: false } })
+  .max(255)
   .required()
   .messages({
-    "string.pattern.base": "mobile_number must contain at least 10 digits",
+    "string.email": "email must be a valid email address",
   });
 
 const adminLoginSchema = Joi.object({
-  mobile_number: mobileNumber,
+  email,
 });
 
 const adminVerifyOtpSchema = Joi.object({
-  mobile_number: mobileNumber,
+  email,
   otp: Joi.string()
     .pattern(/^[0-9]{4}$/)
     .required()

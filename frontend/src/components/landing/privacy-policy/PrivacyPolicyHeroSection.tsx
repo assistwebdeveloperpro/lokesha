@@ -19,8 +19,8 @@ const TRUST_POINTS = [
 ];
 
 const AT_A_GLANCE: { label: string; value: string; icon: LucideIcon }[] = [
-  { label: "Operated by", value: "Magesture Technologies LLP", icon: Building2 },
-  { label: "Applies to", value: "Lokesha.com website", icon: Globe },
+  { label: "Operated by", value: "Lokesha Realty", icon: Building2 },
+  { label: "Applies to", value: "Lokesha.com", icon: Globe },
   { label: "Last updated", value: PRIVACY_LAST_UPDATED, icon: CalendarDays },
   { label: "Privacy queries", value: PRIVACY_CONTACT_EMAIL, icon: Mail },
 ];

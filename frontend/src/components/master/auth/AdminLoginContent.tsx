@@ -14,18 +14,19 @@ import { getAdminToken } from "@/services/adminSession";
 import { MASTER_DEFAULT_ROUTE } from "@/components/master/layout/master-dashboard-nav";
 import { useToast } from "@/components/shared/ui/ToastProvider";
 
+const EMAIL_PATTERN = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+
 export default function AdminLoginContent() {
   const router = useRouter();
   const { showToast } = useToast();
   const mathCaptchaRef = useRef<MathCaptchaHandle>(null);
   const [step, setStep] = useState<"login" | "verify">("login");
-  const [mobile, setMobile] = useState("");
+  const [email, setEmail] = useState("");
   const [mathAnswer, setMathAnswer] = useState("");
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [otpExpiresIn, setOtpExpiresIn] = useState(300);
-  const [maskedEmail, setMaskedEmail] = useState("");
   const [errors, setErrors] = useState<{
-    mobile?: string;
+    email?: string;
     mathAnswer?: string;
   }>({});
 
@@ -35,10 +36,11 @@ export default function AdminLoginContent() {
     }
   }, [router]);
 
-  const requestOtp = async (mobileDigits: string) => {
-    const response = await adminLogin({ mobile_number: mobileDigits });
+  const normalizedEmail = email.trim().toLowerCase();
+
+  const requestOtp = async (emailAddress: string) => {
+    const response = await adminLogin({ email: emailAddress });
     setOtpExpiresIn(response.otp_expires_in);
-    setMaskedEmail(response.email ?? "");
     showToast(response.message);
     return response.otp_expires_in;
   };
@@ -47,12 +49,10 @@ export default function AdminLoginContent() {
     e.preventDefault();
 
     const nextErrors: typeof errors = {};
-    const mobileDigits = mobile.replace(/\D/g, "");
-    if (!mobile.trim()) {
-      nextErrors.mobile = "Please enter your mobile number.";
-    } else if (mobileDigits.length < 10) {
-      nextErrors.mobile =
-        "Mobile number should be of min. 10 digits. Please re-enter.";
+    if (!normalizedEmail) {
+      nextErrors.email = "Please enter your email id.";
+    } else if (!EMAIL_PATTERN.test(normalizedEmail)) {
+      nextErrors.email = "Please enter a valid email id.";
     }
     if (!mathAnswer.trim()) {
       nextErrors.mathAnswer = "Please enter the answer.";
@@ -69,7 +69,7 @@ export default function AdminLoginContent() {
 
     setIsSubmitting(true);
     try {
-      await requestOtp(mobileDigits);
+      await requestOtp(normalizedEmail);
       setStep("verify");
     } catch (error) {
       showToast(
@@ -89,23 +89,23 @@ export default function AdminLoginContent() {
             <>
               <AuthFormHeading
                 title="login"
-                description="Enter your registered admin mobile number to continue securely."
+                description="Enter your registered admin email to continue securely."
               />
 
               <form className="mt-5 space-y-4 sm:mt-6 sm:space-y-5" onSubmit={handleLoginNext}>
                 <FloatingInput
-                  id="admin-mobile"
-                  label="Enter Mobile No."
-                  type="tel"
+                  id="admin-email"
+                  label="Email Address"
+                  type="email"
                   variant="underline"
-                  value={mobile}
+                  value={email}
                   onChange={(value) => {
-                    setMobile(value);
-                    if (errors.mobile) {
-                      setErrors((prev) => ({ ...prev, mobile: undefined }));
+                    setEmail(value);
+                    if (errors.email) {
+                      setErrors((prev) => ({ ...prev, email: undefined }));
                     }
                   }}
-                  error={errors.mobile}
+                  error={errors.email}
                 />
 
                 <MathCaptcha
@@ -147,11 +147,10 @@ export default function AdminLoginContent() {
             </>
           ) : (
             <AdminVerifyForm
-              mobile={mobile}
-              email={maskedEmail}
+              email={normalizedEmail}
               resendSeconds={otpExpiresIn}
               onBack={() => setStep("login")}
-              onResend={() => requestOtp(mobile.replace(/\D/g, ""))}
+              onResend={() => requestOtp(normalizedEmail)}
             />
           )}
         </div>

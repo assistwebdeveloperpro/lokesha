@@ -47,7 +47,7 @@ async function buildPagesXml() {
   return buildUrlSetXml(entries);
 }
 
-// City hubs per category, then one search page per locality
+
 async function buildLocationsXml() {
   const [cityRows, localityRows] = await Promise.all([
     fetchSitemapCities(),

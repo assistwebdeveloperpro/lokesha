@@ -278,7 +278,6 @@ body:has(.post-property-page-bg) {
   box-shadow: 0 10px 25px rgba(15, 23, 42, 0.2);
   pointer-events: auto;
   cursor: pointer;
-  animation: app-toast-in 0.4s ease;
 }
 
 .app-toast--success {
@@ -378,15 +377,6 @@ body:has(.post-property-page-bg) {
   width: 14px;
   height: 16px;
   fill: currentColor;
-}
-
-@keyframes app-toast-in {
-  from {
-    transform: translate3d(110%, 0, 0);
-  }
-  to {
-    transform: translate3d(0, 0, 0);
-  }
 }
 
 @keyframes new-projects-badge-zoom {

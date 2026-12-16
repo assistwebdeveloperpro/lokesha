@@ -34,6 +34,11 @@ export const SITEMAP_PAGE_GROUPS: SitemapPageGroup[] = [
     pages: [
       { label: "Help Centre", href: "/help", description: "Answers to common questions" },
       { label: "Privacy Policy", href: "/privacy-policy", description: "How we handle your data" },
+      {
+        label: "Terms & Conditions",
+        href: "/terms-and-conditions",
+        description: "Rules for using Lokesha Realty",
+      },
       { label: "Sitemap", href: "/sitemap", description: "Every section of Lokesha in one place" },
     ],
   },

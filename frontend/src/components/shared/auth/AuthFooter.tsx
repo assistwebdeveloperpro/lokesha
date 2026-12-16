@@ -3,8 +3,8 @@ import Link from "next/link";
 const footerLinks = [
   { label: "Sitemap", href: "/sitemap" },
   { label: "About Us", href: "/about-us" },
-  { label: "Terms & Conditions", href: "#" },
-  { label: "Privacy", href: "#" },
+  { label: "Terms & Conditions", href: "/terms-and-conditions" },
+  { label: "Privacy", href: "/privacy-policy" },
 ];
 
 export default function AuthFooter() {

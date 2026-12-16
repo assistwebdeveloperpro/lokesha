@@ -39,7 +39,6 @@ export const metadata: Metadata = {
   title: HOME_TITLE,
   description: SITE_DESCRIPTION,
   applicationName: SITE_NAME,
-  // Local hosts must never be indexed
   robots: IS_PRODUCTION
     ? { index: true, follow: true }
     : { index: false, follow: false },

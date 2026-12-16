@@ -8,24 +8,18 @@ const {
 const { signToken } = require("../../../utils/jwt");
 const { AppError } = require("../../user/auth/auth.service");
 
-const NOT_REGISTERED_MESSAGE = "This mobile number is not registered with an admin account. Please check your number and try again.";
+const NOT_REGISTERED_MESSAGE = "This email id is not registered with an admin account. Please check your email id and try again.";
 
-const NO_EMAIL_MESSAGE = "No email address is registered with this admin account. Please contact support.";
-
-async function login({ mobile_number }) {
-  const admin = await repository.findAdminByMobile(mobile_number);
+async function login({ email }) {
+  const admin = await repository.findAdminByEmail(email);
 
   if (!admin) {
     throw new AppError(NOT_REGISTERED_MESSAGE, 404);
   }
 
-  if (!admin.email) {
-    throw new AppError(NO_EMAIL_MESSAGE, 422);
-  }
-
   const otpCode = generateOtp();
   const otpExpiresAt = getOtpExpiry();
-  await repository.setOtp(mobile_number, otpCode, otpExpiresAt);
+  await repository.setOtp(email, otpCode, otpExpiresAt);
 
   try {
     await sendOtpEmail({ to: admin.email, name: admin.name, otpCode });
@@ -41,8 +35,8 @@ async function login({ mobile_number }) {
   };
 }
 
-async function verifyOtp({ mobile_number, otp }) {
-  const admin = await repository.getAdminAndOtp(mobile_number);
+async function verifyOtp({ email, otp }) {
+  const admin = await repository.getAdminAndOtp(email);
 
   const isExpired =
     !admin || !admin.otp_expires_at || new Date(admin.otp_expires_at) < new Date();

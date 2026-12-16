@@ -22,6 +22,7 @@ export const COMPANY_LINKS: FooterLink[] = [
   { label: "About us", href: "/about-us" },
   { label: "Contact us", href: "/contact-us" },
   { label: "Privacy policy", href: "/privacy-policy" },
+  { label: "Terms & Conditions", href: "/terms-and-conditions" },
 ];
 
 export const EXPLORE_LINKS: FooterLink[] = [
@@ -38,7 +39,7 @@ export type SocialLink = {
 
 export const SOCIAL_LINKS: SocialLink[] = [
   { label: "Facebook", href: "#" },
-  { label: "Instagram", href: "#" },
+  { label: "Instagram", href: "https://www.instagram.com/lokesharealty/" },
   { label: "Twitter", href: "#" },
   { label: "YouTube", href: "#" },
 ];

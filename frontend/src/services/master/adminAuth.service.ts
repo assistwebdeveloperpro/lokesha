@@ -1,7 +1,7 @@
 import { apiFetch } from "../apiClient";
 
 export type AdminLoginPayload = {
-  mobile_number: string;
+  email: string;
 };
 
 export type AdminLoginResponse = {
@@ -11,7 +11,7 @@ export type AdminLoginResponse = {
 };
 
 export type AdminVerifyOtpPayload = {
-  mobile_number: string;
+  email: string;
   otp: string;
 };
 
@@ -24,7 +24,7 @@ export type AdminMeResponse = {
   admin: {
     id: string;
     name: string;
-    mobile_number: string;
+    email: string;
     created_at: string;
     updated_at: string;
   };
