@@ -265,6 +265,15 @@ Ponda: [
     "Panchasar", "Khodiyar Colony", "Summair Club Road", "Police Line", "Green City",
     "Lalpur Road", "Mehulnagar", "Bassav Nagar", "Ajanta Society"
   ],
+  Mehsana: [
+      "Radhanpur Chokdi", "Becharaji", "Agol", "Nagalpur", "Wide Angle", "Kadi", "Thol", "Radhanpur Road", "Dudhsagar Dairy Area", 
+      "Visnagar", "Mahesana GIDC", "Dhobi Ghat Road", "Malgodown", "Nugar", "Vinayak Park Society", "Ravapura", "Kukarwada", "Taranga", 
+      "Mevad", "Sanganpur", "Piludara", "Palavasna", "Punit Nagar", "Nayakpur", "Bhandu", "Linch", "V. I. P. Nagar", "Dharam Cinema Road", 
+      "Virat Nagar Society", "Jetalvasana", "Vadnagar", "Lakshmanpura", "Manipur", "Hadvi", "Vinayak Park Society", "Radhanpur", "Basna", 
+      "Rantej", "Brahmanwada", "Shraddhadip Society", "Samarapan Complex", "Taluk Visnagar", "Gozaria", "Kalyanpura", "Kansa",
+       "Manohar Park Society", "Govindpura", "Sonvad", "Pilaji Ganj", "Lakhavad", "Mulsan", "Ucharpi", "Kasba", "Satlasana", 
+       "Amarpura", "Ayodhya Nagar", "Bhaupura", "Rajivbriged Nagar", "Rotary Bhavan Road", "Shankar Nagar Society"
+  ],
   Gandhinagar: [
     "Sector 21", "Sector 11", "Kudasan", "Sargasan", "Raysan", "Infocity",
     "Sector 26", "Sughad", "Vavol", "Borij", "Pethapur", "Adalaj", "Randesan",

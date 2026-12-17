@@ -2,6 +2,7 @@ import type { Metadata, Viewport } from "next";
 import { Archivo } from "next/font/google";
 import localFont from "next/font/local";
 import Script from "next/script";
+import { MicrosoftClarity } from "@/components/shared/analytics/MicrosoftClarity";
 import { RecentSearchesSync } from "@/components/landing/recent-searches/RecentSearchesSync";
 import { SeenHistorySync } from "@/components/landing/seen-properties/SeenHistorySync";
 import { ToastProvider } from "@/components/shared/ui/ToastProvider";
@@ -59,7 +60,6 @@ export const metadata: Metadata = {
 };
 
 const GTM_ID = process.env.NEXT_PUBLIC_GTM_ID;
-const CLARITY_ID = process.env.NEXT_PUBLIC_CLARITY_ID;
 
 export const viewport: Viewport = {
   colorScheme: "light",
@@ -101,11 +101,7 @@ export default function RootLayout({
             </noscript>
           </>
         )}
-        {CLARITY_ID && (
-          <Script id="microsoft-clarity" strategy="afterInteractive">
-            {`(function(c,l,a,r,i,t,y){c[a]=c[a]||function(){(c[a].q=c[a].q||[]).push(arguments)};t=l.createElement(r);t.async=1;t.src="https://www.clarity.ms/tag/"+i;y=l.getElementsByTagName(r)[0];y.parentNode.insertBefore(t,y);})(window,document,"clarity","script","${CLARITY_ID}");`}
-          </Script>
-        )}
+        <MicrosoftClarity />
         <ToastProvider>
           <SeenHistorySync />
           <RecentSearchesSync />
