@@ -8,6 +8,7 @@ import PropertyTypeField from "./PropertyTypeField";
 export default function BasicDetailsStep({ form }: { form: PostPropertyForm }) {
   const { draft, derived, handlers, isViewMode } = form;
   const { showBuilderFields, builderConfig, propertySubType } = derived;
+  const isPlotOrLand = draft.propertyType === "plot" || draft.propertyType === "land";
 
   return (
     <PostPropertyStepCard
@@ -53,13 +54,13 @@ export default function BasicDetailsStep({ form }: { form: PostPropertyForm }) {
         hideUnitFields={showBuilderFields && builderConfig.hideUnitFields}
         projectNameRequired={!derived.addressValidationOptions.projectNameOptional}
         projectNameLabel={
-          draft.propertyType === "pg-co-living" ? "Name of society / Building" : undefined
+          isPlotOrLand
+            ? "Name of society / Plot / Land"
+            : draft.propertyType === "pg-co-living"
+              ? "Name of society / Building"
+              : undefined
         }
-        unitNumberLabel={
-          draft.propertyType === "plot" || draft.propertyType === "land"
-            ? "Plot / Land number"
-            : undefined
-        }
+        unitNumberLabel={isPlotOrLand ? "Plot / Land number" : undefined}
       />
     </PostPropertyStepCard>
   );
