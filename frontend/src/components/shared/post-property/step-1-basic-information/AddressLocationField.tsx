@@ -17,6 +17,8 @@ import LocationPickerField from "./LocationPickerField";
 
 const DEFAULT_PROJECT_NAME_LABEL = "Name of Society / Building / Project Name";
 
+const DEFAULT_UNIT_NUMBER_LABEL = "Flat / House / Shop number";
+
 const DROPDOWN_PLACEHOLDER_CLASS = "font-medium text-slate-700";
 
 function requiredDropdownPlaceholder(label: string) {
@@ -39,8 +41,10 @@ export default function AddressLocationField({
   hideUnitFields = false,
   projectNameRequired = true,
   projectNameLabel = DEFAULT_PROJECT_NAME_LABEL,
+  unitNumberLabel = DEFAULT_UNIT_NUMBER_LABEL,
 }: {
   projectNameLabel?: string;
+  unitNumberLabel?: string;
   hideUnitFields?: boolean;
   projectNameRequired?: boolean;
   values: AddressLocationValues;
@@ -114,7 +118,7 @@ export default function AddressLocationField({
             />
             <PostPropertyInput
               id="flatNumber"
-              label="Flat / House / Shop number"
+              label={unitNumberLabel}
               variant="underline"
               prominentLabel
               compactProminentLabel

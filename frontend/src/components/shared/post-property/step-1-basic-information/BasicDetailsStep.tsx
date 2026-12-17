@@ -55,6 +55,11 @@ export default function BasicDetailsStep({ form }: { form: PostPropertyForm }) {
         projectNameLabel={
           draft.propertyType === "pg-co-living" ? "Name of society / Building" : undefined
         }
+        unitNumberLabel={
+          draft.propertyType === "plot" || draft.propertyType === "land"
+            ? "Plot / Land number"
+            : undefined
+        }
       />
     </PostPropertyStepCard>
   );
