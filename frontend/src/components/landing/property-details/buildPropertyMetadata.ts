@@ -6,6 +6,7 @@ import {
   buildPageMetadata,
 } from "@/lib/seo/pageMetadata";
 import { SITE_NAME } from "@/lib/siteUrl";
+import { getAssetUrl } from "@/services/apiClient";
 import { subTypeLabel, transactionLabel } from "./buildPropertyDetailsView";
 import type { PublicSearchListing } from "@/components/landing/property-search/property-list/publicSearchListing.types";
 import type { PropertyDetailsView } from "./propertyDetails.types";
@@ -18,6 +19,11 @@ function buildPriceText({ price, priceMin, priceMax }: PublicSearchListing): str
     return `₹ ${formatPriceShort(min)} - ${formatPriceShort(max)}`;
   }
   return `₹ ${formatPriceShort((min || max) as number)}`;
+}
+
+
+function buildImageUrl(path: string | null | undefined): string | null {
+  return path ? getAssetUrl(path) : null;
 }
 
 export function buildPropertyMetadata(details: PropertyDetailsView): Metadata {
@@ -36,7 +42,7 @@ export function buildPropertyMetadata(details: PropertyDetailsView): Metadata {
     ogTitle,
     description,
     path: buildShortPath(listing.shortCode),
-    image: details.images[0] ?? listing.imageUrl,
+    image: buildImageUrl(details.images[0] ?? listing.imageUrl),
     fallbackImagePath: PROPERTY_FALLBACK_IMAGE_PATH,
   });
 }
