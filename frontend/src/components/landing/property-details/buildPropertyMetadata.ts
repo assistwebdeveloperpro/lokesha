@@ -5,8 +5,7 @@ import {
   PROPERTY_FALLBACK_IMAGE_PATH,
   buildPageMetadata,
 } from "@/lib/seo/pageMetadata";
-import { SITE_NAME } from "@/lib/siteUrl";
-import { getAssetUrl } from "@/services/apiClient";
+import { SITE_NAME, buildSiteUrl } from "@/lib/siteUrl";
 import { subTypeLabel, transactionLabel } from "./buildPropertyDetailsView";
 import type { PublicSearchListing } from "@/components/landing/property-search/property-list/publicSearchListing.types";
 import type { PropertyDetailsView } from "./propertyDetails.types";
@@ -22,10 +21,6 @@ function buildPriceText({ price, priceMin, priceMax }: PublicSearchListing): str
 }
 
 
-function buildImageUrl(path: string | null | undefined): string | null {
-  return path ? getAssetUrl(path) : null;
-}
-
 export function buildPropertyMetadata(details: PropertyDetailsView): Metadata {
   const { listing } = details;
   const price = buildPriceText(listing);
@@ -34,6 +29,8 @@ export function buildPropertyMetadata(details: PropertyDetailsView): Metadata {
   const headline = `${subType} for ${transactionLabel(listing)} at ${listing.title}`;
   const ogTitle = price ? `${headline} | ${price}` : headline;
 
+  const path = buildShortPath(listing.shortCode);
+  const hasImage = Boolean(details.images[0] ?? listing.imageUrl);
   const place = listing.locality ? ` in ${listing.locality}` : "";
   const description = `Explore details, insights, pricing, and highlights about ${listing.title}${place} on Lokesha.`;
 
@@ -41,8 +38,8 @@ export function buildPropertyMetadata(details: PropertyDetailsView): Metadata {
     title: `${ogTitle} | ${SITE_NAME}`,
     ogTitle,
     description,
-    path: buildShortPath(listing.shortCode),
-    image: buildImageUrl(details.images[0] ?? listing.imageUrl),
+    path,
+    image: hasImage ? buildSiteUrl(`${path}/og-image`) : null,
     fallbackImagePath: PROPERTY_FALLBACK_IMAGE_PATH,
   });
 }
