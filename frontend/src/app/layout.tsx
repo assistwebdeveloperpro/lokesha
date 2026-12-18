@@ -40,6 +40,9 @@ export const metadata: Metadata = {
   title: HOME_TITLE,
   description: SITE_DESCRIPTION,
   applicationName: SITE_NAME,
+  verification: {
+    google: "odHxJQd9Of6YuXrYVltZ-dRdUH7P0pdwGmuNoItGWYY",
+  },
   robots: IS_PRODUCTION
     ? { index: true, follow: true }
     : { index: false, follow: false },
