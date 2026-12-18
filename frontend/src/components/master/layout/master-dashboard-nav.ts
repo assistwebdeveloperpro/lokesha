@@ -7,6 +7,7 @@ import {
   LayoutTemplate,
   MessageSquareText,
   Package,
+  Settings,
   Star,
   Users,
 } from "lucide-react";
@@ -70,6 +71,7 @@ export const masterDashboardNavItems: MasterDashboardNavItem[] = [
       { label: "Invoice Settings", href: "/backend/subscription-settings" },
     ],
   },
+  { label: "System Settings", href: "/backend/system-settings/standard-templates", icon: Settings },
 ];
 
 export function isMasterNavItemActive(pathname: string, href: string): boolean {

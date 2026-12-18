@@ -43,6 +43,8 @@ const subscriptionReportsRoutes = require("./modules/master/dashboard/subscripti
 const subscriptionActionsRoutes = require("./modules/master/dashboard/subscription-actions/subscription-actions.routes");
 const subscriptionSettingsRoutes = require("./modules/master/dashboard/subscription-settings/subscription-settings.routes");
 const subscriptionInvoicesRoutes = require("./modules/master/dashboard/subscription-invoices/subscription-invoices.routes");
+const messageDeliverySettingsRoutes = require("./modules/master/dashboard/message-delivery-settings/message-delivery-settings.routes");
+const messageTemplatesRoutes = require("./modules/master/dashboard/message-templates/message-templates.routes");
 const limelightProjectsRoutes = require("./modules/landing/limelight-projects/limelight-projects.routes");
 const adminLimelightProjectsRoutes = require("./modules/master/dashboard/limelight-projects/limelight-projects.routes");
 const featuredProjectsRoutes = require("./modules/landing/featured-projects/featured-projects.routes");
@@ -163,6 +165,8 @@ app.use("/api/master/subscription/reports", subscriptionReportsRoutes);
 app.use("/api/master/subscription/actions", subscriptionActionsRoutes);
 app.use("/api/master/subscription/invoices", subscriptionInvoicesRoutes);
 app.use("/api/master/subscription/settings", subscriptionSettingsRoutes);
+app.use("/api/master/system-settings/delivery", messageDeliverySettingsRoutes);
+app.use("/api/master/system-settings/templates", messageTemplatesRoutes);
 
 const PORT = process.env.PORT;
 

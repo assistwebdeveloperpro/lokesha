@@ -5,6 +5,12 @@ const apiOrigin = new URL(API_BASE_URL);
 
 const nextConfig: NextConfig = {
   allowedDevOrigins: ["192.168.1.20","localhost"],
+  async redirects() {
+    return [
+      { source: "/backend/system-settings", destination: "/backend/system-settings/standard-templates/email-templates", permanent: false },
+      { source: "/backend/system-settings/standard-templates", destination: "/backend/system-settings/standard-templates/email-templates", permanent: false },
+    ];
+  },
   images: {
     remotePatterns: [
       {
