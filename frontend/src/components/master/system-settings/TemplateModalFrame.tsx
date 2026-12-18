@@ -55,7 +55,7 @@ export default function TemplateModalFrame({ title, titleId, size = "lg", isBusy
           </button>
         </div>
 
-        <div className="flex-1 overflow-y-auto px-5 py-5 sm:px-6">{children}</div>
+        <div className="flex-1 overflow-y-auto px-3 py-5 sm:px-6">{children}</div>
 
         <div className="flex justify-end gap-3 border-t border-slate-100 bg-slate-50/70 px-5 py-4 sm:px-6">{footer}</div>
       </div>
