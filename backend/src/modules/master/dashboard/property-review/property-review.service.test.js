@@ -8,12 +8,14 @@ jest.mock("../../../shared/property/services/property-read.service", () => ({ bu
 jest.mock("../../../shared/property/services/property-status.service", () => ({
   changeStatus: jest.fn(),
 }));
+jest.mock("../../../../utils/listing-email", () => ({ sendListingEmail: jest.fn() }));
 
 const reviewRepository = require("./property-review.repository");
 const notificationRepository = require("../../../user/dashboard/user-notifications/user-notifications.repository");
 const readRepository = require("../../../shared/property/repositories/property-read.repository");
 const { buildPropertyDetail } = require("../../../shared/property/services/property-read.service");
 const { changeStatus } = require("../../../shared/property/services/property-status.service");
+const { sendListingEmail } = require("../../../../utils/listing-email");
 const { listProperties, getProperty, approveProperty, rejectProperty } = require("./property-review.service");
 
 const admin = { id: "admin-1" };
@@ -167,5 +169,67 @@ describe("approveProperty and rejectProperty", () => {
     changeStatus.mockRejectedValue(Object.assign(new Error("Cannot change status"), { statusCode: 409 }));
 
     await expect(approveProperty(admin, "p1")).rejects.toMatchObject({ statusCode: 409 });
+  });
+});
+
+describe("decision emails", () => {
+  const pending = { id: "p1", status: "pending", user_id: "u1", title: "Sky Towers" };
+
+  beforeEach(() => {
+    changeStatus.mockReset();
+    sendListingEmail.mockReset();
+  });
+
+  it("sends the approved email after the property is approved", async () => {
+    reviewRepository.findPropertyForUpdate.mockResolvedValue(pending);
+
+    await approveProperty(admin, "p1");
+
+    expect(sendListingEmail).toHaveBeenCalledTimes(1);
+    expect(sendListingEmail).toHaveBeenCalledWith("listing_approved", "p1");
+  });
+
+  it("sends the rejected email after the property is rejected", async () => {
+    reviewRepository.findPropertyForUpdate.mockResolvedValue(pending);
+
+    await rejectProperty(admin, "p1", { reason: "Photos are blurry" });
+
+    expect(sendListingEmail).toHaveBeenCalledTimes(1);
+    expect(sendListingEmail).toHaveBeenCalledWith("listing_rejected", "p1");
+  });
+
+  it("sends one email for a post with several sub types", async () => {
+    reviewRepository.findGroupForUpdate.mockResolvedValue([pending, { ...pending, id: "p2" }]);
+
+    await approveProperty(admin, "p1");
+
+    expect(changeStatus).toHaveBeenCalledTimes(2);
+    expect(sendListingEmail).toHaveBeenCalledTimes(1);
+  });
+
+  it("sends the email only after the transaction has committed", async () => {
+    reviewRepository.findPropertyForUpdate.mockResolvedValue(pending);
+    notificationRepository.insertNotification.mockResolvedValue(undefined);
+
+    await approveProperty(admin, "p1");
+
+    expect(notificationRepository.insertNotification.mock.invocationCallOrder[0]).toBeLessThan(
+      sendListingEmail.mock.invocationCallOrder[0]
+    );
+  });
+
+  it("sends no email when the decision fails", async () => {
+    reviewRepository.findPropertyForUpdate.mockResolvedValue({ ...pending, status: "published" });
+    changeStatus.mockRejectedValue(Object.assign(new Error("Cannot change status"), { statusCode: 409 }));
+
+    await expect(approveProperty(admin, "p1")).rejects.toMatchObject({ statusCode: 409 });
+    expect(sendListingEmail).not.toHaveBeenCalled();
+  });
+
+  it("sends no email when the property does not exist", async () => {
+    reviewRepository.findPropertyForUpdate.mockResolvedValue(undefined);
+
+    await expect(rejectProperty(admin, "missing", { reason: "x" })).rejects.toMatchObject({ statusCode: 404 });
+    expect(sendListingEmail).not.toHaveBeenCalled();
   });
 });

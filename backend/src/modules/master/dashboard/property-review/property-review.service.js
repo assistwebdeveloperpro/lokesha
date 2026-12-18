@@ -8,6 +8,10 @@ const { PROPERTY_TYPE_TO_DB } = require("../../../shared/property/constants/prop
 const { AppError } = require("../../../shared/property/utils/property.errors");
 const notificationRepository = require("../../../user/dashboard/user-notifications/user-notifications.repository");
 const notificationTemplates = require("../../../user/dashboard/user-notifications/user-notifications.templates");
+const { SYSTEM_TEMPLATE_KEYS } = require("../../../shared/message-templates/constants/message-templates.constants");
+const { sendListingEmail } = require("../../../../utils/listing-email");
+
+const DECISION_EMAIL_KEYS = { published: SYSTEM_TEMPLATE_KEYS.LISTING_APPROVED, rejected: SYSTEM_TEMPLATE_KEYS.LISTING_REJECTED };
 
 const toOwner = (row) => ({ name: row.owner_name, email: row.owner_email, mobile: row.owner_mobile });
 
@@ -43,7 +47,7 @@ async function getProperty(propertyId) {
 }
 
 async function decide(admin, propertyId, { to, reason }) {
-  return db.transaction(async (trx) => {
+  const result = await db.transaction(async (trx) => {
     const [property, ...siblings] = await reviewRepository.findGroupForUpdate(trx, propertyId);
     if (!property) {
       throw new AppError("Property not found", 404);
@@ -69,6 +73,10 @@ async function decide(admin, propertyId, { to, reason }) {
     );
     return { id: propertyId, status: to };
   });
+
+  // Sent after the commit, one mail for the whole post
+  await sendListingEmail(DECISION_EMAIL_KEYS[to], propertyId);
+  return result;
 }
 
 async function approveProperty(admin, propertyId) {

@@ -10,6 +10,8 @@ const { changeStatus, markEdited } = require("./property-status.service");
 const { assertCanSubmit, propertyNeedsSlot } = require("../../subscription/services/subscription-capacity.service");
 const { validateCompletePayload } = require("../validation/property-payload.validation");
 const { AppError, validationError } = require("../utils/property.errors");
+const { SYSTEM_TEMPLATE_KEYS } = require("../../message-templates/constants/message-templates.constants");
+const { sendListingEmail } = require("../../../../utils/listing-email");
 const { LIMITS, PROPERTY_TYPE_TO_DB, getRule } = require("../constants/property.constants");
 const { isAdminCaller, canManageOwnerContact, toStatusActor } = require("../utils/property-actor.util");
 
@@ -152,8 +154,17 @@ async function lockOwnedGroup(trx, propertyId, user) {
   return group;
 }
 
+// Mail goes out after the commit, one per post, and only when the post entered review
+async function sendSubmissionEmail(leadProperty) {
+  if (leadProperty.memberStatus !== "pending") return;
+
+  const systemKey = leadProperty.status === "rejected" ? SYSTEM_TEMPLATE_KEYS.LISTING_RESUBMITTED : SYSTEM_TEMPLATE_KEYS.LISTING_SUBMITTED;
+  await sendListingEmail(systemKey, leadProperty.id);
+}
+
 async function submitProperty(user, propertyId) {
-  return db.transaction(async (trx) => {
+  let lead;
+  const result = await db.transaction(async (trx) => {
     const group = await lockOwnedGroup(trx, propertyId, user);
     const submittable = isAdminCaller(user) ? ADMIN_SUBMITTABLE_STATUSES : SUBMITTABLE_STATUSES;
 
@@ -181,9 +192,13 @@ async function submitProperty(user, propertyId) {
         notify: index === 0,
       });
       if (locked.id === propertyId) targetStatus = memberStatus;
+      if (index === 0) lead = { id: locked.id, status: locked.status, memberStatus };
     }
     return { id: propertyId, status: targetStatus };
   });
+
+  await sendSubmissionEmail(lead);
+  return result;
 }
 
 async function closeProperty(user, propertyId) {

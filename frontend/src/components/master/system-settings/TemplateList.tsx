@@ -33,7 +33,7 @@ export default function TemplateList({ templates, selectedId, onSelect }: Templa
                 <span className={`flex h-9 w-9 shrink-0 items-center justify-center rounded-lg ${isSelected ? "bg-sky-100 text-sky-700" : "bg-slate-100 text-slate-500"}`}>
                   <Mail className="h-4 w-4" aria-hidden />
                 </span>
-                <span className="min-w-0">
+                <span className="flex min-w-0 flex-col gap-1">
                   <span className="block truncate text-xs font-semibold uppercase tracking-wide text-slate-500">{template.code}</span>
                   <span className="block truncate text-sm font-semibold text-slate-800">{template.name}</span>
                 </span>

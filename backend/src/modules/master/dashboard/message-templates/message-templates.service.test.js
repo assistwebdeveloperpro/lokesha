@@ -43,7 +43,19 @@ describe("listTemplates", () => {
 
 describe("getPlaceholders", () => {
   it("returns the allowed placeholders of the channel", () => {
-    expect(getPlaceholders("email")).toEqual({ channel: "email", placeholders: ["user_name", "otp"] });
+    expect(getPlaceholders("email")).toEqual({
+      channel: "email",
+      placeholders: [
+        "user_name",
+        "otp",
+        "recipient_name",
+        "property_title",
+        "rejection_reason",
+        "resume_url",
+        "manage_url",
+        "property_url",
+      ],
+    });
   });
 });
 

@@ -6,6 +6,9 @@ const { AppError } = require("../../../shared/property/utils/property.errors");
 const landingService = require("../../../landing/limelight-projects/limelight-projects.service");
 const searchRepository = require("../../../landing/property-search/property-search.repository");
 const searchMapper = require("../../../landing/property-search/property-search.mapper");
+const listingEmailRepository = require("../../../shared/property/repositories/listing-email.repository");
+const { SYSTEM_TEMPLATE_KEYS } = require("../../../shared/message-templates/constants/message-templates.constants");
+const { sendListingEmail } = require("../../../../utils/listing-email");
 
 const SECTION_NAME = "Limelight";
 
@@ -96,6 +99,18 @@ async function listEntries({ propertyType } = {}) {
   };
 }
 
+// Only projects that newly entered the section are mailed, each member property once
+async function notifySpotlight(projectIds) {
+  try {
+    const propertyIds = await listingEmailRepository.findPublishedMemberIds(projectIds);
+    for (const propertyId of propertyIds) {
+      await sendListingEmail(SYSTEM_TEMPLATE_KEYS.LISTING_SPOTLIGHT, propertyId);
+    }
+  } catch (error) {
+    console.error("Spotlight emails failed:", error.message);
+  }
+}
+
 async function addProjects(projectIds, adminId) {
   const eligibleIds = new Set(await repository.findEligibleProjectIds(projectIds));
   if (projectIds.some((id) => !eligibleIds.has(id))) {
@@ -103,6 +118,7 @@ async function addProjects(projectIds, adminId) {
   }
 
   const added = await repository.insertEntries(projectIds, adminId);
+  if (added.length) void notifySpotlight(added);
   return { added: added.length, skipped: projectIds.length - added.length };
 }
 

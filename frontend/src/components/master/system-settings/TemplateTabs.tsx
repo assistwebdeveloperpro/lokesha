@@ -2,21 +2,22 @@
 
 import Link from "next/link";
 import { usePathname } from "next/navigation";
+import { Mail, MessageCircle, MessageSquareText } from "lucide-react";
 
 const BASE_PATH = "/backend/system-settings/standard-templates";
 
 const TABS = [
-  { label: "Email Template", href: `${BASE_PATH}/email-templates` },
-  { label: "Whatsapp Template", href: `${BASE_PATH}/whatsapp-templates` },
-  { label: "SMS Template", href: `${BASE_PATH}/sms-templates` },
+  { label: "Email Template", href: `${BASE_PATH}/email-templates`, Icon: Mail },
+  { label: "Whatsapp Template", href: `${BASE_PATH}/whatsapp-templates`, Icon: MessageCircle },
+  { label: "SMS Template", href: `${BASE_PATH}/sms-templates`, Icon: MessageSquareText },
 ];
 
 export default function TemplateTabs() {
   const pathname = usePathname();
 
   return (
-    <nav aria-label="Template channels" className="flex w-full gap-1.5 overflow-x-auto rounded-xl border border-gray-100 bg-gray-50 p-1.5 scrollbar-none sm:w-fit sm:gap-3 sm:p-2.5">
-      {TABS.map(({ label, href }) => {
+    <nav aria-label="Template channels" className="scrollbar-none flex w-full gap-1 overflow-x-auto rounded-xl border border-slate-200 bg-slate-100/80 p-1 sm:w-fit">
+      {TABS.map(({ label, href, Icon }) => {
         const isActive = pathname === href || pathname.startsWith(`${href}/`);
 
         return (
@@ -24,10 +25,11 @@ export default function TemplateTabs() {
             key={href}
             href={href}
             aria-current={isActive ? "page" : undefined}
-            className={`flex-1 whitespace-nowrap rounded-lg px-4 py-2.5 text-center text-sm font-semibold transition sm:flex-none sm:px-7 sm:py-3 ${
-              isActive ? "bg-white text-slate-900 shadow-sm" : "text-slate-600 hover:text-slate-900"
+            className={`flex flex-1 items-center justify-center gap-2 whitespace-nowrap rounded-xl px-4 py-3.5 text-sm font-semibold transition sm:flex-none sm:px-6 ${
+              isActive ? "bg-white text-sky-800 shadow-sm ring-1 ring-slate-200" : "text-slate-800 hover:bg-white/60 hover:text-slate-950"
             }`}
           >
+            <Icon className={`h-4 w-4 shrink-0 ${isActive ? "text-sky-700" : "text-slate-500"}`} aria-hidden />
             {label}
           </Link>
         );

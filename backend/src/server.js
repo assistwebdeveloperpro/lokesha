@@ -77,6 +77,7 @@ const adminPgTopOwnersRoutes = require("./modules/master/dashboard/pg-top-owners
 const razorpayWebhookRoutes =require("./modules/landing/razorpay-webhook/razorpay-webhook.routes");
 const { LIMITS } = require("./modules/shared/property/constants/property.constants");
 const { scheduleDraftCleanup } = require("./modules/shared/property/services/property-cleanup.service");
+const { scheduleListingDetailsPendingJob } = require("./modules/shared/property/services/listing-details-pending.service");
 const { scheduleSubscriptionJobs } = require("./modules/shared/subscription/services/subscription-jobs.service");
 
 const app = express();
@@ -177,6 +178,7 @@ async function startServer() {
     console.log(`Server is running on port ${PORT}`);
     scheduleDraftCleanup();
     scheduleSubscriptionJobs();
+    scheduleListingDetailsPendingJob();
   });
 }
 

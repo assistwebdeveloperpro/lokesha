@@ -10,6 +10,7 @@ jest.mock("../repositories/property-write.repository");
 jest.mock("./property-files.service");
 jest.mock("../../../master/dashboard/admin-notifications/admin-notifications.service");
 jest.mock("../../subscription/services/subscription-capacity.service");
+jest.mock("../../../../utils/listing-email", () => ({ sendListingEmail: jest.fn() }));
 
 const fs = require("fs/promises");
 const capacityService = require("../../subscription/services/subscription-capacity.service");
@@ -17,6 +18,7 @@ const editRepository = require("../repositories/property-edit.repository");
 const readRepository = require("../repositories/property-read.repository");
 const writeRepository = require("../repositories/property-write.repository");
 const filesService = require("./property-files.service");
+const { sendListingEmail } = require("../../../../utils/listing-email");
 const service = require("./property-edit.service");
 
 const PROPERTY_ID = "3f2b8a52-6c5e-4d0e-9f53-0a1c2d3e4f50";
@@ -351,6 +353,84 @@ describe("a post with several sub types", () => {
 
     expect(editRepository.softDeleteProperty).toHaveBeenCalledWith(mockTrx, PROPERTY_ID);
     expect(editRepository.softDeleteProperty).toHaveBeenCalledWith(mockTrx, SIBLING_ID);
+  });
+});
+
+describe("submit emails", () => {
+  const SIBLING_ID = "9a1c7e44-2b6d-4f0a-8c13-5d7e9f0a1b22";
+
+  it("sends the submitted email for a draft", async () => {
+    editRepository.findPropertyForUpdate.mockResolvedValue(locked({ status: "draft" }));
+
+    await service.submitProperty(user, PROPERTY_ID);
+
+    expect(sendListingEmail).toHaveBeenCalledTimes(1);
+    expect(sendListingEmail).toHaveBeenCalledWith("listing_submitted", PROPERTY_ID);
+  });
+
+  it("sends the resubmitted email for a rejected listing", async () => {
+    editRepository.findPropertyForUpdate.mockResolvedValue(locked({ status: "rejected" }));
+
+    await service.submitProperty(user, PROPERTY_ID);
+
+    expect(sendListingEmail).toHaveBeenCalledWith("listing_resubmitted", PROPERTY_ID);
+  });
+
+  it("sends the submitted email for a closed listing edited since closing", async () => {
+    editRepository.findPropertyForUpdate.mockResolvedValue(
+      locked({ status: "closed", updated_at: new Date("2026-10-21T10:00:00Z") })
+    );
+    writeRepository.findLastStatusChangeAt.mockResolvedValue(new Date("2026-10-20T10:00:00Z"));
+
+    await service.submitProperty(user, PROPERTY_ID);
+
+    expect(sendListingEmail).toHaveBeenCalledWith("listing_submitted", PROPERTY_ID);
+  });
+
+  it("sends nothing when an unchanged closed listing is reopened as published", async () => {
+    const closedAt = new Date("2026-10-20T10:00:00Z");
+    editRepository.findPropertyForUpdate.mockResolvedValue(locked({ status: "closed", updated_at: closedAt }));
+    writeRepository.findLastStatusChangeAt.mockResolvedValue(closedAt);
+
+    await service.submitProperty(user, PROPERTY_ID);
+
+    expect(sendListingEmail).not.toHaveBeenCalled();
+  });
+
+  it("sends nothing when an admin publishes directly", async () => {
+    editRepository.findPropertyForUpdate.mockResolvedValue(locked({ status: "draft", admin_id: "admin-1" }));
+
+    await service.submitProperty({ adminId: "admin-1" }, PROPERTY_ID);
+
+    expect(sendListingEmail).not.toHaveBeenCalled();
+  });
+
+  it("sends one email for a post with several sub types, for its first member", async () => {
+    editRepository.findGroupForUpdate.mockResolvedValue([locked(), locked({ id: SIBLING_ID })]);
+
+    await service.submitProperty(user, SIBLING_ID);
+
+    expect(sendListingEmail).toHaveBeenCalledTimes(1);
+    expect(sendListingEmail).toHaveBeenCalledWith("listing_submitted", PROPERTY_ID);
+  });
+
+  it("sends nothing when the submission fails", async () => {
+    editRepository.findPropertyForUpdate.mockResolvedValue(locked({ status: "pending" }));
+    await expect(service.submitProperty(user, PROPERTY_ID)).rejects.toMatchObject({ statusCode: 409 });
+
+    editRepository.findPropertyForUpdate.mockResolvedValue(locked({ status: "rejected" }));
+    capacityService.assertCanSubmit.mockRejectedValueOnce(Object.assign(new Error("no slots"), { statusCode: 402 }));
+    await expect(service.submitProperty(user, PROPERTY_ID)).rejects.toMatchObject({ statusCode: 402 });
+
+    expect(sendListingEmail).not.toHaveBeenCalled();
+  });
+
+  it("sends the email after the status change is written", async () => {
+    await service.submitProperty(user, PROPERTY_ID);
+
+    expect(writeRepository.updatePropertyStatus.mock.invocationCallOrder[0]).toBeLessThan(
+      sendListingEmail.mock.invocationCallOrder[0]
+    );
   });
 });
 
