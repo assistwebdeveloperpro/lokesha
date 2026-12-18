@@ -109,14 +109,14 @@ describe("updateTemplate", () => {
 
 describe("previewTemplate", () => {
   it("fills the placeholders with sample values and keeps line breaks in the text", () => {
-    expect(previewTemplate({ content: "Hi {{user_name}},\nCode: {{otp}}" }).preview).toBe("Hi Rahul Sharma,\nCode: 123456");
+    expect(previewTemplate({ content: "Hi {{user_name}},\nCode: {{otp}}" }).preview).toBe("Hi Rahul Sharma,\nCode: 1234");
   });
 
   it("returns the styled email with the code box and the branded layout", () => {
     const { html } = previewTemplate({ content: "Hi {{user_name}},\nCode: {{otp}}" });
 
     expect(html).toContain("Hi Rahul Sharma,<br>Code: <span");
-    expect(html).toMatch(/letter-spacing:6px[^>]*>123456<\/span>/);
+    expect(html).toMatch(/letter-spacing:6px[^>]*>1234<\/span>/);
     expect(html).toContain("Lokesha Realty");
   });
 

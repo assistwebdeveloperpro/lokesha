@@ -52,7 +52,7 @@ export default function TemplateEditor({ template, placeholders, onUpdate, onPre
 
     if (result.ok) {
       setForm(toFormState(result.template));
-      showToast(result.message, "success");
+      showToast(`${result.template.name} template is updated.`, "success");
       return;
     }
     setErrors(result.fields ?? {});

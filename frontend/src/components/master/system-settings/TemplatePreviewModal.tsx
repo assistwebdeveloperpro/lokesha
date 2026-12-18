@@ -71,7 +71,7 @@ export default function TemplatePreviewModal({ title, html, text, onClose }: Tem
           className="mt-4 h-112 w-full rounded-xl border border-slate-200 bg-slate-100"
         />
       ) : (
-        <div className="mt-4 h-112 overflow-y-auto whitespace-pre-wrap wrap-break-word rounded-xl border border-slate-200 bg-slate-50 px-4 py-3.5 font-mono text-sm text-slate-800">
+        <div className="mt-4 h-112 overflow-y-auto whitespace-pre-wrap wrap-break-word rounded-xl border border-slate-200 bg-slate-50 px-4 py-3.5 text-sm text-slate-800">
           {text}
         </div>
       )}

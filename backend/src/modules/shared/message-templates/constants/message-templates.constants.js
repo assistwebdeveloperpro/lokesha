@@ -18,7 +18,7 @@ const TEMPLATE_PLACEHOLDERS = Object.freeze({
 
 const PLACEHOLDER_SAMPLE_VALUES = Object.freeze({
   user_name: "Rahul Sharma",
-  otp: "123456",
+  otp: "1234",
 });
 
 const CHANNEL_CODE_PREFIX = Object.freeze({
